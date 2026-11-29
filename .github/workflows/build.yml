@@ -17,6 +17,23 @@ jobs:
         run: pip install platformio
       - name: Validate RetroHandheld target profile
         run: python scripts/validate_retrohandheld_target.py
+      - name: Verify pinned Retro-Go source and license
+        run: |
+          python - <<'PY'
+          import json, subprocess, pathlib, tempfile
+          pin = json.load(open("retro-go-overlay/upstream.json", encoding="utf-8"))
+          with tempfile.TemporaryDirectory() as tmp:
+              subprocess.run(["git", "init", tmp], check=True, stdout=subprocess.DEVNULL)
+              subprocess.run(["git", "-C", tmp, "remote", "add", "origin", pin["repository"]], check=True)
+              subprocess.run(["git", "-C", tmp, "fetch", "--depth", "1", "origin", pin["commit"]], check=True)
+              subprocess.run(["git", "-C", tmp, "checkout", "--detach", "FETCH_HEAD"], check=True)
+              root = pathlib.Path(tmp)
+              if not (root / "README.md").exists():
+                  raise SystemExit("Pinned Retro-Go source checkout is missing README.md")
+              if not (root / "COPYING").exists():
+                  raise SystemExit("Pinned Retro-Go checkout is missing GPL license file COPYING")
+              print("Verified pinned Retro-Go source commit and COPYING license file.")
+          PY
       - name: Build firmware
         run: pio run
       - name: Create build manifest

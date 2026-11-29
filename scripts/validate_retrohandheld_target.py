@@ -29,7 +29,7 @@ expected_pins = {
     "JOY_L_X_PIN", "JOY_L_Y_PIN", "JOY_R_X_PIN", "JOY_R_Y_PIN",
     "I2S_BCLK_PIN", "I2S_LRCLK_PIN", "I2S_DOUT_PIN",
 }
-defines = dict(re.findall(r"^\\s*#define\\s+(\\w+)\\s+([^\\s/]+)", pinmap, re.MULTILINE))
+defines = dict(re.findall(r"^\s*#define\s+(\w+)\s+([^\s/]+)", pinmap, re.MULTILINE))
 missing = expected_pins - defines.keys()
 if missing:
     raise SystemExit(f"GPIO safety check: missing pin defines: {sorted(missing)}")

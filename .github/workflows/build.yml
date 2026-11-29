@@ -25,6 +25,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/ui_renderer.c retro-go-overlay/idf-project/main/test_ui_renderer.c -Iretro-go-overlay/idf-project/main -o /tmp/ui_renderer_test
           /tmp/ui_renderer_test
+      - name: Host-test abstract input mapping
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/test_input_mapper.c -Iretro-go-overlay/idf-project/main -o /tmp/input_mapper_test
+          /tmp/input_mapper_test
       - name: Verify pinned Retro-Go source and license
         run: |
           mkdir -p retro-go-overlay/idf-project/components

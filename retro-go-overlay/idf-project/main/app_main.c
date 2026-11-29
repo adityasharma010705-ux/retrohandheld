@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "launcher.h"
 #include "esp_chip_info.h"
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
@@ -38,7 +39,12 @@ void app_main(void)
     uint32_t flash_size = 0;
     esp_err_t flash_result = esp_flash_get_size(NULL, &flash_size);
 
-    ESP_LOGI(TAG, "RetroHandheld ESP-IDF diagnostics booted");
+    rh_launcher_state_t launcher;
+    rh_launcher_init(&launcher);
+
+    ESP_LOGI(TAG, "RetroHandheld diagnostics + launcher state booted");
+    ESP_LOGI(TAG, "Launcher default selection: %s",
+             rh_launcher_menu_label(launcher.selected));
     ESP_LOGI(TAG, "Chip: %s, cores: %d, revision: %d",
              CONFIG_IDF_TARGET, chip_info.cores, chip_info.revision);
     if (flash_result == ESP_OK) {
@@ -49,7 +55,6 @@ void app_main(void)
     ESP_LOGI(TAG, "GPIOs remain unconfigured; display, input, SD and audio are not initialized.");
     log_memory_snapshot();
 
-    // Safe, pin-free runtime diagnostics. No peripherals are enabled here.
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(10000));
         log_memory_snapshot();

@@ -1,0 +1,35 @@
+{
+  "project": "RetroHandheld",
+  "target": "ESP32-S3 N16R8",
+  "display": "ILI9488 SPI 480x320",
+  "status": "software-scaffold-only",
+  "playable": false,
+  "hardware_tested": false,
+  "upstream_retro_go": {
+    "repository": "https://github.com/ducalex/retro-go",
+    "commit": "4ced120669750ca7228fd0414211430c1d923166",
+    "integration": "compile-only; upstream component is not wired into the launcher/runtime"
+  },
+  "peripherals": {
+    "display_driver": "not integrated",
+    "touch": "controller unknown; disabled",
+    "microSD": "not integrated",
+    "joysticks": "portable mapping logic only; ADC GPIOs unassigned",
+    "buttons": "portable input logic only; GPIOs unassigned",
+    "io_expander": "part number unconfirmed; disabled",
+    "audio": "MAX98357A I2S driver not integrated"
+  },
+  "gpio_assigned": false,
+  "hardware_flash_allowed": false,
+  "release_blockers": [
+    "verified board-specific GPIO map",
+    "ILI9488 SPI display driver integration",
+    "touch controller identification and driver",
+    "microSD mount and ROM/save integration",
+    "physical button/joystick wiring and ADC calibration",
+    "I/O expander identification and driver",
+    "MAX98357A I2S integration",
+    "Retro-Go emulator runtime integration",
+    "physical hardware validation"
+  ]
+}\n

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Safety/consistency checks for the RetroHandheld Retro-Go target profile."""
+"""Safety/consistency checks for the RetroHandheld target profile."""
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 profile = json.loads((ROOT / "retro-go-overlay/target.json").read_text())
+status = json.loads((ROOT / "retro-go-overlay/firmware-status.json").read_text())
 pinmap = (ROOT / "include/pinmap.h").read_text()
 
 assert profile["target"] == "retrohandheld"
@@ -18,10 +19,18 @@ assert profile["touch"]["enabled"] is False
 assert profile["gpio"] == "UNASSIGNED"
 assert profile["hardware_flash_allowed"] is False
 assert profile["input"]["adc_axes"] == 4
-assert profile["audio"]["codec"] == "MAX98357"
+assert profile["audio"]["codec"] == "MAX98357A"
+assert profile["expander"]["type"] == "unconfirmed"
 assert profile["expander"]["address"] == "unconfirmed"
 
-# Pin placeholders must stay exactly -1, not just appear unassigned in comments.
+# Do not let metadata accidentally describe a scaffold as a playable release.
+assert status["status"] == "software-scaffold-only"
+assert status["playable"] is False
+assert status["hardware_tested"] is False
+assert status["gpio_assigned"] is False
+assert status["hardware_flash_allowed"] is False
+assert status["upstream_retro_go"]["integration"].startswith("compile-only")
+
 expected_pins = {
     "TFT_CS_PIN", "TFT_DC_PIN", "TFT_RST_PIN", "TFT_BL_PIN",
     "SD_CS_PIN", "SD_SCK_PIN", "SD_MOSI_PIN", "SD_MISO_PIN",
@@ -36,9 +45,7 @@ if missing:
 assigned = {name: defines[name] for name in expected_pins if defines[name] != "-1"}
 if assigned:
     raise SystemExit(f"GPIO safety check: GPIO assignments are not approved: {assigned}")
-
-# PCF8574 address is intentionally unset until A0-A2 straps are verified.
 if defines.get("PCF8574_ADDR") != "-1":
-    raise SystemExit("GPIO safety check: PCF8574 address must remain -1 until verified.")
+    raise SystemExit("GPIO safety check: expander address must remain unset until chip identity and straps are verified.")
 
-print("RetroHandheld profile validated; GPIOs and PCF8574 address remain unassigned; hardware flashing is disabled.")
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Expander identity, GPIOs and hardware flashing remain safely unassigned.")

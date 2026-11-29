@@ -53,6 +53,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/controller_input.c retro-go-overlay/idf-project/main/controller_state.c retro-go-overlay/idf-project/main/joystick_mapper.c retro-go-overlay/idf-project/main/test_controller_input.c -Iretro-go-overlay/idf-project/main -o /tmp/controller_input_test
           /tmp/controller_input_test
+      - name: Host-test integrated controller runtime pipeline
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/controller_runtime.c retro-go-overlay/idf-project/main/controller_input.c retro-go-overlay/idf-project/main/controller_state.c retro-go-overlay/idf-project/main/joystick_mapper.c retro-go-overlay/idf-project/main/controller_debounce.c retro-go-overlay/idf-project/main/controller_polling.c retro-go-overlay/idf-project/main/controller_repeat.c retro-go-overlay/idf-project/main/test_controller_runtime.c -Iretro-go-overlay/idf-project/main -o /tmp/controller_runtime_test
+          /tmp/controller_runtime_test
       - name: Verify pinned Retro-Go source and license
         run: |
           mkdir -p retro-go-overlay/idf-project/components

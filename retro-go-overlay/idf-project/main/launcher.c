@@ -8,6 +8,13 @@ static const char *const page_titles[RH_LAUNCHER_MENU_COUNT] = {
     "RetroHandheld", "Games Library", "Settings", "About"
 };
 
+static const char *const page_messages[RH_LAUNCHER_MENU_COUNT] = {
+    "",
+    "No games found. Add supported ROMs to the /ROMS folder on your microSD card.",
+    "Settings will be available here.",
+    "RetroHandheld\nESP32-S3 retro gaming console"
+};
+
 void rh_launcher_init(rh_launcher_state_t *state)
 {
     if (!state) return;
@@ -49,6 +56,7 @@ void rh_launcher_get_view(const rh_launcher_state_t *state, rh_launcher_view_t *
     view->title = page_titles[state->active];
     view->footer = state->active == RH_LAUNCHER_HOME
         ? "A: Open  B: Back" : "B: Back";
+    view->message = page_messages[state->active];
     view->selected = state->selected;
     view->is_home = state->active == RH_LAUNCHER_HOME;
 

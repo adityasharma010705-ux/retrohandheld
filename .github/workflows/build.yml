@@ -25,7 +25,7 @@ jobs:
           with tempfile.TemporaryDirectory() as tmp:
               subprocess.run(["git", "init", tmp], check=True, stdout=subprocess.DEVNULL)
               subprocess.run(["git", "-C", tmp, "remote", "add", "origin", pin["repository"]], check=True)
-              subprocess.run(["git", "-C", tmp, "fetch", "--depth", "1", "origin", pin["commit"]], check=True)
+              subprocess.run(["git", "-C", tmp, "fetch", "--depth", "1, origin", pin["commit"]], check=True)
               subprocess.run(["git", "-C", tmp, "checkout", "--detach", "FETCH_HEAD"], check=True)
               root = pathlib.Path(tmp)
               if not (root / "README.md").exists():
@@ -34,7 +34,7 @@ jobs:
                   raise SystemExit("Pinned Retro-Go checkout is missing GPL license file COPYING")
               print("Verified pinned Retro-Go source commit and COPYING license file.")
           PY
-      - name: Build firmware
+      - name: Build diagnostic firmware
         run: pio run
       - name: Create build manifest
         run: |
@@ -46,11 +46,29 @@ jobs:
             echo "artifact_sha256:"
             sha256sum .pio/build/esp32s3/*.bin
           } > .pio/build/esp32s3/build-manifest.txt
-      - name: Upload build output
+      - name: Upload diagnostic build output
         uses: actions/upload-artifact@v4
         with:
-          name: esp32s3-firmware-build
+          name: esp32s3-diagnostic-build
           path: |
             .pio/build/esp32s3/*.bin
             .pio/build/esp32s3/build-manifest.txt
+          if-no-files-found: error
+
+  idf-scaffold:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v5.3.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated ESP-IDF target scaffold
+        working-directory: retro-go-overlay/idf-project
+        run: |
+          idf.py set-target esp32s3
+          idf.py build
+      - name: Upload ESP-IDF scaffold binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrohandheld-idf-scaffold
+          path: retro-go-overlay/idf-project/build/*.bin
           if-no-files-found: error

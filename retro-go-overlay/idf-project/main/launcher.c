@@ -4,6 +4,10 @@ static const char *const labels[RH_LAUNCHER_MENU_COUNT] = {
     "Play", "Games Library", "Settings", "About"
 };
 
+static const char *const page_titles[RH_LAUNCHER_MENU_COUNT] = {
+    "RetroHandheld", "Games Library", "Settings", "About"
+};
+
 void rh_launcher_init(rh_launcher_state_t *state)
 {
     if (!state) return;
@@ -36,4 +40,24 @@ const char *rh_launcher_menu_label(rh_launcher_menu_t item)
 {
     if (item < 0 || item >= RH_LAUNCHER_MENU_COUNT) return "Unknown";
     return labels[item];
+}
+
+void rh_launcher_get_view(const rh_launcher_state_t *state, rh_launcher_view_t *view)
+{
+    if (!state || !view) return;
+
+    view->title = page_titles[state->active];
+    view->footer = state->active == RH_LAUNCHER_HOME
+        ? "A: Open  B: Back" : "B: Back";
+    view->selected = state->selected;
+    view->is_home = state->active == RH_LAUNCHER_HOME;
+
+    if (view->is_home) {
+        view->item_count = RH_LAUNCHER_MENU_COUNT;
+        for (size_t i = 0; i < RH_LAUNCHER_MENU_COUNT; ++i) {
+            view->items[i] = labels[i];
+        }
+    } else {
+        view->item_count = 0;
+    }
 }

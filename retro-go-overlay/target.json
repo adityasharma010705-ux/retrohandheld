@@ -1,0 +1,14 @@
+{
+  "target": "retrohandheld",
+  "platform": "ESP32-S3",
+  "flash_mb": 16,
+  "psram_mb": 8,
+  "display": {"controller": "ILI9488", "interface": "SPI", "width": 480, "height": 320, "rotation": "unconfirmed"},
+  "storage": ["microSD SPI"],
+  "touch": {"controller": "unknown", "enabled": false},
+  "input": {"analog_joysticks": 2, "adc_axes": 4, "buttons": ["A", "B", "X", "Y", "UP", "DOWN", "LEFT", "RIGHT", "L1", "R1", "L2", "R2", "VOL-", "VOL+"]},
+  "audio": {"codec": "MAX98357", "interface": "I2S"},
+  "expander": {"type": "PCF8574", "address": "unconfirmed"},
+  "gpio": "UNASSIGNED",
+  "hardware_flash_allowed": false
+}

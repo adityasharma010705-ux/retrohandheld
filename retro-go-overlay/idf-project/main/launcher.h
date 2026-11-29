@@ -22,6 +22,18 @@ typedef struct {
     rh_launcher_menu_t active;
 } rh_launcher_state_t;
 
+#define RH_LAUNCHER_VIEW_ITEM_COUNT RH_LAUNCHER_MENU_COUNT
+
+typedef struct {
+    const char *title;
+    const char *footer;
+    const char *items[RH_LAUNCHER_VIEW_ITEM_COUNT];
+    size_t item_count;
+    rh_launcher_menu_t selected;
+    int is_home;
+} rh_launcher_view_t;
+
 void rh_launcher_init(rh_launcher_state_t *state);
 void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input);
 const char *rh_launcher_menu_label(rh_launcher_menu_t item);
+void rh_launcher_get_view(const rh_launcher_state_t *state, rh_launcher_view_t *view);

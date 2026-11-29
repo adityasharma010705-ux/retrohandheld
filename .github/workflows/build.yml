@@ -19,6 +19,7 @@ jobs:
         run: python scripts/validate_retrohandheld_target.py
       - name: Verify pinned Retro-Go source and license
         run: |
+          mkdir -p retro-go-overlay/idf-project/components
           python - <<'PY'
           import json, subprocess, pathlib, tempfile
           pin = json.load(open("retro-go-overlay/upstream.json", encoding="utf-8"))

@@ -1,10 +1,34 @@
 #include <stdio.h>
 #include "esp_chip_info.h"
 #include "esp_flash.h"
+#include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 static const char *TAG = "retrohandheld";
+
+static void log_memory_snapshot(void)
+{
+    const size_t internal_free = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    const size_t internal_total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL);
+    const size_t psram_free = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+    const size_t psram_total = heap_caps_get_total_size(MALLOC_CAP_SPIRAM);
+    const size_t heap_free = esp_get_free_heap_size();
+    const size_t heap_min = esp_get_minimum_free_heap_size();
+
+    ESP_LOGI(TAG, "Heap: free=%u min-free=%u bytes",
+             (unsigned)heap_free, (unsigned)heap_min);
+    ESP_LOGI(TAG, "Internal RAM: free=%u / total=%u bytes",
+             (unsigned)internal_free, (unsigned)internal_total);
+    if (psram_total > 0) {
+        ESP_LOGI(TAG, "PSRAM: free=%u / total=%u bytes",
+                 (unsigned)psram_free, (unsigned)psram_total);
+    } else {
+        ESP_LOGW(TAG, "PSRAM is not available to the allocator");
+    }
+}
 
 void app_main(void)
 {
@@ -14,7 +38,7 @@ void app_main(void)
     uint32_t flash_size = 0;
     esp_err_t flash_result = esp_flash_get_size(NULL, &flash_size);
 
-    ESP_LOGI(TAG, "RetroHandheld ESP-IDF integration scaffold booted");
+    ESP_LOGI(TAG, "RetroHandheld ESP-IDF diagnostics booted");
     ESP_LOGI(TAG, "Chip: %s, cores: %d, revision: %d",
              CONFIG_IDF_TARGET, chip_info.cores, chip_info.revision);
     if (flash_result == ESP_OK) {
@@ -22,5 +46,12 @@ void app_main(void)
     } else {
         ESP_LOGW(TAG, "Flash-size query failed: %s", esp_err_to_name(flash_result));
     }
-    ESP_LOGI(TAG, "GPIOs intentionally remain unconfigured; display/input/audio are not initialized.");
+    ESP_LOGI(TAG, "GPIOs remain unconfigured; display, input, SD and audio are not initialized.");
+    log_memory_snapshot();
+
+    // Safe, pin-free runtime diagnostics. No peripherals are enabled here.
+    while (true) {
+        vTaskDelay(pdMS_TO_TICKS(10000));
+        log_memory_snapshot();
+    }
 }

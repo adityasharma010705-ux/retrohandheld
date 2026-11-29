@@ -20,8 +20,8 @@ int main(void)
     assert(rh_controller_input_sample(0, mask, a, 4095, 2048, &cal)
            == (a | RH_BUTTON_RIGHT));
     /* Null calibration disables analog directions, not digital buttons. */
-    assert(rh_controller_input_sample(b, mask, a, 4095, 0, 0) == b);
+    assert(rh_controller_input_sample(mask, mask, a, 4095, 0, 0) == b);
     /* Polarity bits outside the configured button mask are ignored. */
-    assert(rh_controller_input_sample(0, mask, ~mask, 2048, 2048, &cal) == mask);
+    assert(rh_controller_input_sample(mask, mask, ~mask, 2048, 2048, &cal) == mask);
     return 0;
 }

@@ -21,6 +21,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/test_launcher.c -Iretro-go-overlay/idf-project/main -o /tmp/launcher_test
           /tmp/launcher_test
+      - name: Host-test display-independent UI renderer
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/ui_renderer.c retro-go-overlay/idf-project/main/test_ui_renderer.c -Iretro-go-overlay/idf-project/main -o /tmp/ui_renderer_test
+          /tmp/ui_renderer_test
       - name: Verify pinned Retro-Go source and license
         run: |
           mkdir -p retro-go-overlay/idf-project/components

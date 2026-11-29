@@ -22,7 +22,7 @@
 #define I2S_DOUT_PIN   -1
 
 // PCF8574 address is determined by A0-A2 straps; common range 0x20-0x27.
-#define PCF8574_ADDR 0x20
+#define PCF8574_ADDR -1  // Unconfirmed address; keep expander disabled until verified.
 
 // TFT_eSPI setup aliases. These are consumed by the library's user setup.
 #define TFT_MISO SD_MISO_PIN

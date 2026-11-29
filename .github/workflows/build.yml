@@ -17,6 +17,10 @@ jobs:
         run: pip install platformio
       - name: Validate RetroHandheld target profile
         run: python scripts/validate_retrohandheld_target.py
+      - name: Host-test ROM filename and system catalog
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/rom_catalog.c retro-go-overlay/idf-project/main/test_rom_catalog.c -Iretro-go-overlay/idf-project/main -o /tmp/rom_catalog_test
+          /tmp/rom_catalog_test
       - name: Host-test launcher navigation model
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/test_launcher.c -Iretro-go-overlay/idf-project/main -o /tmp/launcher_test

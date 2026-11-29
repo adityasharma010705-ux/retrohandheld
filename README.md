@@ -24,13 +24,18 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 
 ## Current scaffold features
 - PlatformIO ESP32-S3 Arduino build configuration
-- Display status/diagnostic screen (once pin mapping is safely configured)
+- RetroHandheld 480×320 display dashboard preview (once TFT SPI pin mapping is safely configured)
 - PCF8574 and SD initialization placeholders
 - Serial analog joystick readings when ADC pins are assigned
 
 ## Firmware direction: Retro-Go port
 The planned emulator firmware will be based on the open-source Retro-Go project, with a custom `retrohandheld` target/overlay. The initial port scaffold and hardware profile are in `retro-go-overlay/`. Current CI checks the target profile and still builds the original hardware diagnostic scaffold; a Retro-Go firmware image is not yet produced.
 
+
+## Display dashboard stage
+- `src/main.cpp` now draws a dashboard with a title bar, welcome panel, Games/System cards, and Games Library/Settings/About menu.
+- This is a display-only preview: no SD, touch, I/O expander, joystick, button, or audio peripherals are initialized.
+- The TFT remains disabled while its SPI GPIO mapping is unset. Do not flash until `include/pinmap.h` matches the actual wiring.
 
 ## Planned work
 - Confirm board, TFT and touch controller pinout

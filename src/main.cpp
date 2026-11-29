@@ -6,7 +6,7 @@ TFT_eSPI tft;
 
 static bool displayPinMapConfigured() {
   return TFT_CS_PIN >= 0 && TFT_DC_PIN >= 0 && TFT_RST_PIN >= 0 &&
-         TFT_SCK_PIN >= 0 && TFT_MOSI_PIN >= 0;
+         SD_SCK_PIN >= 0 && SD_MOSI_PIN >= 0;
 }
 
 static void drawDashboard() {

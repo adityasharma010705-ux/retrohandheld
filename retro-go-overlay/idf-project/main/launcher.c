@@ -12,7 +12,7 @@ static const char *const page_messages[RH_LAUNCHER_MENU_COUNT] = {
     "",
     "No games found. Add supported ROMs to the /ROMS folder on your microSD card.",
     "Settings will be available here.",
-    "RetroHandheld\nESP32-S3 retro gaming console"
+    "ESP32-S3 retro gaming console"
 };
 
 void rh_launcher_init(rh_launcher_state_t *state)

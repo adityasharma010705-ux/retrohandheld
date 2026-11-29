@@ -32,6 +32,10 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 The planned emulator firmware will be based on the open-source Retro-Go project, with a custom `retrohandheld` target/overlay. The initial port scaffold and hardware profile are in `retro-go-overlay/`. Current CI checks the target profile and still builds the original hardware diagnostic scaffold; a Retro-Go firmware image is not yet produced.
 
 
+## First display wiring
+- A cautious candidate wiring reference for the YD-ESP32-S3 N16R8 and common 3.5-inch ILI9488 SPI module is in [`docs/first-display-wiring.md`](docs/first-display-wiring.md).
+- This is a proposed first-test map, not proof of the user's exact module revision or physical wiring. `include/pinmap.h` stays disabled until labels and connections are checked.
+
 ## Display dashboard stage
 - `src/main.cpp` now draws a dashboard with a title bar, welcome panel, Games/System cards, and Games Library/Settings/About menu.
 - This is a display-only preview: no SD, touch, I/O expander, joystick, button, or audio peripherals are initialized.

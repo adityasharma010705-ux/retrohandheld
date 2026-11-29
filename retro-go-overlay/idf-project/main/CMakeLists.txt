@@ -5,11 +5,13 @@ set(RG_PROJECT_VER "ci")
 
 set(RG_COMPONENT_DIR "${CMAKE_CURRENT_LIST_DIR}/../components/retro-go-upstream/components/retro-go")
 if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
-    idf_component_register(SRCS "app_main.c" "launcher.c" "input_mapper.c" "joystick_mapper.c"
+    idf_component_register(SRCS "app_main.c" "launcher.c" "input_mapper.c"
+                         "joystick_mapper.c" "controller_state.c"
                          INCLUDE_DIRS "."
                          REQUIRES retro-go)
 else()
-    # Standalone scaffold CI must still build without downloading upstream source.
+    # Standalone scaffold CI compiles all portable input logic without upstream.
     idf_component_register(SRCS "app_main.c" "launcher.c" "input_mapper.c"
+                            "joystick_mapper.c" "controller_state.c"
                             INCLUDE_DIRS ".")
 endif()

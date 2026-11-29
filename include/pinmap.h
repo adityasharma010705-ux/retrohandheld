@@ -1,0 +1,35 @@
+#pragma once
+// GPIO assignment is intentionally unconfigured until the exact board and wiring
+// are confirmed. -1 is a safe placeholder; DO NOT FLASH TO HARDWARE with this map.
+#define TFT_CS_PIN       -1
+#define TFT_DC_PIN       -1
+#define TFT_RST_PIN      -1
+#define TFT_BL_PIN       -1
+#define SD_CS_PIN        -1
+#define SD_SCK_PIN      -1
+#define SD_MOSI_PIN     -1
+#define SD_MISO_PIN     -1
+#define I2C_SDA_PIN     -1
+#define I2C_SCL_PIN     -1
+#define TOUCH_CS_PIN    -1
+#define TOUCH_IRQ_PIN   -1
+#define JOY_L_X_PIN    -1
+#define JOY_L_Y_PIN    -1
+#define JOY_R_X_PIN    -1
+#define JOY_R_Y_PIN    -1
+#define I2S_BCLK_PIN   -1
+#define I2S_LRCLK_PIN  -1
+#define I2S_DOUT_PIN   -1
+
+// PCF8574 address is determined by A0-A2 straps; common range 0x20-0x27.
+#define PCF8574_ADDR 0x20
+
+// TFT_eSPI setup aliases. These are consumed by the library's user setup.
+#define TFT_MISO SD_MISO_PIN
+#define TFT_MOSI SD_MOSI_PIN
+#define TFT_SCLK SD_SCK_PIN
+#define TFT_CS TFT_CS_PIN
+#define TFT_DC TFT_DC_PIN
+#define TFT_RST TFT_RST_PIN
+#define TOUCH_CS TOUCH_CS_PIN
+#define TFT_BL TFT_BL_PIN

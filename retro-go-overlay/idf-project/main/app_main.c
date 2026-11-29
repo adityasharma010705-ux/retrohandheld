@@ -3,6 +3,7 @@
 #include "esp_flash.h"
 #include "esp_system.h"
 #include "esp_log.h"
+#include "rg_display.h" // Compile-check Retro-Go display API integration
 
 static const char *TAG = "retrohandheld";
 

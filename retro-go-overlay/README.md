@@ -14,7 +14,7 @@ This is the first integration layer for adapting upstream [Retro-Go](https://git
 
 ## Porting phases
 1. Keep the existing safe PlatformIO hardware-check build.
-2. Pin and document the Retro-Go upstream revision/license before bringing sources into the build.
+2. Pin upstream source revision/license (recorded in `upstream.json`); integrate sources only after target build-system decisions are validated.
 3. Create a Retro-Go custom target/config with **all GPIOs unset** until wiring is verified.
 4. Adapt the display driver for SPI ILI9488 and 480x320; don't reuse an I80/parallel ILI9488 port.
 5. Implement button/joystick mapping and PCF8574 scan, with ADC calibration.
@@ -23,4 +23,4 @@ This is the first integration layer for adapting upstream [Retro-Go](https://git
 8. Hardware bring-up and testing only after user confirms wiring; no automatic flashing.
 
 ## Important
-The overlay is a porting scaffold, not a working Retro-Go image. CI currently compiles the original diagnostic scaffold and validates this profile. The build cannot establish display/touch/input compatibility without hardware information.
+The overlay is a porting scaffold, not a working Retro-Go image. `upstream.json` pins a specific upstream commit for reproducible review; source is not yet vendored. CI currently compiles the original diagnostic scaffold and validates this profile. The build cannot establish display/touch/input compatibility without hardware information.

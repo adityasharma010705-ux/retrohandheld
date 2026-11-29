@@ -73,3 +73,24 @@ jobs:
           name: retrohandheld-idf-scaffold
           path: retro-go-overlay/idf-project/build/*.bin
           if-no-files-found: error
+
+  retro-go-component-compile:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v5.3.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned Retro-Go component (GPL-2.0)
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          pin = json.load(open("retro-go-overlay/upstream.json", encoding="utf-8"))
+          subprocess.run(["git", "clone", "--filter=blob:none", pin["repository"], "retro-go-overlay/idf-project/components/retro-go"], check=True)
+          subprocess.run(["git", "-C", "retro-go-overlay/idf-project/components/retro-go", "checkout", "--detach", pin["commit"]], check=True)
+          PY
+      - name: Compile pinned Retro-Go component with ESP-IDF
+        working-directory: retro-go-overlay/idf-project
+        run: |
+          . /opt/esp/idf/export.sh
+          idf.py set-target esp32s3
+          idf.py build

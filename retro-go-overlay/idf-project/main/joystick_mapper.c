@@ -10,3 +10,14 @@ uint32_t rh_joystick_directions(int x_delta, int y_delta, int deadzone)
     else if (y_delta > deadzone) result |= RH_BUTTON_DOWN;
     return result;
 }
+
+uint32_t rh_joystick_raw_directions(int raw_x, int raw_y,
+                                    const rh_joystick_calibration_t *cal)
+{
+    if (cal == 0) return 0;
+    int x_delta = raw_x - cal->x_center;
+    int y_delta = raw_y - cal->y_center;
+    if (cal->invert_x) x_delta = -x_delta;
+    if (cal->invert_y) y_delta = -y_delta;
+    return rh_joystick_directions(x_delta, y_delta, cal->deadzone);
+}

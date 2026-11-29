@@ -17,7 +17,7 @@ int main(void)
     /* A low and B high are both pressed. */
     assert(rh_controller_input_sample(b, mask, a, 2048, 2048, &cal) == mask);
     /* Joystick directions combine with digital GPIO button state. */
-    assert(rh_controller_input_sample(a, mask, a, 4095, 2048, &cal)
+    assert(rh_controller_input_sample(0, mask, a, 4095, 2048, &cal)
            == (a | RH_BUTTON_RIGHT));
     /* Null calibration disables analog directions, not digital buttons. */
     assert(rh_controller_input_sample(b, mask, a, 4095, 0, 0) == b);

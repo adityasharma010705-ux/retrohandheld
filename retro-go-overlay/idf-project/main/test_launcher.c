@@ -28,6 +28,7 @@ int main(void)
     rh_launcher_get_view(&s, &view);
     assert(!view.is_home && view.item_count == 0);
     assert(strcmp(view.title, "Games Library") == 0);
+    assert(strstr(view.message, "/ROMS") != NULL);
     assert(strcmp(view.footer, "B: Back") == 0);
 
     rh_launcher_input(&s, RH_LAUNCHER_INPUT_BACK);

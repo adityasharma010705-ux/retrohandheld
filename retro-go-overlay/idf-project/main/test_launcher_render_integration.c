@@ -58,6 +58,6 @@ int main(void)
     rh_launcher_get_view(&launcher, &view);
     assert(!view.is_home && strcmp(view.title, "Games Library") == 0);
     assert(rh_ui_render(&view, &ops, 480, 320) == 0);
-    assert(strcmp(display.last_text, "This page is ready for content.") == 0);
+    assert(strstr(display.last_text, "/ROMS") != NULL);
     return 0;
 }

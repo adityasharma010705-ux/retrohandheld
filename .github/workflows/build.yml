@@ -86,8 +86,8 @@ jobs:
           python - <<'PY'
           import json, subprocess
           pin = json.load(open("retro-go-overlay/upstream.json", encoding="utf-8"))
-          subprocess.run(["git", "clone", "--filter=blob:none", pin["repository"], "retro-go-overlay/idf-project/components/retro-go"], check=True)
-          subprocess.run(["git", "-C", "retro-go-overlay/idf-project/components/retro-go", "checkout", "--detach", pin["commit"]], check=True)
+          subprocess.run(["git", "clone", "--filter=blob:none", pin["repository"], "retro-go-overlay/idf-project/components/retro-go-upstream"], check=True)
+          subprocess.run(["git", "-C", "retro-go-overlay/idf-project/components/retro-go-upstream", "checkout", "--detach", pin["commit"]], check=True)
           PY
       - name: Compile pinned Retro-Go component with ESP-IDF
         working-directory: retro-go-overlay/idf-project

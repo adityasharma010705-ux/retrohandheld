@@ -61,6 +61,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/launcher_controller.c retro-go-overlay/idf-project/main/test_launcher_controller.c -Iretro-go-overlay/idf-project/main -o /tmp/launcher_controller_test
           /tmp/launcher_controller_test
+      - name: Host-test controller to launcher to renderer integration
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/launcher_controller.c retro-go-overlay/idf-project/main/ui_renderer.c retro-go-overlay/idf-project/main/test_launcher_render_integration.c -Iretro-go-overlay/idf-project/main -o /tmp/launcher_render_integration_test
+          /tmp/launcher_render_integration_test
       - name: Verify pinned Retro-Go source and license
         run: |
           mkdir -p retro-go-overlay/idf-project/components

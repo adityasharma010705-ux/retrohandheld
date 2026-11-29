@@ -15,6 +15,8 @@ jobs:
           python-version: '3.12'
       - name: Install PlatformIO
         run: pip install platformio
+      - name: Validate RetroHandheld target profile
+        run: python scripts/validate_retrohandheld_target.py
       - name: Build firmware
         run: pio run
       - name: Create build manifest

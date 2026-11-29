@@ -27,6 +27,7 @@ typedef struct {
 typedef struct {
     const char *title;
     const char *footer;
+    const char *message;
     const char *items[RH_LAUNCHER_VIEW_ITEM_COUNT];
     size_t item_count;
     rh_launcher_menu_t selected;

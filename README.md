@@ -8,7 +8,7 @@ This repository begins with a **hardware test scaffold**, not a finished Retro-G
 ## Target hardware
 - ESP32-S3 N16R8 (16 MB flash / 8 MB PSRAM; exact module/board pinout must be verified)
 - 480×320 SPI TFT, ILI9488
-- Touch controller: not yet confirmed (XPT2046 is only a placeholder assumption)
+- Touch controller: unknown; disabled until confirmed
 - microSD SPI
 - PCF8574 I/O expander (chip marking/address must be confirmed)
 - Two independent analog joystick modules (4 ADC signals)

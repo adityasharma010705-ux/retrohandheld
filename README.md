@@ -28,6 +28,10 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 - PCF8574 and SD initialization placeholders
 - Serial analog joystick readings when ADC pins are assigned
 
+## Firmware direction: Retro-Go port
+The planned emulator firmware will be based on the open-source Retro-Go project, with a custom `retrohandheld` target/overlay. The initial port scaffold and hardware profile are in `retro-go-overlay/`. Current CI checks the target profile and still builds the original hardware diagnostic scaffold; a Retro-Go firmware image is not yet produced.
+
+
 ## Planned work
 - Confirm board, TFT and touch controller pinout
 - Hardware diagnostics (screen, touch, SD, expander, joystick calibration)

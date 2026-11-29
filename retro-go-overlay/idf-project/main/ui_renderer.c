@@ -39,7 +39,7 @@ int rh_ui_render(const rh_launcher_view_t *view, const rh_ui_draw_ops_t *ops,
         }
     } else {
         ops->draw_text(ops->context, RH_UI_MARGIN, RH_UI_HEADER_HEIGHT + RH_UI_MARGIN,
-                       "This page is ready for content.", RH_UI_COLOR_MUTED, 1);
+                       view->message ? view->message : "", RH_UI_COLOR_MUTED, 1);
     }
     return 0;
 }

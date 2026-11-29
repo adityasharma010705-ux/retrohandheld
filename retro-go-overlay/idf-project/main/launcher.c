@@ -1,0 +1,39 @@
+#include "launcher.h"
+
+static const char *const labels[RH_LAUNCHER_MENU_COUNT] = {
+    "Play", "Games Library", "Settings", "About"
+};
+
+void rh_launcher_init(rh_launcher_state_t *state)
+{
+    if (!state) return;
+    state->selected = RH_LAUNCHER_HOME;
+    state->active = RH_LAUNCHER_HOME;
+}
+
+void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
+{
+    if (!state) return;
+    switch (input) {
+    case RH_LAUNCHER_INPUT_UP:
+        state->selected = state->selected == 0
+            ? RH_LAUNCHER_MENU_COUNT - 1 : state->selected - 1;
+        break;
+    case RH_LAUNCHER_INPUT_DOWN:
+        state->selected = (state->selected + 1) % RH_LAUNCHER_MENU_COUNT;
+        break;
+    case RH_LAUNCHER_INPUT_SELECT:
+        state->active = state->selected;
+        break;
+    case RH_LAUNCHER_INPUT_BACK:
+        state->active = RH_LAUNCHER_HOME;
+        state->selected = RH_LAUNCHER_HOME;
+        break;
+    }
+}
+
+const char *rh_launcher_menu_label(rh_launcher_menu_t item)
+{
+    if (item < 0 || item >= RH_LAUNCHER_MENU_COUNT) return "Unknown";
+    return labels[item];
+}

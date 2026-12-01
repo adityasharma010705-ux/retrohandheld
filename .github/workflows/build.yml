@@ -69,6 +69,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/launcher_controller.c retro-go-overlay/idf-project/main/ui_renderer.c retro-go-overlay/idf-project/main/test_launcher_render_integration.c -Iretro-go-overlay/idf-project/main -o /tmp/launcher_render_integration_test
           /tmp/launcher_render_integration_test
+      - name: Host-test ILI9488 protocol core
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/ili9488_spi.c retro-go-overlay/idf-project/main/test_ili9488_spi.c -Iretro-go-overlay/idf-project/main -o /tmp/ili9488_spi_test
+          /tmp/ili9488_spi_test
       - name: Verify pinned Retro-Go source and license
         run: |
           mkdir -p retro-go-overlay/idf-project/components

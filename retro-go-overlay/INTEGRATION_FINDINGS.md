@@ -19,3 +19,10 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 
 ## Current gate
 CI success only verifies the diagnostic scaffold and source-pin/license checks. It does not compile Retro-Go or prove hardware compatibility. The next implementation milestone is an isolated ESP-IDF target scaffold and compile-only integration, before adapting the display/input/audio drivers.
+
+## Display driver scaffold started (2026-12-01)
+- Added a standalone ILI9488 protocol core for software reset/sleep-out, RGB565 pixel format, caller-provided MADCTL, display-on, address windows and exact-size pixel transfers.
+- Added a configurable ESP-IDF SPI transport: command/data DC switching, DMA-capable pixel buffer, RGB565 big-endian transfer, optional reset GPIO. It rejects missing/invalid required GPIO values.
+- Added host tests using a mock transport for command sequence, 16-bit address-window bytes, bounds, pixel-count validation and transport errors.
+- This driver is **not yet connected to Retro-Go rendering callbacks**, and no init sequence/orientation has been confirmed on the physical panel. SPI bus sharing with microSD is still not implemented. The adapter is never called by `app_main`.
+- The next gate is CI compilation of both the host protocol tests and the ESP-IDF adapter, followed by display-callback integration without enabling hardware pins.

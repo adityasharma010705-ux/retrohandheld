@@ -8,10 +8,10 @@ set(RH_INPUT_SOURCES "input_mapper.c" "joystick_mapper.c" "controller_state.c" "
 if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
     idf_component_register(SRCS "app_main.c" "launcher.c" "ui_renderer.c" ${RH_INPUT_SOURCES}
                          INCLUDE_DIRS "."
-                         REQUIRES driver retro-go)
+                         REQUIRES driver spi_flash retro-go)
 else()
     # Standalone scaffold CI compiles all portable input logic without upstream.
     idf_component_register(SRCS "app_main.c" "launcher.c" ${RH_INPUT_SOURCES}
                             INCLUDE_DIRS "."
-                            REQUIRES driver)
+                            REQUIRES driver spi_flash)
 endif()

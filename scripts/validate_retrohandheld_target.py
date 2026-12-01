@@ -48,4 +48,11 @@ if assigned:
 if defines.get("PCF8574_ADDR") != "-1":
     raise SystemExit("GPIO safety check: expander address must remain unset until chip identity and straps are verified.")
 
-print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Expander identity, GPIOs and hardware flashing remain safely unassigned.")
+# The display transport scaffold must exist, but must remain uninitialized at boot.
+display_core = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi.c"
+display_adapter = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi_espidf.c"
+app_main = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_text()
+assert display_core.exists() and display_adapter.exists()
+assert "rh_ili9488_spi_adapter_init" not in app_main
+
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Driver scaffold exists but is not initialized; expander identity, GPIOs and hardware flashing remain unassigned.")

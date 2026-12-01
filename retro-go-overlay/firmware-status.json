@@ -11,7 +11,7 @@
     "integration": "compile-only; upstream component is not wired into the launcher/runtime"
   },
   "peripherals": {
-    "display_driver": "not integrated",
+    "display_driver": "experimental ILI9488 protocol core and ESP-IDF SPI adapter scaffold; not initialized or connected to Retro-Go runtime",
     "touch": "controller unknown; disabled",
     "microSD": "not integrated",
     "joysticks": "portable mapping logic only; ADC GPIOs unassigned",

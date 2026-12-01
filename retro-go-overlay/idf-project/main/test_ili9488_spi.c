@@ -1,0 +1,122 @@
+#include "ili9488_spi.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    uint8_t command;
+    uint8_t data[4];
+    size_t length;
+} mock_command_t;
+
+typedef struct {
+    mock_command_t commands[16];
+    size_t command_count;
+    uint32_t delays[8];
+    size_t delay_count;
+    size_t pixel_count;
+    uint16_t first_pixels[3];
+    int fail_command;
+} mock_transport_t;
+
+static int mock_write_command(void *context, uint8_t command, const uint8_t *data, size_t length)
+{
+    mock_transport_t *mock = context;
+    if (mock->fail_command == command)
+        return -1;
+    assert(mock->command_count < 16);
+    assert(length <= 4);
+    mock_command_t *record = &mock->commands[mock->command_count++];
+    record->command = command;
+    record->length = length;
+    if (length)
+        memcpy(record->data, data, length);
+    return 0;
+}
+
+static int mock_delay(void *context, uint32_t milliseconds)
+{
+    mock_transport_t *mock = context;
+    assert(mock->delay_count < 8);
+    mock->delays[mock->delay_count++] = milliseconds;
+    return 0;
+}
+
+static int mock_pixels(void *context, const uint16_t *pixels, size_t count)
+{
+    mock_transport_t *mock = context;
+    mock->pixel_count = count;
+    if (count >= 3)
+        memcpy(mock->first_pixels, pixels, sizeof(mock->first_pixels));
+    return 0;
+}
+
+static rh_ili9488_transport_t make_transport(mock_transport_t *mock)
+{
+    rh_ili9488_transport_t transport = {
+        .context = mock,
+        .write_command = mock_write_command,
+        .delay_ms = mock_delay,
+        .write_pixels = mock_pixels
+    };
+    return transport;
+}
+
+static void test_init_and_window(void)
+{
+    mock_transport_t mock = {0};
+    rh_ili9488_transport_t transport = make_transport(&mock);
+    rh_ili9488_t display;
+    assert(rh_ili9488_init(&display, &transport, 480, 320, 0x08) == RH_ILI9488_OK);
+    assert(display.initialized);
+    assert(mock.command_count == 5);
+    assert(mock.commands[0].command == 0x01);
+    assert(mock.commands[1].command == 0x11);
+    assert(mock.commands[2].command == 0x3A && mock.commands[2].data[0] == 0x55);
+    assert(mock.commands[3].command == 0x36 && mock.commands[3].data[0] == 0x08);
+    assert(mock.commands[4].command == 0x29);
+    assert(mock.delay_count == 3 && mock.delays[0] == 150 && mock.delays[1] == 120 && mock.delays[2] == 20);
+
+    assert(rh_ili9488_set_window(&display, 5, 10, 20, 30) == RH_ILI9488_OK);
+    assert(mock.command_count == 8);
+    assert(mock.commands[5].command == 0x2A);
+    const uint8_t expected_columns[] = {0x00, 0x05, 0x00, 0x18};
+    assert(memcmp(mock.commands[5].data, expected_columns, sizeof(expected_columns)) == 0);
+    assert(mock.commands[6].command == 0x2B);
+    const uint8_t expected_rows[] = {0x00, 0x0A, 0x00, 0x27};
+    assert(memcmp(mock.commands[6].data, expected_rows, sizeof(expected_rows)) == 0);
+    assert(mock.commands[7].command == 0x2C);
+
+    uint16_t pixels[600];
+    for (size_t i = 0; i < 600; ++i)
+        pixels[i] = (uint16_t)i;
+    assert(rh_ili9488_write_pixels(&display, pixels, 599) == RH_ILI9488_ERR_ARGUMENT);
+    assert(rh_ili9488_write_pixels(&display, pixels, 600) == RH_ILI9488_OK);
+    assert(mock.pixel_count == 600 && mock.first_pixels[0] == 0 && mock.first_pixels[1] == 1 && mock.first_pixels[2] == 2);
+    assert(rh_ili9488_write_pixels(&display, pixels, 600) == RH_ILI9488_ERR_ARGUMENT);
+    assert(rh_ili9488_set_window(&display, 479, 0, 2, 1) == RH_ILI9488_ERR_ARGUMENT);
+    assert(rh_ili9488_set_window(&display, 0, 319, 1, 2) == RH_ILI9488_ERR_ARGUMENT);
+}
+
+static void test_error_paths(void)
+{
+    mock_transport_t mock = {0};
+    rh_ili9488_transport_t transport = make_transport(&mock);
+    rh_ili9488_t display;
+    assert(rh_ili9488_init(NULL, &transport, 480, 320, 0) == RH_ILI9488_ERR_ARGUMENT);
+    assert(rh_ili9488_init(&display, NULL, 480, 320, 0) == RH_ILI9488_ERR_ARGUMENT);
+    assert(rh_ili9488_set_window(&display, 0, 0, 1, 1) == RH_ILI9488_ERR_STATE);
+
+    mock.fail_command = 0x3A;
+    assert(rh_ili9488_init(&display, &transport, 480, 320, 0) == RH_ILI9488_ERR_IO);
+    assert(!display.initialized);
+}
+
+int main(void)
+{
+    test_init_and_window();
+    test_error_paths();
+    puts("ILI9488 protocol core tests passed");
+    return 0;
+}

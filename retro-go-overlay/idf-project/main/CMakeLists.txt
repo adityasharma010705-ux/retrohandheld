@@ -12,5 +12,6 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
 else()
     # Standalone scaffold CI compiles all portable input logic without upstream.
     idf_component_register(SRCS "app_main.c" "launcher.c" ${RH_INPUT_SOURCES}
-                            INCLUDE_DIRS ".")
+                            INCLUDE_DIRS "."
+                            REQUIRES driver)
 endif()

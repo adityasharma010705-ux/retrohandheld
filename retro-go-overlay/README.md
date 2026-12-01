@@ -14,13 +14,14 @@ This is the first integration layer for adapting upstream [Retro-Go](https://git
 
 ## Porting phases
 1. Keep the existing safe PlatformIO hardware-check build.
-2. Pin upstream source revision/license (recorded in `upstream.json`); integrate sources only after target build-system decisions are validated.
+2. Pin upstream source revision/license (recorded in `upstream.json`); CI fetches and compile-checks it, but it is not vendored into the launcher.
 3. Create a Retro-Go custom target/config with **all GPIOs unset** until wiring is verified.
-4. Adapt the display driver for SPI ILI9488 and 480x320; don't reuse an I80/parallel ILI9488 port.
-5. Implement button/joystick mapping and PCF8574 scan, with ADC calibration.
-6. Enable MAX98357 I2S output and SD mounting.
-7. Integrate launcher and supported cores, then produce CI artifacts.
-8. Hardware bring-up and testing only after user confirms wiring; no automatic flashing.
+4. Add a host-tested ILI9488 command/window core and configurable ESP-IDF SPI transport scaffold; not yet initialized or connected to Retro-Go rendering.
+5. Integrate display callbacks and verify panel init/orientation only after the exact breakout and wiring are confirmed.
+6. Implement button/joystick mapping and PCF8574 scan, with ADC calibration.
+7. Enable MAX98357 I2S output and SD mounting, including shared-SPI coordination.
+8. Integrate launcher and supported cores, then produce CI artifacts.
+9. Hardware bring-up and testing only after user confirms wiring; no automatic flashing.
 
 ## Important
 The overlay is a porting scaffold, not a working Retro-Go image. `upstream.json` pins a specific upstream commit for reproducible review; source is not yet vendored. CI currently compiles the original diagnostic scaffold and validates this profile. The build cannot establish display/touch/input compatibility without hardware information.

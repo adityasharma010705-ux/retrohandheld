@@ -19,5 +19,7 @@ uint32_t rh_retrohandheld_map_buttons(uint32_t buttons)
     if (buttons & RH_BUTTON_Y) keys |= (1u << 11);
     if (buttons & RH_BUTTON_L1) keys |= (1u << 12);
     if (buttons & RH_BUTTON_R1) keys |= (1u << 13);
+    if (buttons & RH_BUTTON_VOLUME_DOWN) keys |= RH_RETROHANDHELD_KEY_VOLUME_DOWN;
+    if (buttons & RH_BUTTON_VOLUME_UP) keys |= RH_RETROHANDHELD_KEY_VOLUME_UP;
     return keys;
 }

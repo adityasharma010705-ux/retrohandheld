@@ -24,6 +24,7 @@ void rh_launcher_init(rh_launcher_state_t *state)
     state->rom_count = 0;
     state->selected_rom = 0;
     state->launch_requested = 0;
+    state->launch_index = 0;
 }
 
 void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
@@ -39,6 +40,7 @@ void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
             state->selected_rom = (state->selected_rom + 1) % state->rom_count;
         } else if (state->rom_count > 0 && input == RH_LAUNCHER_INPUT_SELECT) {
             state->launch_requested = 1;
+            state->launch_index = state->selected_rom;
         }
         return;
     }
@@ -69,15 +71,16 @@ void rh_launcher_set_roms(rh_launcher_state_t *state,
     state->roms = count ? entries : NULL;
     state->rom_count = count;
     state->launch_requested = 0;
+    state->launch_index = 0;
     if (state->selected_rom >= count) state->selected_rom = count ? count - 1 : 0;
 }
 
 const rh_rom_entry_t *rh_launcher_consume_launch_request(rh_launcher_state_t *state)
 {
-    if (!state || !state->launch_requested || !state->roms ||
-        state->selected_rom >= state->rom_count) return NULL;
+    if (!state || !state->launch_requested) return NULL;
     state->launch_requested = 0;
-    return &state->roms[state->selected_rom];
+    if (!state->roms || state->launch_index >= state->rom_count) return NULL;
+    return &state->roms[state->launch_index];
 }
 
 const char *rh_launcher_menu_label(rh_launcher_menu_t item)

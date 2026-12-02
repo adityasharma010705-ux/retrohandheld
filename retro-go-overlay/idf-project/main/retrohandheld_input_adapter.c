@@ -80,7 +80,8 @@ uint32_t rh_retrohandheld_input_read(void)
         rh_joystick_axes_t axes;
         if (rh_joystick_axes_from_raw(raw, &left, &right, &axes) == 0)
             buttons |= rh_dual_joystick_directions(axes.left_x, axes.left_y,
-                                                   axes.right_x, axes.right_y, 8000);
+                                                   axes.right_x, axes.right_y,
+                                                   RH_JOYSTICK_DIGITAL_THRESHOLD);
     }
 
     return rh_retrohandheld_map_buttons(buttons);

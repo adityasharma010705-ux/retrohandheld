@@ -2,6 +2,7 @@
 #include "config.h"
 #include "input_mapper.h"
 #include "retrohandheld_input_map.h"
+#include "pcf8574_button_map.h"
 
 #if RH_HARDWARE_WIRING_CONFIRMED
 #include "pcf8574_espidf.h"
@@ -122,7 +123,14 @@ void rh_retrohandheld_input_init(void)
         RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0 ||
         RG_GPIO_PCF8574_SDA >= GPIO_NUM_MAX ||
         RG_GPIO_PCF8574_SCL >= GPIO_NUM_MAX ||
-        RG_GPIO_PCF8574_SDA == RG_GPIO_PCF8574_SCL)
+        RG_GPIO_PCF8574_SDA == RG_GPIO_PCF8574_SCL ||
+        s_volume_pins[0] == RG_GPIO_PCF8574_SDA ||
+        s_volume_pins[0] == RG_GPIO_PCF8574_SCL ||
+        s_volume_pins[1] == RG_GPIO_PCF8574_SDA ||
+        s_volume_pins[1] == RG_GPIO_PCF8574_SCL ||
+        RG_PCF8574_ADDR_1 == RG_PCF8574_ADDR_2 ||
+        RG_PCF8574_ADDR_1 < 0x20 || RG_PCF8574_ADDR_1 > 0x27 ||
+        RG_PCF8574_ADDR_2 < 0x20 || RG_PCF8574_ADDR_2 > 0x27)
         return;
 
     const gpio_config_t volume_cfg = {
@@ -189,16 +197,7 @@ uint32_t rh_retrohandheld_input_read(void)
         rh_pcf8574_read(&s_expander2, &levels2) != 0)
         return 0;
 
-    static const uint32_t expander_bits[16] = {
-        RH_BUTTON_UP, RH_BUTTON_DOWN, RH_BUTTON_LEFT, RH_BUTTON_RIGHT,
-        RH_BUTTON_A, RH_BUTTON_B, RH_BUTTON_X, RH_BUTTON_Y,
-        RH_BUTTON_L1, RH_BUTTON_L2, RH_BUTTON_R1, RH_BUTTON_R2,
-        RH_BUTTON_L3, RH_BUTTON_R3, RH_BUTTON_START, RH_BUTTON_SELECT
-    };
-    for (unsigned i = 0; i < 8; ++i) {
-        if (!(levels1 & (1u << i))) buttons |= expander_bits[i];
-        if (!(levels2 & (1u << i))) buttons |= expander_bits[i + 8];
-    }
+    buttons |= rh_pcf8574_levels_to_buttons(levels1, levels2);
     if (gpio_get_level(s_volume_pins[0]) == 0)
         buttons |= RH_BUTTON_VOLUME_DOWN;
     if (gpio_get_level(s_volume_pins[1]) == 0)

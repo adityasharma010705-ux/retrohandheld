@@ -73,7 +73,7 @@ static void test_init_and_window(void)
     assert(mock.command_count == 5);
     assert(mock.commands[0].command == 0x01);
     assert(mock.commands[1].command == 0x11);
-    assert(mock.commands[2].command == 0x3A && mock.commands[2].data[0] == 0x55);
+    assert(mock.commands[2].command == 0x3A && mock.commands[2].data[0] == 0x66);
     assert(mock.commands[3].command == 0x36 && mock.commands[3].data[0] == 0x08);
     assert(mock.commands[4].command == 0x29);
     assert(mock.delay_count == 3 && mock.delays[0] == 150 && mock.delays[1] == 120 && mock.delays[2] == 20);
@@ -91,10 +91,13 @@ static void test_init_and_window(void)
     uint16_t pixels[600];
     for (size_t i = 0; i < 600; ++i)
         pixels[i] = (uint16_t)i;
-    assert(rh_ili9488_write_pixels(&display, pixels, 599) == RH_ILI9488_ERR_ARGUMENT);
-    assert(rh_ili9488_write_pixels(&display, pixels, 600) == RH_ILI9488_OK);
-    assert(mock.pixel_count == 600 && mock.first_pixels[0] == 0 && mock.first_pixels[1] == 1 && mock.first_pixels[2] == 2);
-    assert(rh_ili9488_write_pixels(&display, pixels, 600) == RH_ILI9488_ERR_ARGUMENT);
+    assert(rh_ili9488_write_pixels(&display, pixels, 601) == RH_ILI9488_ERR_ARGUMENT);
+    assert(rh_ili9488_write_pixels(&display, pixels, 200) == RH_ILI9488_OK);
+    assert(display.active_window_pixels == 400);
+    assert(mock.pixel_count == 200 && mock.first_pixels[0] == 0 && mock.first_pixels[1] == 1 && mock.first_pixels[2] == 2);
+    assert(rh_ili9488_write_pixels(&display, pixels + 200, 400) == RH_ILI9488_OK);
+    assert(display.active_window_pixels == 0 && mock.pixel_count == 400);
+    assert(rh_ili9488_write_pixels(&display, pixels, 1) == RH_ILI9488_ERR_ARGUMENT);
     assert(rh_ili9488_set_window(&display, 479, 0, 2, 1) == RH_ILI9488_ERR_ARGUMENT);
     assert(rh_ili9488_set_window(&display, 0, 319, 1, 2) == RH_ILI9488_ERR_ARGUMENT);
 }

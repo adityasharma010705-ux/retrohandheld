@@ -29,3 +29,5 @@ The caller must supply four distinct, verified GPIO numbers, a mount point begin
 This is an integration layer, not proof of working SD hardware. The mount path still needs ESP-IDF CI confirmation and physical card testing. The storage service now performs the mount, `/roms` directory setup, and launcher catalog scan when called with a verified configuration. The application does not call it yet because the board/module GPIOs remain unverified.
 
 The launcher displays up to ten ROM filenames at a time, supports wraparound selection, and exposes `rh_launcher_consume_launch_request()` to hand the selected catalog entry to a future emulator-launch adapter. This is only the handoff point; it does not start an emulator yet.
+
+The catalog also maps each supported ROM system to the corresponding upstream Retro-Go app namespace (`gb`, `gbc`, `nes`, `sms`, `gg`, `lnx`, `pce`). This prepares the handoff metadata, but the actual partition/app switch and emulator boot sequence are not wired yet.

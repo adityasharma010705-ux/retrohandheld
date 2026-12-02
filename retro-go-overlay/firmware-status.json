@@ -17,7 +17,7 @@
     "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host test committed; ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
     "audio": "MAX98357A standard-I2S transmit adapter compile-verified; GPIOs unassigned and hardware untested",
-    "display": "Experimental ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; adapter supports shared SPI bus attachment for SD/touch; GPIOs unassigned and not initialized in app_main; hardware untested"
+    "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go rg_display_driver callback table wired (init/deinit/sync/backlight/window/buffer/send) and custom RG_SCREEN_DRIVER=2 selection added by overlay; GPIOs unassigned and hardware initialization disabled; hardware untested"
   },
   "gpio_assigned": false,
   "hardware_flash_allowed": false,

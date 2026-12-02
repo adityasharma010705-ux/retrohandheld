@@ -135,9 +135,9 @@ def main() -> None:
     replace_once(
         handy_system_h,
         '#include "c65c02.h"',
-        '#ifdef PS\\n'
-        '#undef PS\\n'
-        '#endif\\n'
+        '#ifdef PS\n'
+        '#undef PS\n'
+        '#endif\n'
         '#include "c65c02.h"',
         "Remove Xtensa PS macro immediately before Handy CPU class declaration",
     )

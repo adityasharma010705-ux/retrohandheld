@@ -22,7 +22,7 @@ int rh_ui_render(const rh_launcher_view_t *view, const rh_ui_draw_ops_t *ops,
     ops->draw_text(ops->context, RH_UI_MARGIN, footer_y + 6,
                    view->footer ? view->footer : "", RH_UI_COLOR_MUTED, 1);
 
-    if (view->is_home || view->is_games) {
+    if (view->is_home || (view->is_games && view->item_count > 0)) {
         const int available_height = screen_height - RH_UI_HEADER_HEIGHT - RH_UI_FOOTER_HEIGHT;
         const int row_height = available_height / (int)(view->item_count ? view->item_count : 1);
         for (size_t i = 0; i < view->item_count; ++i) {

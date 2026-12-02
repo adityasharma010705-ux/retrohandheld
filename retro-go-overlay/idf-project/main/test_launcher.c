@@ -44,6 +44,11 @@ int main(void)
     rh_launcher_input(&s, RH_LAUNCHER_INPUT_UP);
     rh_launcher_get_view(&s, &view);
     assert(view.selected_index == 0 && strcmp(view.items[0], "mario.nes") == 0);
+    rh_launcher_input(&s, RH_LAUNCHER_INPUT_DOWN);
+    rh_launcher_input(&s, RH_LAUNCHER_INPUT_SELECT);
+    const rh_rom_entry_t *launch = rh_launcher_consume_launch_request(&s);
+    assert(launch && strcmp(launch->filename, "zelda.gb") == 0);
+    assert(rh_launcher_consume_launch_request(&s) == NULL);
     rh_launcher_input(&s, RH_LAUNCHER_INPUT_BACK);
     assert(s.active == RH_LAUNCHER_HOME && s.selected == RH_LAUNCHER_HOME);
     rh_launcher_input(NULL, RH_LAUNCHER_INPUT_DOWN);

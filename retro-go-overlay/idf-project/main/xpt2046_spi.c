@@ -32,9 +32,9 @@ static void sort_u16(uint16_t *v, unsigned n)
 int rh_xpt2046_read_filtered(const rh_xpt2046_transport_t *t,
                              rh_xpt2046_sample_t *s, unsigned n)
 {
-    if (!t || !t->read_channel || !s || n == 0 || n > 9 /* replaced below */)
+    if (!t || !t->read_channel || !s || n == 0 || n > 9)
         return RH_XPT2046_ERR_ARGUMENT;
-    uint16_t xs[9 ], ys[9 ];
+    uint16_t xs[9], ys[9];
     rh_xpt2046_sample_t last = {0};
     for (unsigned i = 0; i < n; ++i) {
         if (rh_xpt2046_read(t, &last) != RH_XPT2046_OK) return RH_XPT2046_ERR_IO;

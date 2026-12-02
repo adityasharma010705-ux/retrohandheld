@@ -4,6 +4,7 @@
 
 #if defined(RETRO_GO)
 #include "retrohandheld_input_adapter.h"
+#include "ili9488_spi_espidf.h"
 extern void rh_retrohandheld_boot(void);
 /* Keep the dispatcher and every referenced emulator/launcher entry point in
  * the linked image while the physical-hardware runtime gate remains closed.
@@ -16,6 +17,13 @@ static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boo
 static void (* volatile s_input_init_entry)(void) = rh_retrohandheld_input_init;
 static void (* volatile s_input_deinit_entry)(void) = rh_retrohandheld_input_deinit;
 static uint32_t (* volatile s_input_read_entry)(void) = rh_retrohandheld_input_read;
+/* Display hooks are defined in main-component archives but called from the
+ * upstream Retro-Go display component. Anchor both implementation objects so
+ * static-library ordering cannot hide their definitions at final link. */
+static esp_err_t (* volatile s_display_adapter_init_entry)(
+    rh_ili9488_spi_adapter_t *, const rh_ili9488_spi_config_t *) = rh_ili9488_spi_adapter_init;
+static int (* volatile s_display_init_entry)(
+    rh_ili9488_t *, const rh_ili9488_transport_t *, uint16_t, uint16_t, uint8_t) = rh_ili9488_init;
 #endif
 #include "esp_chip_info.h"
 #include "esp_flash.h"
@@ -81,8 +89,12 @@ void app_main(void)
                                      s_input_read_entry != NULL;
     ESP_LOGI(TAG, "Retro-Go dispatcher link check: %s",
              dispatcher_linked ? "present" : "missing");
+    const int display_adapter_linked = s_display_adapter_init_entry != NULL &&
+                                       s_display_init_entry != NULL;
     ESP_LOGI(TAG, "Retro-Go input adapter link check: %s",
              input_adapter_linked ? "present" : "missing");
+    ESP_LOGI(TAG, "Retro-Go display adapter link check: %s",
+             display_adapter_linked ? "present" : "missing");
 #endif
 
 #if defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED

@@ -1,5 +1,10 @@
 #include <stdio.h>
 #include "launcher.h"
+#include "config.h"
+
+#if defined(RETRO_GO)
+extern void rh_retro_go_launcher_app_main(void);
+#endif
 #include "esp_chip_info.h"
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
@@ -54,6 +59,16 @@ void app_main(void)
     }
     ESP_LOGI(TAG, "GPIOs remain unconfigured; display, input, SD and audio are not initialized.");
     log_memory_snapshot();
+
+#if defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED
+    /* The full upstream launcher initializes display, input, storage and audio.
+     * Keep it unreachable until the board-specific GPIO map is verified. */
+    ESP_LOGI(TAG, "Starting upstream Retro-Go launcher runtime");
+    rh_retro_go_launcher_app_main();
+    ESP_LOGE(TAG, "Retro-Go launcher returned unexpectedly");
+#else
+    ESP_LOGW(TAG, "Upstream launcher runtime is compiled but safely gated: verify GPIO map before enabling it.");
+#endif
 
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(10000));

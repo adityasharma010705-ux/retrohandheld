@@ -6,11 +6,10 @@ This is the first integration layer for adapting upstream [Retro-Go](https://git
 - ESP32-S3 N16R8: 16 MB flash, 8 MB PSRAM
 - SPI TFT: ILI9488, 480x320 (interface and exact breakout still need confirmation)
 - microSD storage (SPI)
-- Touch: controller unknown; driver remains disabled until identified
-- Two analog sticks (four ADC axes)
-- Main A/B/X/Y buttons; 4-way navigation; L1/R1, L2/R2 and volume +/- buttons
+- Touch: XPT2046 resistive controller identified; SPI driver and launcher-selection scaffold exist, but runtime stays disabled pending verified GPIOs and calibration
+- Two independent analog sticks (four ADC axes)
+- Direct 4×4 button matrix with a logical 16-button map; no I/O expander is required
 - MAX98357 I2S audio
-- PCF8574 expander (chip/address not yet verified)
 
 ## Porting phases
 1. Keep the existing safe PlatformIO hardware-check build.

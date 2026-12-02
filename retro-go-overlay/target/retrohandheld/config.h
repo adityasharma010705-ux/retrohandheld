@@ -47,7 +47,10 @@
 #define RG_GPIO_SDSPI_CLK  (-1)
 #define RG_GPIO_SDSPI_CS   (-1)
 
-/* Direct 4x4 matrix and dual PS2 joystick inputs: deliberately unassigned. */
+/* Direct 4x4 matrix and dual PS2 joystick inputs: deliberately unassigned.
+ * Replace -1 only after checking the exact board/module wiring. Stick centers
+ * and inversion flags are starting calibration values, not measured values.
+ */
 #define RG_GPIO_BTN_ROW0 (-1)
 #define RG_GPIO_BTN_ROW1 (-1)
 #define RG_GPIO_BTN_ROW2 (-1)

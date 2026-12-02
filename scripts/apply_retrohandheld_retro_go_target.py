@@ -60,7 +60,7 @@ def main() -> None:
     import re
 
     registrations = re.findall(
-        r'application\([^\n]*?,\s*"([^"]+)"\s*,[^\n]*?,\s*"([^"]+)"\s*,',
+        r'^\s*application\([^\n]*?,\s*"([^"]+)"\s*,[^\n]*?,\s*"([^"]+)"\s*,',
         applications_c.read_text(encoding="utf-8"),
         re.MULTILINE,
     )

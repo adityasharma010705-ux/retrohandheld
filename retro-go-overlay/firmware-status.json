@@ -81,6 +81,6 @@
       "artifact": "retrohandheld-custom-target-ci",
       "findings": "Linker map output sections and IRAM/DRAM segment assertions passed. No immediate memory-placement fix indicated."
     },
-    "latest_code_change_after_checkpoint": "Subsequent commits add safer input initialization/cleanup, a provisional complete GPIO map, stronger target GPIO safety assertions, and XPT2046 median coordinate/pressure plus majority-contact filtering. The XPT2046 production protocol source and updated regression test were compiled locally with GCC -std=c11 -Wall -Wextra -Werror and passed. No fresh GitHub Actions run is available for the latest branch HEAD; the last successful full CI checkpoint remains workflow #529 at 5fa65c3."
+    "latest_code_change_after_checkpoint": "Commits after the last successful full CI checkpoint add safer input initialization and centralized GPIO cleanup, provisional full GPIO documentation, stricter GPIO safety validation, and XPT2046 median coordinate/pressure filtering, majority-contact filtering, and atomic output on read errors. The XPT2046 production source and regression test, plus the dual-PCF8574 decoder regression, were compiled locally with GCC -std=c11 -Wall -Wextra -Werror and passed. No fresh GitHub Actions run is available for the latest branch HEAD; the last successful full CI checkpoint remains workflow #529 at 5fa65c3."
   }
 }

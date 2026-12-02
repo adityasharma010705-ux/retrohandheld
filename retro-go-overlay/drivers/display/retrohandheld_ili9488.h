@@ -122,13 +122,3 @@ static inline void lcd_send_buffer(uint16_t *buffer, size_t length)
     return;
 }
 
-const rg_display_driver_t rg_display_driver_retrohandheld_ili9488 = {
-    .name = "retrohandheld-ili9488",
-    .init = lcd_init,
-    .deinit = lcd_deinit,
-    .sync = lcd_sync,
-    .set_backlight = lcd_set_backlight,
-    .set_window = lcd_set_window,
-    .get_buffer = lcd_get_buffer,
-    .send_buffer = lcd_send_buffer,
-};

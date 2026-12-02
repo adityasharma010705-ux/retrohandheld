@@ -2,7 +2,7 @@
 
 ## Why the current direct-GPIO plan cannot be wired as written
 
-The YD-ESP32-S3 N16R8 header exposes a finite set of GPIOs. The board pinout identifies GPIO35–37 with octal flash/PSRAM, GPIO19/20 with native USB, GPIO43/44 with UART0, and GPIO0/3/45/46 as pins that need special care. GPIO48 is also used by the onboard RGB LED. GPIO38–42 can be GPIOs but are JTAG-capable and should be treated as conditional if JTAG debugging is needed.
+The YD-ESP32-S3 N16R8 header exposes a finite set of GPIOs. The board pinout identifies GPIO35–37 with octal flash/PSRAM, GPIO19/20 with native USB, GPIO43/44 with UART0, and GPIO0/3/45/46 as pins that need special care. GPIO48 is also used by the onboard RGB LED. GPIO38–42 can be GPIOs but are JTAG-capable and should be treated as conditional if JTAG debugging is needed. GPIO14 is confirmed present on this carrier.
 
 The console currently calls for these independent signals:
 
@@ -47,12 +47,12 @@ This reduces the 18 button signal GPIOs to four ESP32 pins total (SDA, SCL, VOL�
 | Display/touch SPI2 SCK, MOSI, MISO | 12, 11, 13 |
 | TFT CS, RESET, DC; XPT2046 CS | 10, 8, 9, 7 |
 | External SD SPI3 SCK, MOSI, MISO, CS | 38, 40, 39, 21 |
-| PCF8574T SDA, SCL | 6, 18 |
-| Volume down, volume up | 41, 42 |
+| PCF8574T SDA, SCL | 14, 18 |
+| Volume down, volume up | 6, 47 |
 | I2S BCLK, WS, DIN | 15, 16, 17 |
 | Joystick ADC axes LX, LY, RX, RY | 1, 2, 4, 5 |
 
-This candidate uses GPIO38–GPIO42, which are JTAG-capable; using them for SD and volume signals disables normal JTAG debugging. GPIO6 is reassigned from the optional XPT2046 IRQ to I²C SDA; the touch driver polls, so T_IRQ can remain unconnected. GPIO14 is not visibly available on the pictured carrier and is deliberately not used. This is a proposed allocation, not an instruction to wire immediately: verify the exact carrier header and each module's pin labels, and confirm that JTAG is not needed. Keep `RH_HARDWARE_WIRING_CONFIRMED=0` and all GPIO macros at -1 until that review is complete.
+This candidate uses GPIO38–GPIO40 for SD SPI3, which are JTAG-capable and therefore sacrifice those JTAG signals. GPIO14 is used for I²C SDA; GPIO6 and GPIO47 are the volume inputs. The optional XPT2046 IRQ remains unconnected because touch polling is used. This is a proposed allocation, not an instruction to wire immediately: verify the exact carrier header and each module's pin labels, and confirm that JTAG is not needed. Keep `RH_HARDWARE_WIRING_CONFIRMED=0` and all GPIO macros at -1 until that review is complete.
 A 4×4 button matrix is an alternative only if the wiring requirement changes: matrix switches do not all share one common ground terminal, so it does not match the requested common-ground wiring. Three cascaded 74HC165 shift registers are another option, but require a separate driver and wiring review.
 
 ## Firmware status

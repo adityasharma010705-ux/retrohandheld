@@ -31,16 +31,16 @@
     "physical hardware validation"
   ],
   "build_validation": {
-    "workflow_run": 340,
-    "commit": "f324dd4a77638b8d146adb1d1663eb8eb9e725f4",
+    "workflow_run": 392,
+    "commit": "a4fe8c18e8e234b08cf07045f4ec367205ff5e69",
     "host_tests": "all 25 host-test steps passed",
     "diagnostic_firmware": "ESP32-S3 diagnostic firmware build completed successfully; CI artifact is not a playable firmware image",
     "idf_scaffold": "ESP-IDF scaffold build completed successfully; compile-only artifact",
-    "retro_go_custom_target": "pinned Retro-Go custom target compiled successfully with GPIOs disabled; compile-only artifact",
+    "retro_go_custom_target": "pinned Retro-Go custom target compiled successfully with the target-specific matrix/joystick input hook and all GPIOs disabled; compile-only artifact",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 347,
-      "commit": "c19ccf86d89e27f141348c1fbc6d0f989e4afb1f",
+      "workflow_run": 392,
+      "commit": "a4fe8c18e8e234b08cf07045f4ec367205ff5e69",
       "result": "all three CI jobs passed",
       "scope": "compile-only; not playable and not hardware validated"
     }

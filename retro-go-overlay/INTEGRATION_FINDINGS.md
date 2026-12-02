@@ -39,8 +39,8 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 ## Runtime dispatch blocker
 - Upstream `launcher/main/applications.c` calls `rg_system_switch_app(partition, short_name, rom_path, flags)` after the user selects a ROM.
 - Upstream `retro-core/main/main.c` normally calls `rg_system_init()` and dispatches by `app->configNs` (`gbc`, `nes`, `pce`, `sms`, `gg`, `col`, `gw`, `snes`, `lnx`).
-- The current custom target's `app_main.c` does not implement this second-stage dispatch; it invokes the renamed launcher entry point unconditionally once the wiring gate is enabled. Therefore game selection is not yet proven to boot the corresponding core. Implement a single boot dispatcher and test every exposed namespace before calling this playable.
-- SNES frontend integration has now been added to the custom target (`main_snes.c` plus the upstream `snes9x` component). The separate partition/boot-dispatch integration is still unverified; do not mark SNES or any other game-launch path playable until the partition layout is built and tested.
+- The custom target now adds `retrohandheld_boot.c`: it initializes Retro-Go once, dispatches saved namespaces to the compiled GB/GBC, NES, SMS/GG/Coleco, PCE, Game & Watch, SNES, or Lynx frontend, and falls back to the upstream launcher. The launcher is patched to call `rg_system_reinit()` so its event handlers attach to the already-initialized system rather than initializing twice. The 16 MB table defines one factory app partition labelled `retro-core`; this matches the launcher app registrations and avoids a nonexistent second app partition. `rg_system_switch_app()` can persist the selected namespace/ROM path and reboot the same image. Startup-once return is patched to retain the same partition. These changes are compile-pending and do not yet prove on-device reboot, ROM launch, or return-to-launcher.
+- SNES frontend integration has now been added to the custom target (`main_snes.c` plus the upstream `snes9x` component). A unified single-image boot dispatcher and a 16 MB custom partition table have now been added; CI and runtime validation are pending.
 
 ## Driver progress
 - Added a host-tested ILI9488 protocol core and an ESP-IDF SPI adapter.
@@ -49,3 +49,9 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Display rotation, backlight control, panel-specific power/gamma sequence, SPI clock, electrical interface and SD/display bus sharing remain unverified.
 - XPT2046 is identified, but its runtime GPIO assignment and calibration remain disabled.
 - Joystick ADC channels and 4x4 matrix GPIOs remain unassigned; MAX98357 I2S pins remain unassigned.
+
+## Unified app image and partition
+- The upstream launcher uses `rg_system_switch_app(partition, namespace, ROM path, flags)` and checks app availability by ESP partition label. A two-image layout is not required if all frontends and launcher are linked into one firmware image.
+- The current design uses one 16 MB factory application partition labelled `retro-core`; launcher registrations already use this partition label. Namespace and ROM path are stored in Retro-Go settings, then the same image restarts and the local boot dispatcher selects the matching frontend.
+- `retrohandheld_boot.c` initializes Retro-Go exactly once and dispatches supported namespaces; the launcher entry point reuses the initialized system with `rg_system_reinit()`.
+- This is a compile-stage integration only. Validate the partition table, image size, boot config persistence, startup-once behavior, and real SD ROM launch before enabling runtime on the physical handheld.

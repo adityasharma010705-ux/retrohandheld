@@ -103,7 +103,8 @@ int rh_rom_is_supported_filename(const char *filename)
     if (!filename || !*filename) return 0;
     if (strchr(filename, '/') || strchr(filename, '\\')) return 0;
     if (filename[0] == '.') return 0;
-    return rh_rom_classify_path(filename) != RH_ROM_SYSTEM_UNKNOWN || ends_with_ci(filename, ".zip");
+    return rh_rom_classify_path(filename) != RH_ROM_SYSTEM_UNKNOWN ||
+           ends_with_ci(filename, ".zip") || ends_with_ci(filename, ".rom");
 }
 
 static void scan_directory(const char *root, const char *relative,

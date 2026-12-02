@@ -27,7 +27,7 @@ jobs:
           /tmp/rom_catalog_test
       - name: Host-test launcher navigation model
         run: |
-          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/test_launcher.c -Iretro-go-overlay/idf-project/main -o /tmp/launcher_test
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/rom_catalog.c retro-go-overlay/idf-project/main/test_launcher.c -Iretro-go-overlay/idf-project/main -o /tmp/launcher_test
           /tmp/launcher_test
       - name: Host-test display-independent UI renderer
         run: |

@@ -51,14 +51,15 @@ esp_err_t rh_joystick_adc_read(rh_joystick_adc_t *adc,
 {
     if (!adc || !adc->initialized || !reading) return ESP_ERR_INVALID_ARG;
 
-    int *values[4] = {
-        &reading->left_x, &reading->left_y,
-        &reading->right_x, &reading->right_y,
-    };
+    int values[4];
     for (size_t i = 0; i < 4; ++i) {
-        esp_err_t err = adc_oneshot_read(adc->unit, adc->channels[i], values[i]);
+        esp_err_t err = adc_oneshot_read(adc->unit, adc->channels[i], &values[i]);
         if (err != ESP_OK) return err;
     }
+    reading->left_x = values[0];
+    reading->left_y = values[1];
+    reading->right_x = values[2];
+    reading->right_y = values[3];
     return ESP_OK;
 }
 

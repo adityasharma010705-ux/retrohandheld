@@ -34,7 +34,7 @@ A 4×4 button matrix is an alternative only if the wiring requirement changes: m
 
 ## Firmware status
 
-The current direct-button ESP-IDF driver still models all eighteen buttons as individual ESP32 GPIOs, but every button GPIO remains -1 and RH_HARDWARE_WIRING_CONFIRMED remains 0. The optional MCP23017 implementation has not been enabled or claimed complete. Do not wire or flash a guessed pin map.
+The ESP-IDF input adapter now contains a dual-PCF8574T read path and the host mapping test covers all sixteen expander inputs. The two I2C GPIOs and two volume GPIOs remain unassigned (-1), and RH_HARDWARE_WIRING_CONFIRMED remains 0. The driver has not yet been confirmed by a successful build on the latest commit or tested on physical expanders. Do not wire or flash a guessed pin map.
 
 ## References
 

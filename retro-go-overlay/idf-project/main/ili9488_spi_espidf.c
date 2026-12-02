@@ -1,13 +1,14 @@
 #include "ili9488_spi_espidf.h"
 
-#include <limits.h>
 #include <string.h>
+
 #include "driver/gpio.h"
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
-static esp_err_t transmit(rh_ili9488_spi_adapter_t *adapter, const void *bytes, size_t length)
+static esp_err_t transmit(rh_ili9488_spi_adapter_t *adapter,
+                          const void *bytes, size_t length)
 {
     if (!adapter || !adapter->device_initialized || !bytes || length == 0)
         return ESP_ERR_INVALID_ARG;
@@ -18,31 +19,48 @@ static esp_err_t transmit(rh_ili9488_spi_adapter_t *adapter, const void *bytes, 
     return spi_device_transmit(adapter->device, &transaction);
 }
 
+static bool pins_conflict(int first, int second)
+{
+    return first >= 0 && first == second;
+}
+
 static bool pins_are_valid(const rh_ili9488_spi_config_t *config)
 {
-    if (config->mosi_gpio < 0 || config->sclk_gpio < 0 || config->cs_gpio < 0 ||
-        config->dc_gpio < 0 || config->clock_hz <= 0 ||
-        config->max_transfer_bytes < 2 || config->max_transfer_bytes > 16384 ||
-        config->mosi_gpio >= GPIO_NUM_MAX || config->sclk_gpio >= GPIO_NUM_MAX ||
-        config->cs_gpio >= GPIO_NUM_MAX || config->dc_gpio >= GPIO_NUM_MAX ||
-        config->miso_gpio >= GPIO_NUM_MAX || config->reset_gpio >= GPIO_NUM_MAX ||
+    if (!config)
+        return false;
+
+    if ((config->host != SPI2_HOST && config->host != SPI3_HOST) ||
+        config->mosi_gpio < 0 || config->sclk_gpio < 0 ||
+        config->cs_gpio < 0 || config->dc_gpio < 0 ||
+        config->clock_hz <= 0 ||
+        config->max_transfer_bytes < 3 ||
+        config->max_transfer_bytes > 16384 ||
+        config->mosi_gpio >= GPIO_NUM_MAX ||
+        config->sclk_gpio >= GPIO_NUM_MAX ||
+        config->cs_gpio >= GPIO_NUM_MAX ||
+        config->dc_gpio >= GPIO_NUM_MAX ||
+        config->miso_gpio >= GPIO_NUM_MAX ||
+        config->reset_gpio >= GPIO_NUM_MAX ||
         config->miso_gpio < -1 || config->reset_gpio < -1)
         return false;
-    if (config->mosi_gpio == config->sclk_gpio || config->mosi_gpio == config->cs_gpio ||
-        config->mosi_gpio == config->dc_gpio || config->sclk_gpio == config->cs_gpio ||
-        config->sclk_gpio == config->dc_gpio || config->cs_gpio == config->dc_gpio)
-        return false;
-    if (config->reset_gpio >= 0 && (config->reset_gpio == config->mosi_gpio ||
-        config->reset_gpio == config->sclk_gpio || config->reset_gpio == config->cs_gpio ||
-        config->reset_gpio == config->dc_gpio))
-        return false;
+
+    const int pins[] = {
+        config->mosi_gpio, config->miso_gpio, config->sclk_gpio,
+        config->cs_gpio, config->dc_gpio, config->reset_gpio
+    };
+    for (size_t i = 0; i < sizeof(pins) / sizeof(pins[0]); ++i) {
+        for (size_t j = i + 1; j < sizeof(pins) / sizeof(pins[0]); ++j) {
+            if (pins_conflict(pins[i], pins[j]))
+                return false;
+        }
+    }
     return true;
 }
 
 esp_err_t rh_ili9488_spi_adapter_init(rh_ili9488_spi_adapter_t *adapter,
                                       const rh_ili9488_spi_config_t *config)
 {
-    if (!adapter || !config || !pins_are_valid(config))
+    if (!adapter || !pins_are_valid(config))
         return ESP_ERR_INVALID_ARG;
 
     memset(adapter, 0, sizeof(*adapter));
@@ -65,9 +83,14 @@ esp_err_t rh_ili9488_spi_adapter_init(rh_ili9488_spi_adapter_t *adapter,
         result = gpio_config(&reset_config);
         if (result != ESP_OK)
             goto fail;
-        gpio_set_level(config->reset_gpio, 0);
+
+        result = gpio_set_level(config->reset_gpio, 0);
+        if (result != ESP_OK)
+            goto fail;
         vTaskDelay(pdMS_TO_TICKS(10));
-        gpio_set_level(config->reset_gpio, 1);
+        result = gpio_set_level(config->reset_gpio, 1);
+        if (result != ESP_OK)
+            goto fail;
         vTaskDelay(pdMS_TO_TICKS(120));
     }
 
@@ -112,6 +135,7 @@ void rh_ili9488_spi_adapter_deinit(rh_ili9488_spi_adapter_t *adapter)
 {
     if (!adapter)
         return;
+
     if (adapter->pixel_buffer) {
         heap_caps_free(adapter->pixel_buffer);
         adapter->pixel_buffer = NULL;
@@ -126,7 +150,8 @@ void rh_ili9488_spi_adapter_deinit(rh_ili9488_spi_adapter_t *adapter)
     }
 }
 
-int rh_ili9488_spi_write_command(void *context, uint8_t command, const uint8_t *data, size_t length)
+int rh_ili9488_spi_write_command(void *context, uint8_t command,
+                                 const uint8_t *data, size_t length)
 {
     rh_ili9488_spi_adapter_t *adapter = context;
     if (!adapter || !adapter->device_initialized || (length > 0 && !data))
@@ -156,22 +181,25 @@ int rh_ili9488_spi_delay_ms(void *context, uint32_t milliseconds)
 int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t count)
 {
     rh_ili9488_spi_adapter_t *adapter = context;
-    if (!adapter || !adapter->device_initialized || !pixels ||
-        !adapter->pixel_buffer || adapter->pixel_buffer_bytes < 2)
+    if (!adapter || !adapter->device_initialized || !pixels || count == 0 ||
+        !adapter->pixel_buffer || adapter->pixel_buffer_bytes < 3)
         return ESP_ERR_INVALID_ARG;
 
-    /* ILI9488 DBI Type-C SPI transfers RGB666: three bytes per pixel.
-       Retro-Go's renderer prepares the RGB565 byte stream in high-byte-first order. */
+    /* ILI9488 4-wire SPI uses RGB666: three transmitted bytes per pixel.
+       Retro-Go's display pipeline supplies RGB565 bytes high-byte first. */
     const size_t max_pixels = adapter->pixel_buffer_bytes / 3;
     size_t offset = 0;
     while (offset < count) {
-        const size_t chunk = (count - offset > max_pixels) ? max_pixels : (count - offset);
+        const size_t remaining = count - offset;
+        const size_t chunk = remaining > max_pixels ? max_pixels : remaining;
         uint8_t *out = adapter->pixel_buffer;
-        rh_ili9488_rgb565_be_to_rgb666((const uint8_t *)pixels + offset * 2, out, chunk);
+        rh_ili9488_rgb565_be_to_rgb666((const uint8_t *)pixels + offset * 2,
+                                      out, chunk);
+
         esp_err_t result = gpio_set_level(adapter->config.dc_gpio, 1);
         if (result != ESP_OK)
             return result;
-        result = transmit(adapter, adapter->pixel_buffer, chunk * 2);
+        result = transmit(adapter, adapter->pixel_buffer, chunk * 3);
         if (result != ESP_OK)
             return result;
         offset += chunk;

@@ -161,23 +161,13 @@ int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t co
         return ESP_ERR_INVALID_ARG;
 
     /* ILI9488 DBI Type-C SPI transfers RGB666: three bytes per pixel.
-       The API accepts logical host-endian RGB565 and expands each channel to 6 bits. */
+       Retro-Go's renderer prepares the RGB565 byte stream in high-byte-first order. */
     const size_t max_pixels = adapter->pixel_buffer_bytes / 3;
     size_t offset = 0;
     while (offset < count) {
         const size_t chunk = (count - offset > max_pixels) ? max_pixels : (count - offset);
         uint8_t *out = adapter->pixel_buffer;
-        for (size_t i = 0; i < chunk; ++i) {
-            const uint16_t pixel = pixels[offset + i];
-            const uint8_t red5 = (uint8_t)((pixel >> 11) & 0x1F);
-            const uint8_t green6 = (uint8_t)((pixel >> 5) & 0x3F);
-            const uint8_t blue5 = (uint8_t)(pixel & 0x1F);
-            const uint8_t red6 = (uint8_t)((red5 << 1) | (red5 >> 4));
-            const uint8_t blue6 = (uint8_t)((blue5 << 1) | (blue5 >> 4));
-            out[i * 3] = (uint8_t)(red6 << 2);
-            out[i * 3 + 1] = (uint8_t)(green6 << 2);
-            out[i * 3 + 2] = (uint8_t)(blue6 << 2);
-        }
+        rh_ili9488_rgb565_be_to_rgb666((const uint8_t *)pixels + offset * 2, out, chunk);
         esp_err_t result = gpio_set_level(adapter->config.dc_gpio, 1);
         if (result != ESP_OK)
             return result;

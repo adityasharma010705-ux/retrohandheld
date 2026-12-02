@@ -4,7 +4,7 @@ Status: proposed wiring plan only. GPIOs are not enabled in firmware and no hard
 
 ## Board identification and visible header
 
-The supplied board photograph shows an ESP32-S3 N16R8 development board. Visible header labels include GPIO 1, 2, 4–13, 15–18, 20, 21, 35–42, 43/RX, 44/TX, 45–48, GPIO0, GPIO3, GPIO46, 3V3, 5V, GND and EN. GPIO14 and GPIO19 are not visibly broken out on this carrier.
+The supplied board photograph shows an ESP32-S3 N16R8 development board. Visible header labels include GPIO 1, 2, 4–13, 15–18, 20, 21, 35–42, 43/RX, 44/TX, 45–48, GPIO0, GPIO3, GPIO46, 3V3, 5V, GND and EN. GPIO14 is available on the carrier; GPIO19 is not visibly broken out.
 
 The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these are occupied by octal PSRAM. Avoid GPIO0, GPIO3, GPIO45 and GPIO46 for attached peripherals because they are strapping pins. GPIO19/20 are native USB D-/D+; preserve them for USB. GPIO43/44 are UART0 TX/RX; preserve for programming/debug where possible. GPIO38–42 are JTAG-capable but usable as GPIO if JTAG is not required.
 
@@ -34,10 +34,10 @@ The assignments below are a complete provisional map. Do not wire or enable firm
 | MAX98357 LRC/WS | 16 | I2S word select |
 | MAX98357 DIN | 17 | I2S data out from ESP32 |
 | External microSD CS | 21 | Provisional separate-SPI3 chip select |
-| PCF8574T SDA | 6 | Provisional I²C bus pin; XPT2046 IRQ is not connected |
+| PCF8574T SDA | 14 | Provisional I²C bus pin |
 | PCF8574T SCL | 18 | Provisional I²C bus pin |
-| VOLUME_DOWN | 41 | Provisional active-low direct input; JTAG-capable pin |
-| VOLUME_UP | 42 | Provisional active-low direct input; JTAG-capable pin |
+| VOLUME_DOWN | 6 | Provisional active-low direct input; XPT2046 IRQ remains unconnected |
+| VOLUME_UP | 47 | Provisional active-low direct input |
 
 
 ## Button GPIO expansion decision
@@ -75,7 +75,7 @@ The selected module reference image shows a 74LVC125A buffer/level-shifter IC an
 
 ## Next hardware evidence needed
 
-A clear photo of the actual separate microSD module is still needed to verify its ICs and pin labels. Confirm the MAX98357 breakout supply before powering it. Also confirm whether sacrificing GPIO38–GPIO42 (JTAG) is acceptable before using this provisional map.
+A clear photo of the actual separate microSD module is still needed to verify its ICs and pin labels. Confirm the MAX98357 breakout supply before powering it. Also confirm whether sacrificing GPIO38–GPIO40 (JTAG) is acceptable before using this provisional map.
 
 ## Matrix-to-firmware mapping
 

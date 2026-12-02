@@ -48,7 +48,6 @@ rh_rom_system_t rh_rom_classify_path(const char *path)
             if (name_len == 3 && equals_ci_n(parent, "sms", 3)) return RH_ROM_SYSTEM_SMS;
             if (name_len == 2 && equals_ci_n(parent, "gg", 2)) return RH_ROM_SYSTEM_GG;
             if (name_len == 3 && equals_ci_n(parent, "pce", 3)) return RH_ROM_SYSTEM_PCE;
-            if (name_len == 2 && equals_ci_n(parent, "gw", 2) && ends_with_ci(path, ".zip")) return RH_ROM_SYSTEM_GW;
             if (name_len == 3 && equals_ci_n(parent, "col", 3)) return RH_ROM_SYSTEM_COLECO;
         }
         return RH_ROM_SYSTEM_UNKNOWN;

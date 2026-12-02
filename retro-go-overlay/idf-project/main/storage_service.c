@@ -20,10 +20,18 @@ esp_err_t rh_storage_mount_and_scan(const rh_sd_config_t *config,
     const int written = snprintf(rom_directory, sizeof(rom_directory),
                                  "%s/roms", config->mount_point);
     if (written < 0 || (size_t)written >= sizeof(rom_directory)) {
+        (void)rh_sd_card_unmount();
         return ESP_ERR_INVALID_ARG;
     }
 
     if (mkdir(rom_directory, 0775) != 0 && errno != EEXIST) {
+        (void)rh_sd_card_unmount();
+        return ESP_FAIL;
+    }
+
+    struct stat info;
+    if (stat(rom_directory, &info) != 0 || !S_ISDIR(info.st_mode)) {
+        (void)rh_sd_card_unmount();
         return ESP_FAIL;
     }
 

@@ -63,6 +63,15 @@ static uint32_t s_volume_candidate;
 static uint32_t s_volume_stable;
 static uint8_t s_volume_candidate_samples;
 
+static void reset_volume_gpio(void)
+{
+    for (size_t i = 0; i < 2; ++i) {
+        if (s_volume_pins[i] >= 0 && s_volume_pins[i] < GPIO_NUM_MAX)
+            (void)gpio_reset_pin(s_volume_pins[i]);
+        s_volume_pins[i] = (gpio_num_t)-1;
+    }
+}
+
 static void handle_volume_button_edges(uint32_t buttons)
 {
     const uint32_t volume_mask = RH_BUTTON_VOLUME_DOWN | RH_BUTTON_VOLUME_UP;
@@ -143,18 +152,14 @@ void rh_retrohandheld_input_init(void)
         .intr_type = GPIO_INTR_DISABLE
     };
     if (gpio_config(&volume_cfg) != ESP_OK) {
-        (void)gpio_reset_pin(s_volume_pins[0]);
-        (void)gpio_reset_pin(s_volume_pins[1]);
-        s_volume_pins[0] = (gpio_num_t)-1;
-        s_volume_pins[1] = (gpio_num_t)-1;
+        reset_volume_gpio();
         return;
     }
 
     if (rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) != 0) {
-        (void)gpio_reset_pin(s_volume_pins[0]);
-        (void)gpio_reset_pin(s_volume_pins[1]);
+        reset_volume_gpio();
         return;
     }
     if (rh_pcf8574_init(&s_expander2, RG_PCF8574_I2C_PORT,
@@ -183,12 +188,7 @@ void rh_retrohandheld_input_deinit(void)
         (void)rh_joystick_adc_deinit(&s_adc);
     rh_pcf8574_deinit(&s_expander1);
     rh_pcf8574_deinit(&s_expander2);
-    if (s_volume_pins[0] >= 0 && s_volume_pins[0] < GPIO_NUM_MAX)
-        (void)gpio_reset_pin(s_volume_pins[0]);
-    if (s_volume_pins[1] >= 0 && s_volume_pins[1] < GPIO_NUM_MAX)
-        (void)gpio_reset_pin(s_volume_pins[1]);
-    s_volume_pins[0] = (gpio_num_t)-1;
-    s_volume_pins[1] = (gpio_num_t)-1;
+    reset_volume_gpio();
     if (s_touch_ready) {
         /* Keep the attached state if the SPI device cannot be removed; a
          * later init can continue using it instead of losing its handle. */

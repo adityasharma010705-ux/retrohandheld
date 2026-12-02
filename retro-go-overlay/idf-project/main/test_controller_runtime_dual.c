@@ -43,9 +43,10 @@ int main(void)
         .repeat_initial_delay = 0,
         .repeat_interval = 0,
     };
-    const rh_joystick_calibration_t left = {2048, 2048, 120, 0, 0};
-    const rh_joystick_calibration_t right = {2048, 2048, 120, 0, 0};
-    const int raw_axes[4] = {4095, 2048, 0, 2048};
+    /* Distinct centers/dead-zones prove that each stick uses its own profile. */
+    const rh_joystick_calibration_t left = {2000, 2100, 120, 0, 0};
+    const rh_joystick_calibration_t right = {1000, 1800, 300, 1, 1};
+    const int raw_axes[4] = {4095, 2100, 1000, 1800};
     rh_controller_dual_result_t result = {0};
 
     assert(rh_controller_runtime_scan_dual(&state, &config, &io, raw_axes,

@@ -44,6 +44,7 @@ The custom `retrohandheld` target integrates the upstream Retro-Go launcher and 
 - [SPI microSD and ROM storage](docs/sd-card-spi-integration.md)
 - [Dual PCF8574T button expanders](docs/pcf8574t-button-expander.md)
 - [MAX98357 I2S audio](docs/audio-max98357.md)
+- [Provisional complete GPIO allocation](docs/provisional-full-pin-map.md)
 - [Hardware bring-up and release checklist](docs/hardware-bringup-checklist.md)
 - [Dual joystick ADC and axis mapping](docs/joystick-adc-integration.md)
 

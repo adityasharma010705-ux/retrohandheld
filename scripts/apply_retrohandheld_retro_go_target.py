@@ -46,7 +46,8 @@ def main() -> None:
     display_c = component / "rg_display.c"
     component_cmake = component / "CMakeLists.txt"
     input_c = component / "rg_input.c"
-    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c)):
+    handy_system_h = upstream / "retro-core" / "components" / "handy" / "system.h"
+    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, handy_system_h)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
 
     target_dir = component / "targets" / "retrohandheld"
@@ -119,6 +120,16 @@ def main() -> None:
         '    rh_retrohandheld_input_deinit();\n'
         '#endif\n',
         "RetroHandheld input adapter shutdown",
+    )
+
+    replace_once(
+        handy_system_h,
+        '#include <rg_system.h>',
+        '#include <rg_system.h>\\n'
+        '#ifdef PS\\n'
+        '#undef PS\\n'
+        '#endif',
+        "Xtensa PS register macro conflict with Handy Lynx CPU class",
     )
 
     replace_once(

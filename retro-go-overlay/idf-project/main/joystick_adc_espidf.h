@@ -3,6 +3,8 @@
 #include "esp_adc/adc_oneshot.h"
 #include "esp_err.h"
 
+#define RH_JOYSTICK_ADC_INITIALIZER {0}
+
 typedef struct {
     adc_oneshot_unit_handle_t unit;
     adc_channel_t channels[4];

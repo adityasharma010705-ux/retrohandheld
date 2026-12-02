@@ -64,7 +64,7 @@ storage_service = (ROOT / "retro-go-overlay/idf-project/main/storage_service.c")
 assert '#define RG_STORAGE_ROOT "/sd"' in target_config
 assert "#define RG_STORAGE_SDSPI_HOST SPI3_HOST" in target_config
 assert "#define RG_SCREEN_HOST SPI2_HOST" in target_config
-retro_go_storage = storage_service.split("#if defined(RETRO_GO)", 1)[1].split("#else", 1)[0]
+retro_go_storage = storage_service.split("if (!config || !launcher)", 1)[1].split("#else", 1)[0]
 assert "rg_storage_init()" in retro_go_storage
 assert "rh_sd_card_mount(" not in retro_go_storage
 assert "format_if_mount_failed" not in storage_service

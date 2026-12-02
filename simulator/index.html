@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetroHandheld browser simulator</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui,sans-serif;background:#10131a;color:#edf1f8}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(circle at 50% 0,#273044,#10131a 65%)}
+main{max-width:1050px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:1.3rem;margin:0}.muted{color:#aeb8c9;font-size:.85rem}
+.console{margin:20px auto;max-width:920px;background:linear-gradient(145deg,#424958,#202630);border:2px solid #697487;border-radius:34px;padding:22px;box-shadow:0 20px 55px #0009}
+.screen-frame{background:#080b10;border:8px solid #111720;border-radius:15px;padding:8px;max-width:650px;margin:auto}
+canvas{display:block;width:100%;aspect-ratio:3/2;background:#111;image-rendering:pixelated;touch-action:manipulation}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:center;margin-top:22px}
+.pad,.actions{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:5px;justify-content:center}
+button{border:1px solid #8290a4;background:linear-gradient(#667386,#394454);color:#fff;border-radius:12px;font-weight:700;box-shadow:0 3px 0 #151b24;cursor:pointer;touch-action:none;user-select:none}
+button:active,button.down{transform:translateY(2px);box-shadow:0 1px 0 #151b24;background:#263f60}
+.pad button{font-size:1.1rem}.actions button{border-radius:50%;font-size:1rem}
+.empty{visibility:hidden}.center-controls{display:flex;flex-direction:column;gap:12px;align-items:center}
+.small-row{display:flex;gap:10px}.small-row button{padding:9px 16px;border-radius:18px}
+.shoulders{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}.shoulders button{padding:10px 18px}
+.sticks{display:flex;justify-content:space-around;gap:14px;margin-top:16px}.stick{width:92px;text-align:center;color:#bdc8d8;font-size:.78rem}
+.stick-base{width:78px;height:78px;border-radius:50%;background:#171d27;border:2px solid #778397;margin:6px auto;position:relative;touch-action:none}
+.knob{position:absolute;width:34px;height:34px;border-radius:50%;background:linear-gradient(#aeb9c8,#596678);border:2px solid #d2d9e3;left:20px;top:20px;pointer-events:none}
+.stick button{font-size:.72rem;padding:5px 8px}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:16px}
+.status div,.panel{background:#1b2330;border:1px solid #39475b;border-radius:12px;padding:10px}
+.status strong{display:block;font-size:.78rem;color:#aebbd0}.status span{font-variant-numeric:tabular-nums}
+.panel{margin-top:14px}.panel h2{font-size:1rem;margin:0 0 8px}.log{font:12px ui-monospace,monospace;color:#b8c7da;max-height:110px;overflow:auto;white-space:pre-wrap}
+@media(max-width:650px){body{padding:10px}.console{padding:12px;border-radius:22px}.controls{grid-template-columns:1fr 1fr;gap:12px}.center-controls{grid-column:1/-1;grid-row:2}.pad,.actions{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}.shoulders button{padding:9px 12px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>RetroHandheld · Chrome simulator</h1><div class="muted">480×320 display · 18 direct buttons · dual analog sticks · volume controls</div></div><div class="muted" id="mode">Browser-only simulation — no hardware connected</div></div>
+<section class="console">
+<div class="shoulders"><button data-key="L1">L1</button><button data-key="L2">L2</button><button data-key="R2">R2</button><button data-key="R1">R1</button></div>
+<div class="screen-frame"><canvas id="screen" width="480" height="320" aria-label="Simulated handheld display"></canvas></div>
+<div class="controls">
+<div class="pad">
+<button class="empty"></button><button data-key="UP">▲</button><button class="empty"></button>
+<button data-key="LEFT">◀</button><button class="empty"></button><button data-key="RIGHT">▶</button>
+<button class="empty"></button><button data-key="DOWN">▼</button><button class="empty"></button>
+</div>
+<div class="center-controls">
+<div class="small-row"><button data-key="SELECT">SELECT</button><button data-key="START">START</button></div>
+<div class="small-row"><button data-key="VOLUME_DOWN">VOL−</button><button data-key="VOLUME_UP">VOL+</button></div>
+<div class="muted">Tap the screen to select</div>
+</div>
+<div class="actions">
+<button class="empty"></button><button data-key="X">X</button><button class="empty"></button>
+<button data-key="Y">Y</button><button class="empty"></button><button data-key="A">A</button>
+<button class="empty"></button><button data-key="B">B</button><button class="empty"></button>
+</div>
+</div>
+<div class="sticks">
+<div class="stick">LEFT STICK<div class="stick-base" data-stick="left"><div class="knob"></div></div><button data-key="L3">L3 CLICK</button></div>
+<div class="stick">RIGHT STICK<div class="stick-base" data-stick="right"><div class="knob"></div></div><button data-key="R3">R3 CLICK</button></div>
+</div>
+</section>
+<div class="status">
+<div><strong>SCREEN</strong><span id="screenState">Home</span></div><div><strong>VOLUME</strong><span id="volume">50%</span></div>
+<div><strong>BUTTONS PRESSED</strong><span id="pressed">None</span></div><div><strong>JOYSTICK INPUT</strong><span id="axes">L 0,0 · R 0,0</span></div>
+</div>
+<section class="panel"><h2>Input and event log</h2><div class="log" id="log">Simulator ready. Use the physical-layout controls above or keyboard arrows / Z X A S / Enter / Backspace.</div></section>
+<p class="muted">This checks the launcher interaction and logical button mapping in a browser. It does not emulate ESP32 firmware timing, SPI signals, ILI9488 electrical behavior, SD-card hardware, or MAX98357A audio output.</p>
+</main>
+<script>
+(()=> {
+const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
+const keys=new Set();let page='Home',selected=0,romSelected=0,volume=50;
+const menu=['Play','Games Library','Settings','About'],roms=['Super Mario Bros. (NES)','Sonic the Hedgehog (SMS)','Tetris (GB)','The Legend of Zelda (GBC)','Kirby\'s Dream Land (GB)'];
+const logEl=document.getElementById('log');
+function log(s){logEl.textContent=(new Date().toLocaleTimeString()+'  '+s+'\n'+logEl.textContent).slice(0,1800)}
+function draw(){
+ctx.fillStyle='#101827';ctx.fillRect(0,0,480,320);
+ctx.fillStyle='#24364c';ctx.fillRect(0,0,480,42);
+ctx.fillStyle='#f2f5fa';ctx.font='bold 19px system-ui';ctx.fillText(page==='Home'?'RETROHANDHELD':page.toUpperCase(),16,27);
+ctx.fillStyle='#26364a';ctx.fillRect(0,296,480,24);ctx.fillStyle='#b9c9dc';ctx.font='12px system-ui';ctx.fillText(page==='Home'?'A: Open     START: Open':'B: Back     A: Select',16,312);
+if(page==='Home'){menu.forEach((v,i)=>row(v,i,4,44,246));}
+else if(page==='Games Library'){roms.forEach((v,i)=>row(v,i,5,44,246,true));}
+else {ctx.fillStyle='#dbe5f3';ctx.font='16px system-ui';let msg=page==='Settings'?'Settings preview\n\nVolume: '+volume+'%\nDedicated VOL− / VOL+ buttons adjust in 5% steps.':page==='About'?'ESP32-S3 N16R8 · 480×320 ILI9488\nXPT2046 touch · microSD · MAX98357A audio':'Game launch preview\n\nThis browser does not run emulator cores.';msg.split('\n').forEach((t,i)=>ctx.fillText(t,20,90+i*26));}
+function row(t,i,start,top,h,rom=false){const active=rom?romSelected:selected;if(i===active){ctx.fillStyle='#76a9d7';ctx.fillRect(12,top+i*h,456,h-3);ctx.fillStyle='#101827'}else ctx.fillStyle='#e5edf7';ctx.font='16px system-ui';ctx.fillText(t,24,top+i*h+25);}
+document.getElementById('screenState').textContent=page;
+document.getElementById('volume').textContent=volume+'%';
+document.getElementById('pressed').textContent=[...keys].join(', ')||'None';
+}
+function press(k){if(keys.has(k))return;keys.add(k);document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.add('down'));if(k==='VOLUME_UP'||k==='VOLUME_DOWN'){volume=Math.max(0,Math.min(100,volume+(k==='VOLUME_UP'?5:-5)));log(k+' → volume '+volume+'%');}
+else if(k==='UP'||k==='DOWN'){let arr=page==='Home'?menu:page==='Games Library'?roms:[];if(arr.length){let n=page==='Games Library'?romSelected:selected;n=(n+(k==='UP'?arr.length-1:1))%arr.length;if(page==='Games Library')romSelected=n;else selected=n;}}
+else if(k==='A'||k==='START'){if(page==='Home'){page=menu[selected];log('Opened '+page);}else if(page==='Games Library'){log('Launch requested: '+roms[romSelected]+' (preview only)');}else log('Selected '+page+' item');}
+else if(k==='B'||k==='SELECT'){page='Home';log('Returned to Home');}
+else if(k==='L3'){page='Home';selected=0;log('L3 → MENU');}
+else if(k==='R3'){log('R3 → OPTION');}
+draw();}
+function release(k){keys.delete(k);document.querySelectorAll('[data-key="'+k+'"]').forEach(b=>b.classList.remove('down'));draw();}
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>release(k)));});
+const keyboard={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',z:'A',x:'B',a:'Y',s:'X',Enter:'START',Backspace:'B',Shift:'SELECT'};
+window.addEventListener('keydown',e=>{const k=keyboard[e.key];if(k){e.preventDefault();press(k)}});window.addEventListener('keyup',e=>{const k=keyboard[e.key];if(k)release(k)});
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),y=(e.clientY-r.top)*320/r.height;if(page==='Home'){selected=Math.max(0,Math.min(menu.length-1,Math.floor((y-44)/63)));page=menu[selected];log('Touch selected '+page)}else if(page==='Games Library'){romSelected=Math.max(0,Math.min(roms.length-1,Math.floor((y-44)/49)));log('Touch launch request: '+roms[romSelected])}else{page='Home';log('Touch back to Home')}draw()});
+document.querySelectorAll('[data-stick]').forEach(base=>{const knob=base.querySelector('.knob');let active=false;function move(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width*.34),y=(e.clientY-cy)/(r.height*.34);x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));knob.style.left=(20+x*19)+'px';knob.style.top=(20+y*19)+'px';document.getElementById('axes').textContent=(base.dataset.stick==='left'?'L ':'R ')+x.toFixed(2)+','+(-y).toFixed(2);if(base.dataset.stick==='left'&&Math.abs(x)>.55)press(x<0?'LEFT':'RIGHT');if(base.dataset.stick==='left'&&Math.abs(y)>.55)press(y<0?'DOWN':'UP');}
+base.addEventListener('pointerdown',e=>{active=true;base.setPointerCapture(e.pointerId);move(e)});base.addEventListener('pointermove',e=>{if(active)move(e)});function reset(){active=false;knob.style.left='20px';knob.style.top='20px';document.getElementById('axes').textContent='L 0,0 · R 0,0';['LEFT','RIGHT','UP','DOWN'].forEach(release)}base.addEventListener('pointerup',reset);base.addEventListener('pointercancel',reset)});
+draw();
+})();
+</script></body></html>

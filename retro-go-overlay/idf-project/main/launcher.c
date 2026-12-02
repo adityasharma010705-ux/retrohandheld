@@ -20,6 +20,7 @@ void rh_launcher_init(rh_launcher_state_t *state)
     if (!state) return;
     state->selected = RH_LAUNCHER_HOME;
     state->active = RH_LAUNCHER_HOME;
+    state->roms = NULL;
     state->rom_count = 0;
     state->selected_rom = 0;
 }
@@ -62,7 +63,7 @@ void rh_launcher_set_roms(rh_launcher_state_t *state,
     if (!state) return;
     if (!entries) count = 0;
     if (count > RH_LAUNCHER_MAX_ROMS) count = RH_LAUNCHER_MAX_ROMS;
-    for (size_t i = 0; i < count; ++i) state->roms[i] = entries[i];
+    state->roms = count ? entries : NULL;
     state->rom_count = count;
     if (state->selected_rom >= count) state->selected_rom = count ? count - 1 : 0;
 }

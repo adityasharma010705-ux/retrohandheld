@@ -83,41 +83,41 @@ def main() -> None:
     )
     replace_once(
         input_c,
-        '#include <math.h>\\n',
-        '#include <math.h>\\n'
-        '#if defined(RG_TARGET_RETROHANDHELD)\\n'
-        'extern void rh_retrohandheld_input_init(void);\\n'
-        'extern void rh_retrohandheld_input_deinit(void);\\n'
-        'extern uint32_t rh_retrohandheld_input_read(void);\\n'
-        '#endif\\n',
+        '#include <math.h>\n',
+        '#include <math.h>\n'
+        '#if defined(RG_TARGET_RETROHANDHELD)\n'
+        'extern void rh_retrohandheld_input_init(void);\n'
+        'extern void rh_retrohandheld_input_deinit(void);\n'
+        'extern uint32_t rh_retrohandheld_input_read(void);\n'
+        '#endif\n',
         "RetroHandheld input adapter declarations",
     )
     replace_once(
         input_c,
-        '    if (out)\\n        *out = state;\\n    return true;\\n',
-        '#if defined(RG_TARGET_RETROHANDHELD)\\n'
-        '    state |= rh_retrohandheld_input_read();\\n'
-        '#endif\\n'
-        '    if (out)\\n        *out = state;\\n    return true;\\n',
+        '    if (out)\n        *out = state;\n    return true;\n',
+        '#if defined(RG_TARGET_RETROHANDHELD)\n'
+        '    state |= rh_retrohandheld_input_read();\n'
+        '#endif\n'
+        '    if (out)\n        *out = state;\n    return true;\n',
         "RetroHandheld matrix and joystick polling hook",
     )
     replace_once(
         input_c,
-        '    // The first read returns bogus data in some drivers, waste it.\\n',
-        '#if defined(RG_TARGET_RETROHANDHELD)\\n'
-        '    rh_retrohandheld_input_init();\\n'
-        '#endif\\n'
-        '    // The first read returns bogus data in some drivers, waste it.\\n',
+        '    // The first read returns bogus data in some drivers, waste it.\n',
+        '#if defined(RG_TARGET_RETROHANDHELD)\n'
+        '    rh_retrohandheld_input_init();\n'
+        '#endif\n'
+        '    // The first read returns bogus data in some drivers, waste it.\n',
         "RetroHandheld input adapter initialization",
     )
     replace_once(
         input_c,
-        '    input_task_running = false;\\n    // while (gamepad_state != -1)\\n    //     rg_task_yield();\\n',
-        '    input_task_running = false;\\n'
-        '    while (gamepad_state != -1)\\n        rg_task_yield();\\n'
-        '#if defined(RG_TARGET_RETROHANDHELD)\\n'
-        '    rh_retrohandheld_input_deinit();\\n'
-        '#endif\\n',
+        '    input_task_running = false;\n    // while (gamepad_state != -1)\n    //     rg_task_yield();\n',
+        '    input_task_running = false;\n'
+        '    while (gamepad_state != -1)\n        rg_task_yield();\n'
+        '#if defined(RG_TARGET_RETROHANDHELD)\n'
+        '    rh_retrohandheld_input_deinit();\n'
+        '#endif\n',
         "RetroHandheld input adapter shutdown",
     )
 

@@ -27,8 +27,6 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 | MAX98357 BCLK | 15 | I2S bit clock |
 | MAX98357 LRC/WS | 16 | I2S word select |
 | MAX98357 DIN | 17 | I2S data out from ESP32 |
-| MCP23017 SDA | 38 | I2C data |
-| MCP23017 SCL | 39 | I2C clock |
 | External microSD CS | 21 | Only if a separate microSD module is used; SPI clock/data shared above |
 
 ## Direct 4x4 button matrix (no expander)
@@ -44,11 +42,14 @@ No MCP23017 or PCF8574 is required. Use a 4-row × 4-column switch matrix to rea
 
 The matrix uses 8 GPIOs instead of 16 direct button inputs. Each scan drives one row at a time and reads the four columns. The electrical diode orientation and row/column polarity must be kept consistent with the eventual ESP-IDF adapter. Do not connect the switches until the exact GPIO header and matrix wiring are reviewed.
 
-## microSD alternatives
+## Separate microSD SPI module
 
-- Separate SPI microSD module: share GPIO12/11/13 and use GPIO21 as SD_CS.
-- microSD socket integrated into the TFT PCB: the supplied 14-pin header photo does not show an SD_CS pin. Do not assume the SD socket is wired to the header or assign GPIO21 until a clear photo of the full display PCB (front and back) or its schematic identifies SD_CS and any shared SPI wiring.
-- If no microSD hardware is present, leave storage unassigned until a module is selected.
+The selected module reference image shows a 74LVC125A buffer/level-shifter IC and a voltage-regulator IC, with pins labelled CS, SCK, MOSI, MISO, VCC and GND. The supplied product image appears to match this design; the actual physical board and its markings still need to be checked before wiring.
+
+- Candidate SPI sharing: GPIO12 SCK, GPIO11 MOSI and GPIO13 MISO are shared with the TFT and XPT2046. Each peripheral must have its own chip-select line.
+- Candidate separate SD chip select: GPIO21, subject to final header/wiring verification.
+- The regulator and 74LVC125A circuitry do not mean arbitrary supply voltage is safe. Confirm the module's specified VCC range and exact board revision. ESP32 GPIO must remain at 3.3 V logic and must never receive 5 V.
+- Connect common GND. Do not connect the TFT's onboard SD socket in parallel unless its CS and SPI routing are positively identified; the separate SD module is the planned storage device.
 
 ## Electrical and validation warnings
 
@@ -63,7 +64,7 @@ The matrix uses 8 GPIOs instead of 16 direct button inputs. Each scan drives one
 
 ## Next hardware evidence needed
 
-A clear photo of the complete TFT PCB front and back is needed to determine whether the microSD socket exists and how it is wired. Confirm the MAX98357 breakout and MCP23017 module supply/logic voltage before powering them.
+A clear photo of the actual separate microSD module is still needed to verify that its ICs and pin labels match the reference image. Confirm the MAX98357 breakout supply before powering it.
 
 ## Matrix-to-firmware mapping
 

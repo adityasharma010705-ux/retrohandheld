@@ -23,6 +23,7 @@ void rh_launcher_init(rh_launcher_state_t *state)
     state->roms = NULL;
     state->rom_count = 0;
     state->selected_rom = 0;
+    state->launch_requested = 0;
 }
 
 void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
@@ -36,6 +37,8 @@ void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
             state->selected_rom = state->selected_rom == 0 ? state->rom_count - 1 : state->selected_rom - 1;
         } else if (state->rom_count > 0 && input == RH_LAUNCHER_INPUT_DOWN) {
             state->selected_rom = (state->selected_rom + 1) % state->rom_count;
+        } else if (state->rom_count > 0 && input == RH_LAUNCHER_INPUT_SELECT) {
+            state->launch_requested = 1;
         }
         return;
     }
@@ -65,7 +68,16 @@ void rh_launcher_set_roms(rh_launcher_state_t *state,
     if (count > RH_LAUNCHER_MAX_ROMS) count = RH_LAUNCHER_MAX_ROMS;
     state->roms = count ? entries : NULL;
     state->rom_count = count;
+    state->launch_requested = 0;
     if (state->selected_rom >= count) state->selected_rom = count ? count - 1 : 0;
+}
+
+const rh_rom_entry_t *rh_launcher_consume_launch_request(rh_launcher_state_t *state)
+{
+    if (!state || !state->launch_requested || !state->roms ||
+        state->selected_rom >= state->rom_count) return NULL;
+    state->launch_requested = 0;
+    return &state->roms[state->selected_rom];
 }
 
 const char *rh_launcher_menu_label(rh_launcher_menu_t item)
@@ -80,7 +92,9 @@ void rh_launcher_get_view(const rh_launcher_state_t *state, rh_launcher_view_t *
 
     view->title = page_titles[state->active];
     view->footer = state->active == RH_LAUNCHER_HOME
-        ? "A: Open  B: Back" : "B: Back";
+        ? "A: Open  B: Back"
+        : (state->active == RH_LAUNCHER_GAMES && state->rom_count > 0
+            ? "A: Launch  B: Back" : "B: Back");
     view->message = page_messages[state->active];
     view->selected = state->selected;
     view->selected_index = state->selected;

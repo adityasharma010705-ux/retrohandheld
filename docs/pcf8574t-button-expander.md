@@ -14,16 +14,16 @@ Both modules share SDA, SCL, 3.3 V and GND. Every button connects its assigned p
 ## Electrical requirements
 
 - PCF8574T 7-bit address range is 0x20–0x27. The example addresses 0x20 and 0x21 require distinct A0–A2 strap settings; verify the silkscreen/jumpers on the actual module.
-- Use 3.3 V supply and ensure SDA/SCL pull-ups are to 3.3 V. Some breakout boards pull I2C up to module VCC; do not power them at 5 V unless level shifting is confirmed.
+- Use 3.3 V supply and ensure SDA/SCL pull-ups are to 3.3 V. Confirm the breakout already has suitable pull-ups; if not, add external pull-ups (typically 4.7 kΩ) to 3.3 V. Some breakout boards pull I2C up to module VCC; do not power them at 5 V unless level shifting is confirmed.
 - PCF8574 ports are quasi-bidirectional. Firmware writes 0xFF first to release all pins high for input use; pressed active-low switches read as zero.
 - I2C clock defaults to 100 kHz.
-- SDA, SCL, and volume GPIO macros intentionally remain -1 until the full ESP32-S3 pin budget and actual wiring are verified.
+- Current provisional carrier allocation: SDA=GPIO14, SCL=GPIO18, VOL−=GPIO6, VOL+=GPIO47. The firmware macros remain -1 and the hardware gate remains off until physical wiring and the GPIO/JTAG trade-off are confirmed.
 
 ## Firmware
 
 `pcf8574_espidf.c` initializes the shared legacy ESP-IDF I2C master bus once, writes 0xFF to each device, and reads one byte from each address. The input adapter maps the two bytes to the sixteen abstract controller bits, then samples VOL− and VOL+ directly. Volume transitions retain the existing three-poll debounce.
 
-The hardware runtime remains gated by `RH_HARDWARE_WIRING_CONFIRMED=0`. No physical GPIO pin assignment, I2C bus attachment, or hardware test is claimed. The host test validates all sixteen active-low button mappings only.
+The hardware runtime remains gated by `RH_HARDWARE_WIRING_CONFIRMED=0`. No physical GPIO pin assignment, I2C bus attachment, or hardware test is claimed. The host tests validate logical button mapping and the production ESP-IDF I²C adapter against stubbed ESP-IDF calls. They do not test bus waveforms, electrical pull-ups, actual PCF8574T modules, or the physical handheld.
 
 
 ## Mapping regression coverage
@@ -36,3 +36,8 @@ The production decoder is isolated in `pcf8574_button_map.c` so it can be tested
 - all sixteen low inputs produce all sixteen button bits.
 
 The test was also compiled locally with GCC using `-std=c11 -Wall -Wextra -Werror` and passed. This validates the byte-to-button mapping only; it does not test I2C electrical behavior, expander modules, or the ESP-IDF target build.
+
+
+## ESP-IDF adapter host regression test
+
+`test_pcf8574_espidf.c` compiles the production `pcf8574_espidf.c` against small test-only ESP-IDF header stubs. Mock I²C calls verify that the shared bus is configured/installed once, both device addresses are initialized with 0xFF, each device reads its own byte, a second device cannot silently change the bus pins, failed writes leave the device unavailable, failed reads preserve the caller's output byte, and deinitializing a device does not uninstall the shared bus. The test is included in `.github/workflows/build.yml`.

@@ -10,7 +10,7 @@ This repository now contains a **compile-tested unified Retro-Go firmware target
 - 480×320 SPI TFT, ILI9488
 - Touch controller: XPT2046 identified; SPI driver scaffold added, runtime disabled until wiring is confirmed
 - Separate SPI microSD module (reference design with 74LVC125A level-shifter/buffer and onboard regulator; exact module VCC and board revision must be verified)
-- Two PCF8574T 8-bit I²C expanders for 16 active-low buttons; VOL+/VOL− remain direct ESP32-S3 inputs
+- Two PCF8574T 8-bit I²C expanders for 16 active-low buttons; VOL+/VOL− remain direct ESP32-S3 inputs. Independent bank-failure handling and host regression tests are implemented
 - Two independent analog joystick modules (4 ADC signals)
 - MAX98357 I2S amplifier with configurable ESP-IDF transmit adapter (not initialized)
 
@@ -44,6 +44,7 @@ The custom `retrohandheld` target integrates the upstream Retro-Go launcher and 
 - [SPI microSD and ROM storage](docs/sd-card-spi-integration.md)
 - [Dual PCF8574T button expanders](docs/pcf8574t-button-expander.md)
 - [MAX98357 I2S audio](docs/audio-max98357.md)
+- [Hardware bring-up and release checklist](docs/hardware-bringup-checklist.md)
 - [Dual joystick ADC and axis mapping](docs/joystick-adc-integration.md)
 
 ## Planned work

@@ -35,6 +35,7 @@ static bool pins_are_valid(const rh_ili9488_spi_config_t *config)
         config->clock_hz <= 0 ||
         config->max_transfer_bytes < 3 ||
         config->max_transfer_bytes > 16384 ||
+        (config->bus_already_initialized && config->max_transfer_bytes > 4092) ||
         config->mosi_gpio >= GPIO_NUM_MAX ||
         config->sclk_gpio >= GPIO_NUM_MAX ||
         config->cs_gpio >= GPIO_NUM_MAX ||
@@ -102,10 +103,12 @@ esp_err_t rh_ili9488_spi_adapter_init(rh_ili9488_spi_adapter_t *adapter,
         .quadhd_io_num = -1,
         .max_transfer_sz = (int)config->max_transfer_bytes
     };
-    result = spi_bus_initialize(config->host, &bus_config, SPI_DMA_CH_AUTO);
-    if (result != ESP_OK)
-        goto fail;
-    adapter->bus_initialized = true;
+    if (!config->bus_already_initialized) {
+        result = spi_bus_initialize(config->host, &bus_config, SPI_DMA_CH_AUTO);
+        if (result != ESP_OK)
+            goto fail;
+        adapter->bus_initialized = true;
+    }
 
     spi_device_interface_config_t device_config = {
         .clock_speed_hz = config->clock_hz,

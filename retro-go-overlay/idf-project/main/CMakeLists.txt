@@ -1,5 +1,5 @@
 # Compile-test the pinned Retro-Go custom target; hardware drivers remain disabled.
-set(RG_PROJECT_APP "retrohandheld-ci")
+set(RG_PROJECT_APP "retro-core")
 set(RG_PROJECT_VER "ci")
 
 set(RG_UPSTREAM_ROOT "${CMAKE_CURRENT_LIST_DIR}/../components/retro-go-upstream")

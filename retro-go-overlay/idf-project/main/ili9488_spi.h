@@ -35,5 +35,5 @@ int rh_ili9488_set_inversion(rh_ili9488_t *display, bool enabled);
 int rh_ili9488_set_window(rh_ili9488_t *display, uint16_t x, uint16_t y,
                           uint16_t width, uint16_t height);
 int rh_ili9488_write_pixels(rh_ili9488_t *display, const uint16_t *pixels, size_t count);
-/* Convert a high-byte-first RGB565 byte stream to ILI9488 SPI RGB666 (3 bytes/pixel). */
-void rh_ili9488_rgb565_be_to_rgb666(const uint8_t *source, uint8_t *destination, size_t count);
+/* Convert native ESP32 uint16_t RGB565 pixels to ILI9488 SPI RGB666 (3 bytes/pixel). */
+void rh_ili9488_rgb565_to_rgb666(const uint16_t *source, uint8_t *destination, size_t count);

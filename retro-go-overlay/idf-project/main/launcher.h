@@ -24,7 +24,7 @@ typedef enum {
 typedef struct {
     rh_launcher_menu_t selected;
     rh_launcher_menu_t active;
-    rh_rom_entry_t roms[RH_LAUNCHER_MAX_ROMS];
+    const rh_rom_entry_t *roms;
     size_t rom_count;
     size_t selected_rom;
 } rh_launcher_state_t;

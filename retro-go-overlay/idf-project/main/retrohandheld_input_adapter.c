@@ -56,7 +56,7 @@ static uint32_t touch_read_buttons(void)
 }
 
 static rh_pcf8574_t s_expander1, s_expander2;
-static gpio_num_t s_volume_pins[2];
+static gpio_num_t s_volume_pins[2] = { (gpio_num_t)-1, (gpio_num_t)-1 };
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
 static int s_ready;
 static uint32_t s_volume_candidate;
@@ -146,17 +146,24 @@ void rh_retrohandheld_input_init(void)
 
     if (rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
-                        RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) != 0)
+                        RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) != 0) {
+        (void)gpio_reset_pin(s_volume_pins[0]);
+        (void)gpio_reset_pin(s_volume_pins[1]);
         return;
+    }
     if (rh_pcf8574_init(&s_expander2, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) != 0) {
         rh_pcf8574_deinit(&s_expander1);
+        (void)gpio_reset_pin(s_volume_pins[0]);
+        (void)gpio_reset_pin(s_volume_pins[1]);
         return;
     }
     if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK) {
         rh_pcf8574_deinit(&s_expander1);
         rh_pcf8574_deinit(&s_expander2);
+        (void)gpio_reset_pin(s_volume_pins[0]);
+        (void)gpio_reset_pin(s_volume_pins[1]);
         return;
     }
     s_ready = 1;
@@ -193,11 +200,15 @@ uint32_t rh_retrohandheld_input_read(void)
 
     uint32_t buttons = 0;
     uint8_t levels1 = 0xFF, levels2 = 0xFF;
-    if (rh_pcf8574_read(&s_expander1, &levels1) != 0 ||
-        rh_pcf8574_read(&s_expander2, &levels2) != 0)
-        return 0;
-
-    buttons |= rh_pcf8574_levels_to_buttons(levels1, levels2);
+    /* Treat a failed expander sample as released for that bank only. This
+     * avoids freezing all input (including volume/touch/joysticks) on one
+     * transient I2C error, and prevents stale pressed bits being replayed. */
+    const int expander1_ok = rh_pcf8574_read(&s_expander1, &levels1) == 0;
+    const int expander2_ok = rh_pcf8574_read(&s_expander2, &levels2) == 0;
+    if (expander1_ok || expander2_ok)
+        buttons |= rh_pcf8574_levels_to_buttons(
+            expander1_ok ? levels1 : 0xFF,
+            expander2_ok ? levels2 : 0xFF);
     if (gpio_get_level(s_volume_pins[0]) == 0)
         buttons |= RH_BUTTON_VOLUME_DOWN;
     if (gpio_get_level(s_volume_pins[1]) == 0)

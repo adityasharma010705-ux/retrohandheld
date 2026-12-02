@@ -9,6 +9,49 @@
 #include "joystick_axes.h"
 #include "joystick_mapper.h"
 #include "rg_audio.h"
+#include "xpt2046_spi_espidf.h"
+#include "touch_controls.h"
+
+static rh_xpt2046_espidf_t s_touch_device;
+static rh_xpt2046_transport_t s_touch_transport;
+static int s_touch_ready;
+
+static void touch_try_attach(void)
+{
+    if (s_touch_ready || RG_GPIO_TOUCH_CS < 0)
+        return;
+
+    /* rg_input_init runs before rg_display_init in Retro-Go. Therefore this
+     * attach is retried from polling until the display has created SPI2. */
+    if (rh_xpt2046_espidf_attach(&s_touch_device, SPI2_HOST,
+                                 RG_GPIO_TOUCH_CS, RG_TOUCH_CLOCK_HZ) == ESP_OK) {
+        s_touch_transport = rh_xpt2046_espidf_transport(&s_touch_device);
+        s_touch_ready = 1;
+    }
+}
+
+static uint32_t touch_read_buttons(void)
+{
+    if (!s_touch_ready)
+        touch_try_attach();
+    if (!s_touch_ready)
+        return 0;
+
+    const rh_xpt2046_calibration_t calibration = {
+        .x_min = RG_TOUCH_RAW_X_MIN,
+        .x_max = RG_TOUCH_RAW_X_MAX,
+        .y_min = RG_TOUCH_RAW_Y_MIN,
+        .y_max = RG_TOUCH_RAW_Y_MAX,
+        .swap_xy = RG_TOUCH_SWAP_XY,
+        .invert_x = RG_TOUCH_INVERT_X,
+        .invert_y = RG_TOUCH_INVERT_Y
+    };
+    rh_xpt2046_sample_t sample;
+    if (rh_xpt2046_read_filtered(&s_touch_transport, &sample, 3) != RH_XPT2046_OK)
+        return 0;
+    return rh_touch_controls_to_buttons(&sample, &calibration,
+                                         RG_SCREEN_WIDTH, RG_SCREEN_HEIGHT);
+}
 
 static rh_direct_buttons_t s_buttons;
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
@@ -72,6 +115,7 @@ void rh_retrohandheld_input_init(void)
     };
 
     s_ready = 0;
+    s_touch_ready = 0;
     s_volume_candidate = 0;
     s_volume_stable = 0;
     s_volume_candidate_samples = 0;
@@ -92,6 +136,10 @@ void rh_retrohandheld_input_deinit(void)
     if (s_adc.initialized)
         (void)rh_joystick_adc_deinit(&s_adc);
     rh_direct_buttons_deinit(&s_buttons);
+    if (s_touch_ready) {
+        (void)rh_xpt2046_espidf_detach(&s_touch_device);
+        s_touch_ready = 0;
+    }
     s_ready = 0;
     s_volume_candidate = 0;
     s_volume_stable = 0;
@@ -110,6 +158,7 @@ uint32_t rh_retrohandheld_input_read(void)
         return 0;
 
     handle_volume_button_edges(buttons);
+    buttons |= touch_read_buttons();
 
     rh_joystick_adc_reading_t reading;
     if (rh_joystick_adc_read(&s_adc, &reading) == ESP_OK)

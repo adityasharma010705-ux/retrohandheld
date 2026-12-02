@@ -37,14 +37,14 @@ int main(void)
     assert(!rh_rom_is_supported_filename("readme.txt"));
     assert(!rh_rom_is_supported_filename(NULL));
     assert(rh_rom_system_name(RH_ROM_SYSTEM_NES)[0] == 'N');
-    assert(strcmp(rh_rom_system_partition(RH_ROM_SYSTEM_GB), "gb") == 0);
-    assert(strcmp(rh_rom_system_partition(RH_ROM_SYSTEM_GBC), "gbc") == 0);
-    assert(strcmp(rh_rom_system_partition(RH_ROM_SYSTEM_NES), "nes") == 0);
-    assert(strcmp(rh_rom_system_partition(RH_ROM_SYSTEM_SMS), "sms") == 0);
-    assert(strcmp(rh_rom_system_partition(RH_ROM_SYSTEM_GG), "gg") == 0);
-    assert(strcmp(rh_rom_system_partition(RH_ROM_SYSTEM_LYNX), "lnx") == 0);
-    assert(strcmp(rh_rom_system_partition(RH_ROM_SYSTEM_PCE), "pce") == 0);
-    assert(rh_rom_system_partition(RH_ROM_SYSTEM_UNKNOWN) == NULL);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_GB), "gb") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_GBC), "gbc") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_NES), "nes") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_SMS), "sms") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_GG), "gg") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_LYNX), "lnx") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_PCE), "pce") == 0);
+    assert(rh_rom_system_app_name(RH_ROM_SYSTEM_UNKNOWN) == NULL);
 
     char temp[] = "/tmp/rh-roms-XXXXXX";
     char *dir = mkdtemp(temp);

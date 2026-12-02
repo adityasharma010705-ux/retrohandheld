@@ -26,11 +26,24 @@ int main(void)
     assert(s.active == RH_LAUNCHER_GAMES);
 
     rh_launcher_get_view(&s, &view);
-    assert(!view.is_home && view.item_count == 0);
+    assert(!view.is_home && view.is_games && view.item_count == 0);
     assert(strcmp(view.title, "Games Library") == 0);
-    assert(strstr(view.message, "/ROMS") != NULL);
+    assert(strstr(view.message, "/sdcard/roms") != NULL);
     assert(strcmp(view.footer, "B: Back") == 0);
 
+    rh_rom_entry_t roms[2] = {0};
+    strcpy(roms[0].filename, "mario.nes");
+    roms[0].system = RH_ROM_SYSTEM_NES;
+    strcpy(roms[1].filename, "zelda.gb");
+    roms[1].system = RH_ROM_SYSTEM_GB;
+    rh_launcher_set_roms(&s, roms, 2);
+    rh_launcher_input(&s, RH_LAUNCHER_INPUT_DOWN);
+    rh_launcher_get_view(&s, &view);
+    assert(view.is_games && view.item_count == 2 && view.selected_index == 1);
+    assert(strcmp(view.items[1], "zelda.gb") == 0);
+    rh_launcher_input(&s, RH_LAUNCHER_INPUT_UP);
+    rh_launcher_get_view(&s, &view);
+    assert(view.selected_index == 0 && strcmp(view.items[0], "mario.nes") == 0);
     rh_launcher_input(&s, RH_LAUNCHER_INPUT_BACK);
     assert(s.active == RH_LAUNCHER_HOME && s.selected == RH_LAUNCHER_HOME);
     rh_launcher_input(NULL, RH_LAUNCHER_INPUT_DOWN);

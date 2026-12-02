@@ -5,6 +5,7 @@
 #include "controller_polling.h"
 #include "controller_repeat.h"
 #include "button_matrix.h"
+#include "joystick_axes.h"
 
 /* Board-neutral input pipeline. Hardware code supplies GPIO levels and ADC
  * readings; this module applies polarity, joystick mapping, debounce, edge
@@ -30,6 +31,11 @@ typedef struct {
 } rh_controller_runtime_result_t;
 
 typedef struct {
+    rh_controller_runtime_result_t controller;
+    rh_joystick_axes_t sticks;
+} rh_controller_dual_result_t;
+
+typedef struct {
     rh_controller_debounce_state_t debounce;
     rh_controller_poll_state_t polling;
     rh_controller_repeat_state_t repeat;
@@ -44,6 +50,15 @@ rh_controller_runtime_result_t rh_controller_runtime_update(
 /* Scan the direct 4x4 matrix, map its buttons, and run the shared debounce/edge pipeline.
  * Configure gpio_button_mask for the logical matrix buttons and active_low_mask=0.
  * Returns 0 on success; matrix scan errors are returned unchanged. */
+int rh_controller_runtime_scan_dual(
+    rh_controller_runtime_state_t *state,
+    const rh_controller_runtime_config_t *config,
+    const rh_button_matrix_io_t *matrix_io,
+    const int raw_axes[4],
+    const rh_joystick_calibration_t *left_calibration,
+    const rh_joystick_calibration_t *right_calibration,
+    rh_controller_dual_result_t *result);
+
 int rh_controller_runtime_scan_matrix(
     rh_controller_runtime_state_t *state,
     const rh_controller_runtime_config_t *config,

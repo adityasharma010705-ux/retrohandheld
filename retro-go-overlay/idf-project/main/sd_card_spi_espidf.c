@@ -6,7 +6,7 @@
 #include "driver/spi_master.h"
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
-#include "sdspi_host.h"
+#include "driver/sdspi_host.h"
 
 static sdmmc_card_t *s_card;
 static char s_mount_point[32];

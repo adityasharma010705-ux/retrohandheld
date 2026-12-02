@@ -54,6 +54,8 @@ int rh_button_matrix_espidf_init(rh_button_matrix_espidf_t *adapter,
         }
     }
 
+    adapter->pins_assigned = 1;
+
     gpio_config_t rows = {
         .pin_bit_mask = 0,
         .mode = GPIO_MODE_OUTPUT,
@@ -102,11 +104,12 @@ int rh_button_matrix_espidf_scan(rh_button_matrix_espidf_t *adapter,
 void rh_button_matrix_espidf_deinit(rh_button_matrix_espidf_t *adapter)
 {
     if (!adapter) return;
-    for (size_t i = 0; i < 4; ++i) {
-        if (adapter->row_pins[i] >= 0 && adapter->row_pins[i] < GPIO_NUM_MAX)
+    if (adapter->pins_assigned) {
+        for (size_t i = 0; i < 4; ++i) {
             (void)gpio_reset_pin(adapter->row_pins[i]);
-        if (adapter->column_pins[i] >= 0 && adapter->column_pins[i] < GPIO_NUM_MAX)
             (void)gpio_reset_pin(adapter->column_pins[i]);
+        }
+        adapter->pins_assigned = 0;
     }
     adapter->initialized = 0;
 }

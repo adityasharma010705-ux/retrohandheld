@@ -81,6 +81,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/launcher.c retro-go-overlay/idf-project/main/xpt2046_spi.c retro-go-overlay/idf-project/main/touch_launcher.c retro-go-overlay/idf-project/main/test_touch_launcher.c -Iretro-go-overlay/idf-project/main -o /tmp/touch_launcher_test
           /tmp/touch_launcher_test
+      - name: Host-test MCP23017 button-expander register logic
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/mcp23017.c retro-go-overlay/idf-project/main/test_mcp23017.c -Iretro-go-overlay/idf-project/main -o /tmp/mcp23017_test
+          /tmp/mcp23017_test
       - name: Verify pinned Retro-Go source and license
         run: |
           python - <<'PY'

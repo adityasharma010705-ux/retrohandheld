@@ -117,8 +117,12 @@ void rh_retrohandheld_input_init(void)
     s_volume_stable = 0;
     s_volume_candidate_samples = 0;
     if (s_volume_pins[0] < 0 || s_volume_pins[1] < 0 ||
+        s_volume_pins[0] >= GPIO_NUM_MAX || s_volume_pins[1] >= GPIO_NUM_MAX ||
         s_volume_pins[0] == s_volume_pins[1] ||
-        RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0)
+        RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0 ||
+        RG_GPIO_PCF8574_SDA >= GPIO_NUM_MAX ||
+        RG_GPIO_PCF8574_SCL >= GPIO_NUM_MAX ||
+        RG_GPIO_PCF8574_SDA == RG_GPIO_PCF8574_SCL)
         return;
 
     const gpio_config_t volume_cfg = {
@@ -158,8 +162,10 @@ void rh_retrohandheld_input_deinit(void)
         (void)rh_joystick_adc_deinit(&s_adc);
     rh_pcf8574_deinit(&s_expander1);
     rh_pcf8574_deinit(&s_expander2);
-    (void)gpio_reset_pin(s_volume_pins[0]);
-    (void)gpio_reset_pin(s_volume_pins[1]);
+    if (s_volume_pins[0] >= 0 && s_volume_pins[0] < GPIO_NUM_MAX)
+        (void)gpio_reset_pin(s_volume_pins[0]);
+    if (s_volume_pins[1] >= 0 && s_volume_pins[1] < GPIO_NUM_MAX)
+        (void)gpio_reset_pin(s_volume_pins[1]);
     if (s_touch_ready) {
         (void)rh_xpt2046_espidf_detach(&s_touch_device);
         s_touch_ready = 0;

@@ -36,7 +36,7 @@ static int ends_with_ci(const char *value, const char *suffix)
 rh_rom_system_t rh_rom_classify_path(const char *path)
 {
     if (!path || !*path) return RH_ROM_SYSTEM_UNKNOWN;
-    if (ends_with_ci(path, ".zip")) {
+    if (ends_with_ci(path, ".zip") || ends_with_ci(path, ".rom")) {
         const char *slash = strrchr(path, '/');
         if (slash) {
             const char *parent = slash;
@@ -48,16 +48,21 @@ rh_rom_system_t rh_rom_classify_path(const char *path)
             if (name_len == 3 && equals_ci_n(parent, "sms", 3)) return RH_ROM_SYSTEM_SMS;
             if (name_len == 2 && equals_ci_n(parent, "gg", 2)) return RH_ROM_SYSTEM_GG;
             if (name_len == 3 && equals_ci_n(parent, "pce", 3)) return RH_ROM_SYSTEM_PCE;
+            if (name_len == 2 && equals_ci_n(parent, "gw", 2) && ends_with_ci(path, ".zip")) return RH_ROM_SYSTEM_GW;
+            if (name_len == 3 && equals_ci_n(parent, "col", 3)) return RH_ROM_SYSTEM_COLECO;
         }
         return RH_ROM_SYSTEM_UNKNOWN;
     }
     if (ends_with_ci(path, ".gb")) return RH_ROM_SYSTEM_GB;
     if (ends_with_ci(path, ".gbc")) return RH_ROM_SYSTEM_GBC;
-    if (ends_with_ci(path, ".nes")) return RH_ROM_SYSTEM_NES;
-    if (ends_with_ci(path, ".sms")) return RH_ROM_SYSTEM_SMS;
+    if (ends_with_ci(path, ".nes") || ends_with_ci(path, ".fc") ||
+        ends_with_ci(path, ".fds") || ends_with_ci(path, ".nsf")) return RH_ROM_SYSTEM_NES;
+    if (ends_with_ci(path, ".sms") || ends_with_ci(path, ".sg")) return RH_ROM_SYSTEM_SMS;
     if (ends_with_ci(path, ".gg")) return RH_ROM_SYSTEM_GG;
     if (ends_with_ci(path, ".lnx")) return RH_ROM_SYSTEM_LYNX;
     if (ends_with_ci(path, ".pce")) return RH_ROM_SYSTEM_PCE;
+    if (ends_with_ci(path, ".gw")) return RH_ROM_SYSTEM_GW;
+    if (ends_with_ci(path, ".col")) return RH_ROM_SYSTEM_COLECO;
     return RH_ROM_SYSTEM_UNKNOWN;
 }
 
@@ -71,6 +76,8 @@ const char *rh_rom_system_name(rh_rom_system_t system)
     case RH_ROM_SYSTEM_GG: return "Game Gear";
     case RH_ROM_SYSTEM_LYNX: return "Atari Lynx";
     case RH_ROM_SYSTEM_PCE: return "PC Engine";
+    case RH_ROM_SYSTEM_GW: return "Game & Watch";
+    case RH_ROM_SYSTEM_COLECO: return "ColecoVision";
     default: return "Unknown";
     }
 }
@@ -85,6 +92,8 @@ const char *rh_rom_system_app_name(rh_rom_system_t system)
     case RH_ROM_SYSTEM_GG: return "gg";
     case RH_ROM_SYSTEM_LYNX: return "lnx";
     case RH_ROM_SYSTEM_PCE: return "pce";
+    case RH_ROM_SYSTEM_GW: return "gw";
+    case RH_ROM_SYSTEM_COLECO: return "col";
     default: return NULL;
     }
 }

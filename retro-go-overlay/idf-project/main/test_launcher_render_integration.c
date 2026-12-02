@@ -58,6 +58,20 @@ int main(void)
     rh_launcher_get_view(&launcher, &view);
     assert(!view.is_home && strcmp(view.title, "Games Library") == 0);
     assert(rh_ui_render(&view, &ops, 480, 320) == 0);
-    assert(strstr(display.last_text, "/ROMS") != NULL);
+    assert(strstr(display.last_text, "/sdcard/roms") != NULL);
+
+    rh_rom_entry_t roms[2] = {0};
+    strcpy(roms[0].filename, "mario.nes");
+    roms[0].system = RH_ROM_SYSTEM_NES;
+    strcpy(roms[1].filename, "zelda.gb");
+    roms[1].system = RH_ROM_SYSTEM_GB;
+    rh_launcher_set_roms(&launcher, roms, 2);
+    input.actions = RH_BUTTON_DOWN;
+    assert(rh_launcher_controller_apply(&launcher, &input) == 1);
+    rh_launcher_get_view(&launcher, &view);
+    assert(view.is_games && view.item_count == 2 && view.selected_index == 1);
+    assert(rh_ui_render(&view, &ops, 480, 320) == 0);
+    assert(strcmp(display.last_text, "zelda.gb") == 0);
+    assert(display.saw_selected_color);
     return 0;
 }

@@ -19,6 +19,7 @@ typedef struct {
     int reset_gpio; /* -1 when reset is tied to the board reset */
     int clock_hz;
     size_t max_transfer_bytes; /* includes the 3-byte RGB666 pixel expansion */
+    bool bus_already_initialized; /* share an existing SPI bus with SD/touch */
 } rh_ili9488_spi_config_t;
 
 typedef struct {
@@ -26,7 +27,7 @@ typedef struct {
     spi_device_handle_t device;
     uint8_t *pixel_buffer;
     size_t pixel_buffer_bytes;
-    bool bus_initialized;
+    bool bus_initialized; /* true only when this adapter owns the bus */
     bool device_initialized;
 } rh_ili9488_spi_adapter_t;
 

@@ -33,18 +33,13 @@ The TFT CS/DC/RESET candidate assignments below are aligned with `docs/first-dis
 | MAX98357 DIN | 17 | I2S data out from ESP32 |
 | External microSD CS | 21 | Candidate only; separate SPI3 bus, with SCK/MOSI/MISO still unassigned |
 
-## Direct 4x4 button matrix (no expander)
+## Button GPIO expansion decision
 
-No MCP23017 or PCF8574 is required. Use a 4-row × 4-column switch matrix to read the 16 controls using 8 GPIOs. Add one small signal diode per switch (for example 1N4148) to prevent ghosting when multiple buttons are held. The matrix scanner is implemented in `button_matrix.c`. `rh_button_matrix_to_buttons()` maps each matrix position to the shared logical button mask, and `rh_controller_runtime_scan_matrix()` feeds those buttons through the same debounce/edge/repeat pipeline used by the joystick input. Board-specific row/column GPIO configuration remains disabled until the final wiring is confirmed.
+The requested button harness uses one common ground rail and one independent signal wire per button. A row/column matrix is not electrically equivalent: matrix switches connect row and column nets rather than each switch sharing the same common GND. Do not use the matrix wiring diagram below for the requested harness.
 
-| Matrix position | Button |
-|---|---|
-| R0C0–R0C3 | D-pad Up, Down, Left, Right |
-| R1C0–R1C3 | A, B, X, Y |
-| R2C0–R2C3 | L1, L2, R1, R2 |
-| R3C0–R3C3 | Left stick (L3), Right stick (R3), Start, Select |
+The 18 independent button signals plus the display, touch, separate SD bus, I2S audio and four joystick ADC axes exceed the practical GPIO budget of this board. See [GPIO budget and button expansion](gpio-budget-and-button-expansion.md). The recommended architecture is one MCP23017 for sixteen game/navigation/shoulder/joystick-click buttons, with the two dedicated volume buttons remaining direct ESP32 GPIO inputs. Every switch can still have its own signal wire and share one common ground rail.
 
-The matrix uses 8 GPIOs instead of 16 direct button inputs. Each scan drives one row at a time and reads the four columns. The electrical diode orientation and row/column polarity must be kept consistent with the eventual ESP-IDF adapter. Do not connect the switches until the exact GPIO header and matrix wiring are reviewed.
+The existing 4×4 matrix scanner remains in the repository for software tests or a future alternative harness only. It is not the selected wiring plan and is not enabled by the firmware.
 
 ## Separate microSD SPI module
 

@@ -44,7 +44,7 @@ button:active,button.down{transform:translateY(2px);box-shadow:0 1px 0 #151b24;b
 <div class="center-controls">
 <div class="small-row"><button data-key="SELECT">SELECT</button><button data-key="START">START</button></div>
 <div class="small-row"><button data-key="VOLUME_DOWN">VOL−</button><button data-key="VOLUME_UP">VOL+</button></div>
-<div class="muted">Tap the screen to select</div>
+<div class="muted">Touchscreen: left ⅔ = D-pad · right ⅓ = A/B</div>
 </div>
 <div class="actions">
 <button class="empty"></button><button data-key="X">X</button><button class="empty"></button>
@@ -95,7 +95,7 @@ function release(k){keys.delete(k);document.querySelectorAll('[data-key="'+k+'"]
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>release(k)));});
 const keyboard={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',z:'A',x:'B',a:'Y',s:'X',Enter:'START',Backspace:'B',Shift:'SELECT'};
 window.addEventListener('keydown',e=>{const k=keyboard[e.key];if(k){e.preventDefault();press(k)}});window.addEventListener('keyup',e=>{const k=keyboard[e.key];if(k)release(k)});
-canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),y=(e.clientY-r.top)*320/r.height;if(page==='Home'){selected=Math.max(0,Math.min(menu.length-1,Math.floor((y-44)/63)));page=menu[selected];log('Touch selected '+page)}else if(page==='Games Library'){romSelected=Math.max(0,Math.min(roms.length-1,Math.floor((y-44)/49)));log('Touch launch request: '+roms[romSelected])}else{page='Home';log('Touch back to Home')}draw()});
+canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*480/r.width,y=(e.clientY-r.top)*320/r.height;let k;if(x>=320)k=y<160?'A':'B';else{const dx=x-160,dy=y-160;if(Math.abs(dx)<30&&Math.abs(dy)<30)return;k=Math.abs(dx)>=Math.abs(dy)?(dx<0?'LEFT':'RIGHT'):(dy<0?'UP':'DOWN')}press(k);setTimeout(()=>release(k),100)});
 document.querySelectorAll('[data-stick]').forEach(base=>{const knob=base.querySelector('.knob');let active=false;function move(e){const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/(r.width*.34),y=(e.clientY-cy)/(r.height*.34);x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));knob.style.left=(20+x*19)+'px';knob.style.top=(20+y*19)+'px';document.getElementById('axes').textContent=(base.dataset.stick==='left'?'L ':'R ')+x.toFixed(2)+','+(-y).toFixed(2);if(base.dataset.stick==='left'&&Math.abs(x)>.55)press(x<0?'LEFT':'RIGHT');if(base.dataset.stick==='left'&&Math.abs(y)>.55)press(y<0?'DOWN':'UP');}
 base.addEventListener('pointerdown',e=>{active=true;base.setPointerCapture(e.pointerId);move(e)});base.addEventListener('pointermove',e=>{if(active)move(e)});function reset(){active=false;knob.style.left='20px';knob.style.top='20px';document.getElementById('axes').textContent='L 0,0 · R 0,0';['LEFT','RIGHT','UP','DOWN'].forEach(release)}base.addEventListener('pointerup',reset);base.addEventListener('pointercancel',reset)});
 draw();

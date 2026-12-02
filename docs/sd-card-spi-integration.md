@@ -4,6 +4,7 @@ The firmware now contains a configurable ESP-IDF SDSPI mount adapter:
 
 - `sd_card_config.c/.h`: hardware-neutral validation, covered by a host test.
 - `sd_card_spi_espidf.c/.h`: ESP-IDF FAT/VFS mount and unmount adapter.
+- `storage_service.c/.h`: mounts the card, creates `/sdcard/roms` if needed, verifies it is a directory, and fills the launcher's ROM list.
 - The adapter mounts the card at the caller-supplied mount point and does not choose GPIOs.
 - Formatting on mount failure is disabled by default only when the caller passes `format_if_mount_failed = 0`; the adapter never silently formats a card.
 
@@ -25,4 +26,4 @@ The caller must supply four distinct, verified GPIO numbers, a mount point begin
 
 ## Current status
 
-This is an integration layer, not proof of working SD hardware. The mount path still needs ESP-IDF CI confirmation and physical card testing. The next integration step is to pass a verified board configuration from the application, mount the card, scan `/sdcard/roms`, and expose ROM entries in the launcher.
+This is an integration layer, not proof of working SD hardware. The mount path still needs ESP-IDF CI confirmation and physical card testing. The storage service now performs the mount, `/roms` directory setup, and launcher catalog scan when called with a verified configuration. The application does not call it yet because the board/module GPIOs remain unverified.

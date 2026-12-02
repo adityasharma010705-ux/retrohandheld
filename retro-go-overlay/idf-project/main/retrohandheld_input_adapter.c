@@ -2,6 +2,7 @@
 
 #include "config.h"
 #include "input_mapper.h"
+#include "retrohandheld_input_map.h"
 
 #if RH_HARDWARE_WIRING_CONFIRMED
 #include "button_matrix_espidf.h"
@@ -13,25 +14,6 @@ static rh_button_matrix_espidf_t s_matrix;
 static rh_joystick_adc_t s_joystick_adc = RH_JOYSTICK_ADC_INITIALIZER;
 static int s_ready;
 
-static uint32_t to_retro_go_keys(uint32_t buttons)
-{
-    uint32_t keys = 0;
-    if (buttons & RH_BUTTON_UP) keys |= (1u << 0);
-    if (buttons & RH_BUTTON_RIGHT) keys |= (1u << 1);
-    if (buttons & RH_BUTTON_DOWN) keys |= (1u << 2);
-    if (buttons & RH_BUTTON_LEFT) keys |= (1u << 3);
-    if (buttons & RH_BUTTON_SELECT) keys |= (1u << 4);
-    if (buttons & RH_BUTTON_START) keys |= (1u << 5);
-    if (buttons & (RH_BUTTON_L2 | RH_BUTTON_L3)) keys |= (1u << 6); /* MENU */
-    if (buttons & (RH_BUTTON_R2 | RH_BUTTON_R3)) keys |= (1u << 7); /* OPTION */
-    if (buttons & RH_BUTTON_A) keys |= (1u << 8);
-    if (buttons & RH_BUTTON_B) keys |= (1u << 9);
-    if (buttons & RH_BUTTON_X) keys |= (1u << 10);
-    if (buttons & RH_BUTTON_Y) keys |= (1u << 11);
-    if (buttons & RH_BUTTON_L1) keys |= (1u << 12);
-    if (buttons & RH_BUTTON_R1) keys |= (1u << 13);
-    return keys;
-}
 #endif
 
 void rh_retrohandheld_input_init(void)
@@ -100,7 +82,7 @@ uint32_t rh_retrohandheld_input_read(void)
             buttons |= rh_joystick_directions(axes.left_x, axes.left_y, 8000);
     }
 
-    return to_retro_go_keys(buttons);
+    return rh_retrohandheld_map_buttons(buttons);
 #else
     return 0;
 #endif

@@ -8,6 +8,7 @@ static i2c_config_t captured_config;
 static uint8_t last_write_address, last_write_value;
 static uint8_t read_values[2] = {0xFE, 0xFD};
 static int fail_read_address = -1;
+static int fail_write_address = -1;
 
 esp_err_t i2c_param_config(i2c_port_t port, const i2c_config_t *config)
 {
@@ -30,7 +31,7 @@ esp_err_t i2c_master_write_to_device(i2c_port_t port, uint8_t address,
     ++write_calls;
     last_write_address = address;
     last_write_value = data[0];
-    return ESP_OK;
+    return address == fail_write_address ? -1 : ESP_OK;
 }
 esp_err_t i2c_master_read_from_device(i2c_port_t port, uint8_t address,
                                        uint8_t *data, size_t size, int ticks)
@@ -71,6 +72,13 @@ int main(void)
     assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 14, 0x20, 100000) != 0);
     assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x28, 100000) != 0);
     assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x20, 0) != 0);
+    /* A second device cannot silently reconfigure the already-owned bus. */
+    assert(rh_pcf8574_init(&first, I2C_NUM_0, 6, 18, 0x22, 100000) != 0);
+    assert(param_calls == 1 && install_calls == 1);
+    assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x22, 100000) == 0);
+    fail_write_address = 0x23;
+    assert(rh_pcf8574_init(&second, I2C_NUM_0, 14, 18, 0x23, 100000) != 0);
+    assert(rh_pcf8574_read(&second, &levels) != 0);
 
     rh_pcf8574_deinit(&first);
     rh_pcf8574_deinit(&second);

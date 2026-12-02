@@ -8,14 +8,14 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target, ILI9488 callback bridge, and selected NES/Game Boy emulator frontend sources compile successfully; the upstream launcher application, rg_system_init runtime, storage/input/audio services, and game dispatch are not yet wired into app_main"
+    "integration": "custom target and ILI9488 callback bridge compile; a target-specific 4x4 matrix plus dual-stick input hook is attached to Retro-Go rg_input.c; native Retro-Go SD storage adapter and external I2S audio target configuration are present; the upstream launcher, rg_system_init runtime, and selected-game dispatch are not yet wired into app_main"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
-    "microSD": "Configurable ESP-IDF SDSPI/FAT mount and ROM scan service; can own the shared SPI bus or attach to an existing bus; not yet called from app_main or physically tested",
+    "microSD": "Firmware storage service delegates mounting to Retro-Go rg_storage_init to avoid duplicate SPI/FAT mounts; creates ROM/save/system folders and scans nested ROMs; not yet called from app_main or physically tested",
     "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host test committed; ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
-    "audio": "MAX98357A standard-I2S transmit adapter compile-verified; GPIOs unassigned and hardware untested",
+    "audio": "Retro-Go external I2S DAC path is enabled for MAX98357A and the local ESP-IDF standard-I2S adapter compiles; GPIOs unassigned and hardware untested",
     "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go display callback table wired and RG_SCREEN_DRIVER=2 selected by overlay; GPIOs unassigned, runtime hardware initialization disabled, physical panel untested"
   },
   "gpio_assigned": false,
@@ -25,7 +25,7 @@
     "ILI9488 SPI display runtime initialization and shared-bus wiring validation",
     "XPT2046 SPI GPIO assignment, calibration and physical validation",
     "microSD mount and ROM/save integration",
-    "verified direct button-matrix wiring/diode orientation and separate joystick ADC channel calibration",
+    "verified direct button-matrix wiring/diode orientation, joystick ADC channels, and stick-center/deadzone calibration",
     "MAX98357A I2S integration",
     "integrate the upstream launcher application and connect rg_system_init, selected emulator dispatch, storage/input/audio/display services into app_main",
     "physical hardware validation"

@@ -6,8 +6,7 @@
 #include <sys/stat.h>
 
 #if defined(RETRO_GO)
-#include "config.h"
-#include "rg_storage.h"
+#include "rg_system.h"
 #else
 #include "sd_card_spi_espidf.h"
 #endif

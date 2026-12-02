@@ -30,6 +30,9 @@ int main(void)
     assert(rh_rom_classify_path("/roms/gb/Pokemon.zip") == RH_ROM_SYSTEM_GB);
     assert(rh_rom_classify_path("/roms/GBC/Zelda.zip") == RH_ROM_SYSTEM_GBC);
     assert(rh_rom_classify_path("/roms/nes/Contra.zip") == RH_ROM_SYSTEM_NES);
+    assert(rh_rom_classify_path("/roms/sms/Sonic.zip") == RH_ROM_SYSTEM_SMS);
+    assert(rh_rom_classify_path("/roms/gg/Sonic.zip") == RH_ROM_SYSTEM_GG);
+    assert(rh_rom_classify_path("/roms/pce/Bonk.zip") == RH_ROM_SYSTEM_PCE);
     assert(rh_rom_classify_path("/roms/Pokemon.zip") == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_classify_path("game.zip") == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_classify_path(NULL) == RH_ROM_SYSTEM_UNKNOWN);

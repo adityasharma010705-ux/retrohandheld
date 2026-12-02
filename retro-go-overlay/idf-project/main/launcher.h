@@ -3,6 +3,9 @@
 #include <stddef.h>
 #include "rom_catalog.h"
 
+#define RH_LAUNCHER_MAX_ROMS 32
+#define RH_LAUNCHER_VIEW_ITEM_COUNT 10
+
 typedef enum {
     RH_LAUNCHER_HOME = 0,
     RH_LAUNCHER_GAMES,
@@ -25,9 +28,6 @@ typedef struct {
     size_t rom_count;
     size_t selected_rom;
 } rh_launcher_state_t;
-
-#define RH_LAUNCHER_MAX_ROMS 32
-#define RH_LAUNCHER_VIEW_ITEM_COUNT 10
 
 typedef struct {
     const char *title;

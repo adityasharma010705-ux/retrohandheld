@@ -1,0 +1,31 @@
+# ILI9488 troubleshooting reference
+
+Reference supplied by the project owner:
+https://github.com/Bodmer/TFT_eSPI/discussions/3264
+
+This is a TFT_eSPI discussion about an ESP32-S3 and 3.5-inch ILI9488 display. It is useful as a troubleshooting reference, not a drop-in driver or proof that its board configuration matches this ESP32-S3 N16R8 + red SPI TFT module.
+
+## Important differences
+
+- The discussion's touch controller is FT6236 (capacitive/I2C); this project has identified its touch controller as XPT2046 (resistive/SPI). Do not copy its touch library or touch wiring.
+- The discussion considers SPI versus 8-bit parallel. This project's module is being treated as SPI; do not switch to parallel without confirming the actual module interface.
+- Its example uses a different LilyGo ESP32-S3 board. Do not copy its GPIO assignments.
+
+## Display troubleshooting checklist
+
+1. Confirm the panel controller marking and the module's actual SPI pin labels.
+2. Confirm SPI mode, clock rate, chip-select and D/C timing. Start at a conservative SPI clock and increase only after stable operation.
+3. Confirm 480x320 geometry, rotation/MADCTL and address-window bounds.
+4. If red/blue/green colours are wrong or colours appear inverted, test MADCTL colour order and the ILI9488 display-inversion command (INVON 0x21 / INVOFF 0x20) as controlled alternatives. Do not enable inversion by default; the correct setting is panel-specific.
+5. For SPI ILI9488, verify the pixel transfer format and byte order. The current driver sends RGB666 (three bytes per pixel) for serial SPI.
+6. If graphics corrupt when other peripherals run, inspect SPI bus sharing, chip-select isolation, DMA buffer alignment/size, power stability, grounding and wiring length. Reduce SPI clock while diagnosing.
+7. If the image is unstable when cables are touched, check supply voltage, ground return, connector contact and signal integrity before changing software.
+8. Check backlight separately from display data; brightness issues are not necessarily an ILI9488 command issue.
+
+## Project-specific safety state
+
+- The discussion is a reference only; no code or GPIO map is copied from the LilyGo setup.
+- The discussion's FT6236 touch driver is not applicable to this project's XPT2046.
+- No hardware pin assignments are enabled by this document.
+- Do not claim display compatibility or mark the display validated until this exact module has been tested on the target ESP32-S3 N16R8 board.
+

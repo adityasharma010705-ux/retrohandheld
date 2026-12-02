@@ -6,13 +6,13 @@ set(RG_COMPONENT_DIR "${CMAKE_CURRENT_LIST_DIR}/../components/retro-go-upstream/
 set(RH_INPUT_SOURCES "input_mapper.c" "joystick_mapper.c" "controller_state.c" "controller_polling.c" "controller_repeat.c" "controller_debounce.c" "controller_input.c" "controller_runtime.c" "launcher_controller.c" "rom_catalog.c" "xpt2046_spi.c" "touch_launcher.c" "button_matrix.c" "sd_card_config.c")
 if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
     # The custom Retro-Go component compiles the ILI9488 core/adapter from its drivers/display directory.
-    idf_component_register(SRCS "app_main.c" "launcher.c" "ui_renderer.c" "xpt2046_spi_espidf.c" ${RH_INPUT_SOURCES}
+    idf_component_register(SRCS "app_main.c" "launcher.c" "ui_renderer.c" "xpt2046_spi_espidf.c" "sd_card_spi_espidf.c" ${RH_INPUT_SOURCES}
                          INCLUDE_DIRS "."
                          REQUIRES driver spi_flash fatfs sdmmc retro-go)
 else()
     # Standalone scaffold CI compiles the portable driver locally without upstream.
     idf_component_register(SRCS "app_main.c" "launcher.c" ${RH_INPUT_SOURCES}
-                            "ili9488_spi.c" "ili9488_spi_espidf.c" "xpt2046_spi_espidf.c"
+                            "ili9488_spi.c" "ili9488_spi_espidf.c" "xpt2046_spi_espidf.c" "sd_card_spi_espidf.c"
                             INCLUDE_DIRS "."
                             REQUIRES driver spi_flash fatfs sdmmc)
 endif()

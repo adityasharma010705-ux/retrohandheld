@@ -105,6 +105,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/xpt2046_spi.c retro-go-overlay/idf-project/main/touch_controls.c retro-go-overlay/idf-project/main/test_touch_controls.c -Iretro-go-overlay/idf-project/main -o /tmp/touch_controls_test
           /tmp/touch_controls_test
+      - name: Host-test dual PCF8574T button mapping
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/test_pcf8574_mapping.c -Iretro-go-overlay/idf-project/main -o /tmp/pcf8574_mapping_test
+          /tmp/pcf8574_mapping_test
       - name: Host-test direct 4x4 button matrix scanner
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/button_matrix.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/test_button_matrix.c -Iretro-go-overlay/idf-project/main -o /tmp/button_matrix_test

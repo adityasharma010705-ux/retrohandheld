@@ -8,7 +8,7 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, and Game & Watch frontends; ILI9488 callback bridge, target-specific matrix/dual-stick input hook, native Retro-Go SD storage adapter, and external I2S audio configuration are present; the upstream launcher, rg_system_init runtime, and selected-game dispatch are not yet wired into app_main"
+    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch frontends and the upstream launcher UI/application sources; launcher app_main is renamed and called only when RH_HARDWARE_WIRING_CONFIRMED is enabled; ILI9488 callback bridge, target-specific matrix/dual-stick input hook, native Retro-Go SD storage adapter and external I2S audio configuration are present; GPIOs remain unassigned"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
@@ -16,7 +16,8 @@
     "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host tests committed; either stick can drive Retro-Go digital directions (left-priority fallback); ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
     "audio": "MAX98357A uses Retro-Go's built-in external I2S DAC driver (RG_AUDIO_USE_EXT_DAC=1) with target BCLK/WS/DATA macros; GPIOs remain unassigned and speaker output untested",
-    "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go display callback table wired and RG_SCREEN_DRIVER=2 selected by overlay; GPIOs unassigned, runtime hardware initialization disabled, physical panel untested"
+    "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go display callback table wired and RG_SCREEN_DRIVER=2 selected by overlay; GPIOs unassigned, runtime hardware initialization disabled, physical panel untested",
+    "launcher": "Upstream Retro-Go launcher main/UI/application/browser sources and GUI component are included in the target build; app_main renamed and gated behind RH_HARDWARE_WIRING_CONFIRMED; launcher runtime not yet executed on hardware"
   },
   "gpio_assigned": false,
   "hardware_flash_allowed": false,
@@ -27,7 +28,7 @@
     "microSD runtime activation and physical ROM/save validation",
     "verified direct button-matrix wiring/diode orientation, joystick ADC channels, and stick-center/deadzone calibration",
     "verify MAX98357A BCLK/WS/DATA GPIO assignments and test speaker output in the initialized Retro-Go runtime",
-    "integrate the upstream launcher application and connect rg_system_init, selected emulator dispatch, storage/input/audio/display services into app_main",
+    "verify board-specific GPIOs and peripheral initialization, then enable the already-compiled upstream launcher runtime and connect/test selected-game dispatch",
     "physical hardware validation"
   ],
   "build_validation": {

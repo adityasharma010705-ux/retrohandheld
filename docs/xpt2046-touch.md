@@ -1,31 +1,51 @@
-# XPT2046 resistive touchscreen integration
+# ILI9488 module and XPT2046 touchscreen pinout
 
-The touchscreen controller has been identified as **XPT2046**. The project now contains:
-- A board-neutral 12-bit X/Y/Z1/Z2 sampling core.
-- A median-filtered sampling API (1–9 samples).
-- Calibrated coordinate mapping with XY swap and independent axis inversion.
+The user's module photograph shows a 14-pin header. The silkscreen labels, read left-to-right in the supplied image, are:
+
+| Header position | Silkscreen | Function |
+|---:|---|---|
+| 1 | T_IRQ | XPT2046 pen interrupt |
+| 2 | T_DO | XPT2046 serial data out (MISO) |
+| 3 | T_DIN | XPT2046 serial data in (MOSI) |
+| 4 | T_CS | XPT2046 chip select |
+| 5 | T_CLK | XPT2046 SPI clock |
+| 6 | SDO (MISO) | TFT serial data out |
+| 7 | LED | TFT backlight control/supply input (module-specific electrical details still need confirmation) |
+| 8 | SCK | TFT SPI clock |
+| 9 | SDI (MOSI) | TFT serial data in |
+| 10 | DC-A0/RS | TFT data/command |
+| 11 | RESET | TFT reset |
+| 12 | CS | TFT chip select |
+| 13 | GND | Ground |
+| 14 | VCC | Module supply input; confirm acceptable voltage from module documentation |
+
+## Shared SPI bus interpretation
+
+The silkscreen identifies separate TFT and touch signal names. The expected shared-bus arrangement is:
+- TFT SCK and XPT2046 T_CLK connect to the same SPI clock net.
+- TFT SDI (MOSI) and XPT2046 T_DIN connect to the same MOSI net.
+- TFT SDO (MISO) and XPT2046 T_DO connect to the same MISO net, if TFT SDO is populated and the module actually routes it.
+- TFT CS and touch T_CS must remain separate chip-select signals.
+- T_IRQ is a separate optional touch interrupt signal.
+
+This is a functional signal map inferred from the visible labels, not a confirmed schematic or wiring map. Do not assume SDO is connected or required without checking the module. Some ILI9488 boards are write-only or have limitations on SPI readback.
+
+## Driver and safety status
+
+The repository contains:
+- A board-neutral XPT2046 12-bit sample core for X/Y/Z1/Z2.
+- Median-filtered sampling (1–9 samples).
+- Calibrated coordinate mapping with XY swap and axis inversion.
 - An ESP-IDF SPI-device adapter that attaches to an already initialized SPI bus.
-- Host tests for raw sampling, pressure indication and coordinate mapping.
+- Host tests for sample decoding path, pressure indication and coordinate mapping.
 
-## Expected signal roles
+Still not confirmed:
+- ESP32-S3 board revision and usable GPIOs.
+- Actual continuity/routing of shared SPI nets on the TFT module.
+- TFT backlight electrical requirements and whether LED is active-high/PWM or needs a transistor.
+- Module VCC tolerance.
+- Touch IRQ polarity/behavior and calibration bounds/orientation.
 
-| XPT2046 signal | Function |
-|---|---|
-| T_CLK | SPI clock (can share the display SPI clock) |
-| T_DIN | Controller MOSI |
-| T_DO | Controller MISO |
-| T_CS | Dedicated touch chip select |
-| T_IRQ | Optional pen interrupt |
+No GPIO is assigned. The touch adapter is not instantiated by app_main and touch runtime remains disabled. The photo identifies the header labels, but does not establish safe voltage, pin wiring to the ESP32, or calibrated operation. No hardware has been connected or flashed.
 
-The touch controller generally shares SCK/MOSI/MISO with the TFT but needs its own chip-select. The exact connector labels and whether the display module routes these signals to the ESP32 must be checked on the user's module.
-
-## Safety and current state
-
-- XPT2046 is identified; the exact breakout wiring is not yet confirmed.
-- No touch GPIO is assigned. TOUCH_CS_PIN and TOUCH_IRQ_PIN remain -1.
-- The ESP-IDF adapter rejects a negative chip-select and is not instantiated by app_main.
-- Touch runtime remains disabled until the board/display pinout is checked.
-- Calibration bounds and axis orientation must be measured on the actual panel.
-- This driver has only compile/host-test coverage; no physical touchscreen test has been performed.
-
-Do not flash or connect based on guessed pins. Confirm the TFT module pin labels and board revision first.
+Do not connect VCC/LED or assign GPIOs based only on this image. Confirm the ESP32-S3 board pinout and module electrical specifications first.

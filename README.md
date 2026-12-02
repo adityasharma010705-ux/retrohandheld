@@ -12,7 +12,7 @@ This repository begins with a **hardware test scaffold**, not a finished Retro-G
 - Separate SPI microSD module (reference design with 74LVC125A level-shifter/buffer and onboard regulator; exact module VCC and board revision must be verified)
 - Direct 4×4 button matrix (no I/O expander required; one diode per switch)
 - Two independent analog joystick modules (4 ADC signals)
-- MAX98357 I2S amplifier
+- MAX98357 I2S amplifier with configurable ESP-IDF transmit adapter (not initialized)
 
 ## Safety: do not flash the hardware yet
 All GPIO values in `include/pinmap.h` are deliberately set to `-1`. Confirm your exact board pinout and display breakout before assigning GPIOs. Some ESP32-S3 GPIOs are reserved or have board-specific constraints. The TFT dimensions/rotation may also need adjustment.
@@ -25,9 +25,9 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 ## Current scaffold features
 - PlatformIO ESP32-S3 Arduino build configuration
 - RetroHandheld 480×320 display dashboard preview (once TFT SPI pin mapping is safely configured)
-- Separate microSD SPI module planned; SD initialization remains a placeholder until its actual board revision, VCC rating and wiring are verified
+- Configurable ESP-IDF SDSPI/FAT mount and ROM-folder scan service added; remains inactive until actual module voltage and GPIO wiring are verified
 - Serial analog joystick readings when ADC pins are assigned
-- Board-neutral 4×4 button matrix scanner, logical button mapper, and shared debounce/edge runtime
+- Direct 4×4 button matrix scanner and configurable ESP-IDF GPIO adapter (no I/O expander), logical mapper, and shared debounce/edge runtime
 
 ## Firmware direction: Retro-Go port
 The planned emulator firmware will be based on the open-source Retro-Go project, with a custom `retrohandheld` target/overlay. The initial port scaffold and hardware profile are in `retro-go-overlay/`. Current CI checks the target profile and still builds the original hardware diagnostic scaffold; a Retro-Go firmware image is not yet produced.

@@ -42,6 +42,12 @@ The planned emulator firmware will be based on the open-source Retro-Go project,
 - This is a display-only preview: no SD, touch, matrix GPIOs, joystick, button, or audio peripherals are initialized.
 - The TFT remains disabled while its SPI GPIO mapping is unset. Do not flash until `include/pinmap.h` matches the actual wiring.
 
+## Peripheral integration notes
+- [SPI microSD and ROM storage](docs/sd-card-spi-integration.md)
+- [Direct 4×4 button matrix](docs/button-matrix-integration.md)
+- [MAX98357 I2S audio](docs/audio-max98357.md)
+- [Dual joystick ADC and axis mapping](docs/joystick-adc-integration.md)
+
 ## Planned work
 - Confirm board, TFT and touch controller pinout
 - Hardware diagnostics (screen, touch, SD, joystick calibration)

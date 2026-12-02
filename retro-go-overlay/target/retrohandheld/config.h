@@ -24,6 +24,17 @@
 #define RG_GPIO_LCD_CS (-1)
 #define RG_GPIO_LCD_DC (-1)
 #define RG_GPIO_LCD_RST (-1)
+/* XPT2046 shares the display's SPI2 bus. LCD_MISO must be wired to T_DO. */
+#define RG_GPIO_TOUCH_CS (-1)
+#define RG_TOUCH_CLOCK_HZ 1000000
+/* Placeholder full-range calibration; tune these values from the real panel. */
+#define RG_TOUCH_RAW_X_MIN 0
+#define RG_TOUCH_RAW_X_MAX 4095
+#define RG_TOUCH_RAW_Y_MIN 0
+#define RG_TOUCH_RAW_Y_MAX 4095
+#define RG_TOUCH_SWAP_XY 0
+#define RG_TOUCH_INVERT_X 0
+#define RG_TOUCH_INVERT_Y 0
 #define RG_GPIO_LCD_BCKL (-1)
 #define RG_GPIO_SDSPI_MISO (-1)
 #define RG_GPIO_SDSPI_MOSI (-1)

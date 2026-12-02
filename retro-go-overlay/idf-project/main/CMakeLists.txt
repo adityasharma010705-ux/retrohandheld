@@ -14,6 +14,7 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
                          ${RH_INPUT_SOURCES}
                          INCLUDE_DIRS "." "${RG_CORE_MAIN}" "${RH_TARGET_INCLUDE_DIR}"
                          REQUIRES driver esp_adc spi_flash fatfs sdmmc retro-go gnuboy nofrendo)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE RETRO_GO=1 RG_TARGET_RETROHANDHELD=1)
 else()
     # Standalone scaffold CI compiles the portable driver locally without upstream.
     idf_component_register(SRCS "app_main.c" "launcher.c" ${RH_INPUT_SOURCES}

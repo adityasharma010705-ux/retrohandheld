@@ -1,4 +1,5 @@
 #include "controller_runtime.h"
+#include "input_mapper.h"
 
 void rh_controller_runtime_init(rh_controller_runtime_state_t *state)
 {
@@ -32,4 +33,20 @@ rh_controller_runtime_result_t rh_controller_runtime_update(
         config->repeat_initial_delay, config->repeat_interval);
     result.actions = (result.pressed & ~config->repeat_mask) | result.repeat;
     return result;
+}
+
+int rh_controller_runtime_scan_matrix(
+    rh_controller_runtime_state_t *state,
+    const rh_controller_runtime_config_t *config,
+    const rh_button_matrix_io_t *matrix_io,
+    int raw_x, int raw_y,
+    rh_controller_runtime_result_t *result)
+{
+    if (!state || !config || !matrix_io || !result) return -1;
+    uint16_t matrix_pressed = 0;
+    const int scan_result = rh_button_matrix_scan(matrix_io, &matrix_pressed);
+    if (scan_result != 0) return scan_result;
+    const uint32_t buttons = rh_button_matrix_to_buttons(matrix_pressed);
+    *result = rh_controller_runtime_update(state, config, buttons, raw_x, raw_y);
+    return 0;
 }

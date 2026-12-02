@@ -18,18 +18,17 @@ The console currently calls for these independent signals:
 
 The display/touch share one SPI MISO net; the SD module remains on its own SPI3 bus as currently configured. Even before allowing for USB, programming, JTAG, strapping pins, and the RGB LED, 36 independent ESP32 GPIO signals exceed the board's exposed usable GPIO budget. Therefore, do not assign all 18 button signals directly to ESP32 pins. A guessed full pin map would collide with peripherals or reserved pins.
 
-## Recommended way to preserve the user's button wiring
+## Selected one-PCF8574 arrangement
 
-Use one MCP23017 16-bit I2C GPIO expander for sixteen buttons, and keep the two dedicated volume buttons on direct ESP32 GPIOs:
+The user selected one PCF8574 plus ten direct ESP32 button inputs:
 
-- MCP23017 GPA0–GPA7 and GPB0–GPB7: UP, DOWN, LEFT, RIGHT, A, B, X, Y, L1, L2, R1, R2, L3, R3, START, SELECT.
-- Two ESP32 GPIO inputs: VOLUME_DOWN and VOLUME_UP.
-- One shared button GND rail connects to MCP23017 GND and ESP32 GND.
-- Each button still has its own independent signal wire to its own expander input or direct ESP32 input. No row/column matrix is required.
-- MCP23017 VDD must use 3.3 V, with SDA/SCL pull-ups to 3.3 V. Set its address pins to a documented unique address (for example 0x20). Add local decoupling per the chip datasheet.
-- Poll the expander over I2C initially; its INT output is optional and can be left unused until the runtime is stable.
+- PCF8574 P0–P7: UP, DOWN, LEFT, RIGHT, A, B, X, Y.
+- Ten direct ESP32 inputs: L1, L2, R1, R2, L3, R3, START, SELECT, VOLUME_DOWN, VOLUME_UP.
+- One shared button GND rail connects to PCF8574 GND and ESP32 GND. Each switch has its own signal wire; no row/column matrix is used.
+- Power the PCF8574 module from 3.3 V unless the exact module documentation proves its I2C pull-ups are level-safe. SDA/SCL must be pulled up to 3.3 V, not 5 V. Select and document a unique I2C address using A0–A2 (commonly 0x20 when all are low).
+- Configure each quasi-bidirectional PCF8574 pin HIGH before reading; a pressed active-low button reads LOW. Polling is sufficient initially; INT is optional.
 
-This reduces the controller GPIO demand from 18 to four ESP32 pins total (SDA, SCL, VOL−, VOL+), while preserving the common-ground, one-signal-per-button arrangement. It introduces one additional hardware component that must be confirmed before firmware enables the expander.
+**GPIO feasibility is not yet established.** The ten direct button inputs must fit alongside the currently planned display, touch, separate SD SPI3, I2S audio, and four joystick ADC signals. The existing candidate map leaves SD SPI3 clock/data pins unassigned and does not prove that ten safe GPIOs remain. Do not enable the expander or direct-button runtime, and do not wire a guessed pin map, until the exact board-header allocation is reconciled. If the budget does not fit, the user will need another expander/shift-register or a peripheral-bus redesign.
 
 A 4×4 button matrix is an alternative only if the wiring requirement changes: matrix switches do not all share one common ground terminal, so it does not match the requested common-ground wiring. Three cascaded 74HC165 shift registers are another option, but require a separate driver and wiring review.
 

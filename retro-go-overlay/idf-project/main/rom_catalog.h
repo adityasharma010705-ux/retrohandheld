@@ -24,7 +24,7 @@ typedef struct {
 rh_rom_system_t rh_rom_classify_path(const char *path);
 const char *rh_rom_system_name(rh_rom_system_t system);
 /* Retro-Go application/config namespace for the matching emulator core. */
-const char *rh_rom_system_partition(rh_rom_system_t system);
+const char *rh_rom_system_app_name(rh_rom_system_t system);
 /* Accept only a non-empty leaf filename with a supported ROM extension. */
 int rh_rom_is_supported_filename(const char *filename);
 /*

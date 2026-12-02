@@ -28,6 +28,7 @@ typedef struct {
     size_t rom_count;
     size_t selected_rom;
     int launch_requested;
+    size_t launch_index;
 } rh_launcher_state_t;
 
 typedef struct {

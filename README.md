@@ -64,3 +64,6 @@ No game ROM files are included. Use ROMs you legally own and are permitted to us
 /roms/pce
 /saves
 ```
+
+### ILI9488 troubleshooting reference
+See [docs/ili9488-troubleshooting.md](docs/ili9488-troubleshooting.md) for the TFT_eSPI discussion supplied as a display-debugging reference. Its FT6236 touch controller and LilyGo pin assignments do not apply to this project's XPT2046 module and ESP32-S3 N16R8 board.

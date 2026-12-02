@@ -8,7 +8,7 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target and ILI9488 callback bridge compile successfully; retro-core launcher/emulator runtime is not yet included in the target application"
+    "integration": "custom target, ILI9488 callback bridge, and selected NES/Game Boy emulator frontend sources compile successfully; the upstream launcher application, rg_system_init runtime, storage/input/audio services, and game dispatch are not yet wired into app_main"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
@@ -27,7 +27,7 @@
     "microSD mount and ROM/save integration",
     "verified direct button-matrix wiring/diode orientation and separate joystick ADC channel calibration",
     "MAX98357A I2S integration",
-    "integrate upstream retro-core launcher and selected emulator cores into the ESP-IDF target",
+    "integrate the upstream launcher application and connect rg_system_init, selected emulator dispatch, storage/input/audio/display services into app_main",
     "physical hardware validation"
   ],
   "build_validation": {
@@ -37,6 +37,12 @@
     "diagnostic_firmware": "ESP32-S3 diagnostic firmware build completed successfully; CI artifact is not a playable firmware image",
     "idf_scaffold": "ESP-IDF scaffold build completed successfully; compile-only artifact",
     "retro_go_custom_target": "pinned Retro-Go custom target compiled successfully with GPIOs disabled; compile-only artifact",
-    "hardware_validation": "not performed"
+    "hardware_validation": "not performed",
+    "latest_checkpoint": {
+      "workflow_run": 347,
+      "commit": "c19ccf86d89e27f141348c1fbc6d0f989e4afb1f",
+      "result": "all three CI jobs passed",
+      "scope": "compile-only; not playable and not hardware validated"
+    }
   }
 }

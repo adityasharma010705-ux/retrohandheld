@@ -12,6 +12,7 @@ int rh_controller_runtime_scan_dual(
     if (!state || !config || !matrix_io || !raw_axes ||
         !left_calibration || !right_calibration || !result) return -1;
 
+    *result = (rh_controller_dual_result_t){0};
     uint16_t matrix_pressed = 0;
     const int scan_result = rh_button_matrix_scan(matrix_io, &matrix_pressed);
     if (scan_result != 0) return scan_result;

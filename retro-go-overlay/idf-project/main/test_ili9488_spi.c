@@ -102,6 +102,27 @@ static void test_init_and_window(void)
     assert(rh_ili9488_set_window(&display, 0, 319, 1, 2) == RH_ILI9488_ERR_ARGUMENT);
 }
 
+static void test_rgb565_to_rgb666(void)
+{
+    const uint8_t rgb565[] = {
+        0x00, 0x00, /* black */
+        0xF8, 0x00, /* red */
+        0x07, 0xE0, /* green */
+        0x00, 0x1F, /* blue */
+        0xFF, 0xFF  /* white */
+    };
+    uint8_t rgb666[15] = {0};
+    const uint8_t expected[] = {
+        0x00, 0x00, 0x00,
+        0xFC, 0x00, 0x00,
+        0x00, 0xFC, 0x00,
+        0x00, 0x00, 0xFC,
+        0xFC, 0xFC, 0xFC
+    };
+    rh_ili9488_rgb565_be_to_rgb666(rgb565, rgb666, 5);
+    assert(memcmp(rgb666, expected, sizeof(expected)) == 0);
+}
+
 static void test_error_paths(void)
 {
     mock_transport_t mock = {0};
@@ -119,6 +140,7 @@ static void test_error_paths(void)
 int main(void)
 {
     test_init_and_window();
+    test_rgb565_to_rgb666();
     test_error_paths();
     puts("ILI9488 protocol core tests passed");
     return 0;

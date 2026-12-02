@@ -34,15 +34,29 @@ int rh_xpt2046_read_filtered(const rh_xpt2046_transport_t *t,
 {
     if (!t || !t->read_channel || !s || n == 0 || n > 9)
         return RH_XPT2046_ERR_ARGUMENT;
-    uint16_t xs[9], ys[9];
-    rh_xpt2046_sample_t last = {0};
+    uint16_t xs[9], ys[9], z1s[9], z2s[9];
+    unsigned touched_samples = 0;
+    rh_xpt2046_sample_t current = {0};
     for (unsigned i = 0; i < n; ++i) {
-        if (rh_xpt2046_read(t, &last) != RH_XPT2046_OK) return RH_XPT2046_ERR_IO;
-        xs[i] = last.raw_x; ys[i] = last.raw_y;
+        if (rh_xpt2046_read(t, &current) != RH_XPT2046_OK)
+            return RH_XPT2046_ERR_IO;
+        xs[i] = current.raw_x;
+        ys[i] = current.raw_y;
+        z1s[i] = current.z1;
+        z2s[i] = current.z2;
+        if (current.touched)
+            ++touched_samples;
     }
-    sort_u16(xs, n); sort_u16(ys, n);
-    *s = last;
-    s->raw_x = xs[n / 2]; s->raw_y = ys[n / 2];
+    sort_u16(xs, n);
+    sort_u16(ys, n);
+    sort_u16(z1s, n);
+    sort_u16(z2s, n);
+    s->raw_x = xs[n / 2];
+    s->raw_y = ys[n / 2];
+    s->z1 = z1s[n / 2];
+    s->z2 = z2s[n / 2];
+    /* A single noisy pressure sample must not flicker touch state. */
+    s->touched = touched_samples > n / 2;
     return RH_XPT2046_OK;
 }
 

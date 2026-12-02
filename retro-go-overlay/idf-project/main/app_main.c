@@ -3,7 +3,7 @@
 #include "config.h"
 
 #if defined(RETRO_GO)
-extern void rh_retro_go_launcher_app_main(void);
+extern void rh_retrohandheld_boot(void);
 #endif
 #include "esp_chip_info.h"
 #include "esp_flash.h"
@@ -61,10 +61,10 @@ void app_main(void)
     log_memory_snapshot();
 
 #if defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED
-    /* The full upstream launcher initializes display, input, storage and audio.
+    /* The unified boot dispatcher initializes Retro-Go and selects the launcher or emulator from the saved boot namespace.
      * Keep it unreachable until the board-specific GPIO map is verified. */
-    ESP_LOGI(TAG, "Starting upstream Retro-Go launcher runtime");
-    rh_retro_go_launcher_app_main();
+    ESP_LOGI(TAG, "Starting Retro-Go launcher/emulator dispatcher");
+    rh_retrohandheld_boot();
     ESP_LOGE(TAG, "Retro-Go launcher returned unexpectedly");
 #else
     ESP_LOGW(TAG, "Upstream launcher runtime is compiled but safely gated: verify GPIO map before enabling it.");

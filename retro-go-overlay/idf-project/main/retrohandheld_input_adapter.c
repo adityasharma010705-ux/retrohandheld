@@ -22,8 +22,8 @@ static uint32_t to_retro_go_keys(uint32_t buttons)
     if (buttons & RH_BUTTON_LEFT) keys |= (1u << 3);
     if (buttons & RH_BUTTON_SELECT) keys |= (1u << 4);
     if (buttons & RH_BUTTON_START) keys |= (1u << 5);
-    if (buttons & RH_BUTTON_L2) keys |= (1u << 6); /* MENU */
-    if (buttons & RH_BUTTON_R2) keys |= (1u << 7); /* OPTION */
+    if (buttons & (RH_BUTTON_L2 | RH_BUTTON_L3)) keys |= (1u << 6); /* MENU */
+    if (buttons & (RH_BUTTON_R2 | RH_BUTTON_R3)) keys |= (1u << 7); /* OPTION */
     if (buttons & RH_BUTTON_A) keys |= (1u << 8);
     if (buttons & RH_BUTTON_B) keys |= (1u << 9);
     if (buttons & RH_BUTTON_X) keys |= (1u << 10);

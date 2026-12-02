@@ -46,10 +46,11 @@ def main() -> None:
     display_c = component / "rg_display.c"
     component_cmake = component / "CMakeLists.txt"
     input_c = component / "rg_input.c"
+    system_c = component / "rg_system.c"
     handy_system_h = upstream / "retro-core" / "components" / "handy" / "system.h"
     launcher_main = upstream / "launcher" / "main" / "main.c"
     snes9x_h = upstream / "retro-core" / "components" / "snes9x" / "src" / "snes9x.h"
-    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, handy_system_h, snes9x_h, launcher_main)):
+    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
 
     target_dir = component / "targets" / "retrohandheld"
@@ -122,6 +123,13 @@ def main() -> None:
         '    rh_retrohandheld_input_deinit();\n'
         '#endif\n',
         "RetroHandheld input adapter shutdown",
+    )
+
+    replace_once(
+        system_c,
+        'update_boot_config(RG_APP_LAUNCHER, NULL, NULL, 0);',
+        'update_boot_config(NULL, RG_APP_LAUNCHER, NULL, 0);',
+        "keep startup-once return within the unified retro-core partition",
     )
 
     replace_once(

@@ -15,13 +15,12 @@ assert profile["flash_mb"] == 16 and profile["psram_mb"] == 8
 assert profile["display"]["controller"] == "ILI9488"
 assert profile["display"]["interface"] == "SPI"
 assert profile["display"]["width"] == 480 and profile["display"]["height"] == 320
+assert profile["touch"]["controller"] == "XPT2046"
 assert profile["touch"]["enabled"] is False
 assert profile["gpio"] == "UNASSIGNED"
 assert profile["hardware_flash_allowed"] is False
 assert profile["input"]["adc_axes"] == 4
 assert profile["audio"]["codec"] == "MAX98357A"
-assert profile["expander"]["type"] == "unconfirmed"
-assert profile["expander"]["address"] == "unconfirmed"
 
 # Do not let metadata accidentally describe a scaffold as a playable release.
 assert status["status"] == "software-scaffold-only"
@@ -34,7 +33,9 @@ assert status["upstream_retro_go"]["integration"].startswith("compile-only")
 expected_pins = {
     "TFT_CS_PIN", "TFT_DC_PIN", "TFT_RST_PIN", "TFT_BL_PIN",
     "SD_CS_PIN", "SD_SCK_PIN", "SD_MOSI_PIN", "SD_MISO_PIN",
-    "I2C_SDA_PIN", "I2C_SCL_PIN", "TOUCH_CS_PIN", "TOUCH_IRQ_PIN",
+    "TOUCH_CS_PIN", "TOUCH_IRQ_PIN",
+    "BTN_ROW0_PIN", "BTN_ROW1_PIN", "BTN_ROW2_PIN", "BTN_ROW3_PIN",
+    "BTN_COL0_PIN", "BTN_COL1_PIN", "BTN_COL2_PIN", "BTN_COL3_PIN",
     "JOY_L_X_PIN", "JOY_L_Y_PIN", "JOY_R_X_PIN", "JOY_R_Y_PIN",
     "I2S_BCLK_PIN", "I2S_LRCLK_PIN", "I2S_DOUT_PIN",
 }
@@ -45,8 +46,6 @@ if missing:
 assigned = {name: defines[name] for name in expected_pins if defines[name] != "-1"}
 if assigned:
     raise SystemExit(f"GPIO safety check: GPIO assignments are not approved: {assigned}")
-if defines.get("PCF8574_ADDR") != "-1":
-    raise SystemExit("GPIO safety check: expander address must remain unset until chip identity and straps are verified.")
 
 # The display transport scaffold must exist, but must remain uninitialized at boot.
 display_core = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi.c"
@@ -55,4 +54,4 @@ app_main = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_text()
 assert display_core.exists() and display_adapter.exists()
 assert "rh_ili9488_spi_adapter_init" not in app_main
 
-print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Driver scaffold exists but is not initialized; expander identity, GPIOs and hardware flashing remain unassigned.")
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Display, touch, storage, matrix and audio adapters are scaffolds; GPIOs and hardware flashing remain unassigned.")

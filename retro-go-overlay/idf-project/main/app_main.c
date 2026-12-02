@@ -4,6 +4,11 @@
 
 #if defined(RETRO_GO)
 extern void rh_retrohandheld_boot(void);
+/* Keep the dispatcher and every referenced emulator/launcher entry point in
+ * the linked image while the physical-hardware runtime gate remains closed.
+ * The volatile read below prevents link-time garbage collection from dropping
+ * this otherwise-unreachable function graph. */
+static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;
 #endif
 #include "esp_chip_info.h"
 #include "esp_flash.h"
@@ -60,14 +65,20 @@ void app_main(void)
     ESP_LOGI(TAG, "GPIOs remain unconfigured; display, input, SD and audio are not initialized.");
     log_memory_snapshot();
 
+#if defined(RETRO_GO)
+    /* This volatile pointer check deliberately retains the dispatcher and its
+     * launcher/core call graph in the final ELF without starting hardware. */
+    const int dispatcher_linked = (s_retrohandheld_boot_entry != NULL);
+    ESP_LOGI(TAG, "Retro-Go dispatcher link check: %s",
+             dispatcher_linked ? "present" : "missing");
+#endif
+
 #if defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED
-    /* The unified boot dispatcher initializes Retro-Go and selects the launcher or emulator from the saved boot namespace.
-     * Keep it unreachable until the board-specific GPIO map is verified. */
     ESP_LOGI(TAG, "Starting Retro-Go launcher/emulator dispatcher");
-    rh_retrohandheld_boot();
+    s_retrohandheld_boot_entry();
     ESP_LOGE(TAG, "Retro-Go launcher returned unexpectedly");
 #else
-    ESP_LOGW(TAG, "Upstream launcher runtime is compiled but safely gated: verify GPIO map before enabling it.");
+    ESP_LOGW(TAG, "Retro-Go runtime remains disabled until the board GPIO map is verified.");
 #endif
 
     while (true) {

@@ -109,12 +109,12 @@ static void test_init_and_window(void)
 
 static void test_rgb565_to_rgb666(void)
 {
-    const uint8_t rgb565[] = {
-        0x00, 0x00, /* black */
-        0xF8, 0x00, /* red */
-        0x07, 0xE0, /* green */
-        0x00, 0x1F, /* blue */
-        0xFF, 0xFF  /* white */
+    const uint16_t rgb565[] = {
+        0x0000, /* black */
+        0xF800, /* red */
+        0x07E0, /* green */
+        0x001F, /* blue */
+        0xFFFF  /* white */
     };
     uint8_t rgb666[15] = {0};
     const uint8_t expected[] = {
@@ -124,7 +124,7 @@ static void test_rgb565_to_rgb666(void)
         0x00, 0x00, 0xFC,
         0xFC, 0xFC, 0xFC
     };
-    rh_ili9488_rgb565_be_to_rgb666(rgb565, rgb666, 5);
+    rh_ili9488_rgb565_to_rgb666(rgb565, rgb666, 5);
     assert(memcmp(rgb666, expected, sizeof(expected)) == 0);
 }
 

@@ -33,14 +33,14 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 
 ## Direct 4x4 button matrix (no expander)
 
-No MCP23017 or PCF8574 is required. Use a 4-row × 4-column switch matrix to read the 16 controls using 8 GPIOs. Add one small signal diode per switch (for example 1N4148) to prevent ghosting when multiple buttons are held. The matrix scanner is implemented in `button_matrix.c`; board-specific row/column GPIO configuration remains disabled until the final wiring is confirmed.
+No MCP23017 or PCF8574 is required. Use a 4-row × 4-column switch matrix to read the 16 controls using 8 GPIOs. Add one small signal diode per switch (for example 1N4148) to prevent ghosting when multiple buttons are held. The matrix scanner is implemented in `button_matrix.c`. `rh_button_matrix_to_buttons()` maps each matrix position to the shared logical button mask, and `rh_controller_runtime_scan_matrix()` feeds those buttons through the same debounce/edge/repeat pipeline used by the joystick input. Board-specific row/column GPIO configuration remains disabled until the final wiring is confirmed.
 
 | Matrix position | Button |
 |---|---|
 | R0C0–R0C3 | D-pad Up, Down, Left, Right |
 | R1C0–R1C3 | A, B, X, Y |
 | R2C0–R2C3 | L1, L2, R1, R2 |
-| R3C0–R3C3 | Left stick, Right stick, Start, Select |
+| R3C0–R3C3 | Left stick (L3), Right stick (R3), Start, Select |
 
 The matrix uses 8 GPIOs instead of 16 direct button inputs. Each scan drives one row at a time and reads the four columns. The electrical diode orientation and row/column polarity must be kept consistent with the eventual ESP-IDF adapter. Do not connect the switches until the exact GPIO header and matrix wiring are reviewed.
 
@@ -64,3 +64,14 @@ The matrix uses 8 GPIOs instead of 16 direct button inputs. Each scan drives one
 ## Next hardware evidence needed
 
 A clear photo of the complete TFT PCB front and back is needed to determine whether the microSD socket exists and how it is wired. Confirm the MAX98357 breakout and MCP23017 module supply/logic voltage before powering them.
+
+## Matrix-to-firmware mapping
+
+| Matrix row | Column 0 | Column 1 | Column 2 | Column 3 |
+|---|---|---|---|---|
+| R0 | D-pad Up | D-pad Down | D-pad Left | D-pad Right |
+| R1 | A | B | X | Y |
+| R2 | L1 | L2 | R1 | R2 |
+| R3 | L3 | R3 | Start | Select |
+
+The portable mapping and controller-runtime integration are host-tested in CI. This does not configure physical GPIOs or prove the switch/diode wiring; the ESP-IDF row/column adapter and exact pin assignments remain future hardware bring-up work.

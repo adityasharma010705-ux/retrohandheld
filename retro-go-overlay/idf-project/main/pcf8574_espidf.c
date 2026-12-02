@@ -1,5 +1,6 @@
 #include "pcf8574_espidf.h"
 #include <string.h>
+#include "freertos/FreeRTOS.h"
 
 static int s_bus_ready;
 static i2c_port_t s_bus_port;

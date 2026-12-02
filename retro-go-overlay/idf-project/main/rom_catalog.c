@@ -42,9 +42,9 @@ rh_rom_system_t rh_rom_classify_path(const char *path)
             const char *parent = slash;
             while (parent > path && parent[-1] != '/') --parent;
             const size_t name_len = (size_t)(slash - parent);
-            if (name_len == 2 && equals_ci_n(parent, "gb", 2) == 0) return RH_ROM_SYSTEM_GB;
-            if (name_len == 3 && equals_ci_n(parent, "gbc", 3) == 0) return RH_ROM_SYSTEM_GBC;
-            if (name_len == 3 && equals_ci_n(parent, "nes", 3) == 0) return RH_ROM_SYSTEM_NES;
+            if (name_len == 2 && equals_ci_n(parent, "gb", 2)) return RH_ROM_SYSTEM_GB;
+            if (name_len == 3 && equals_ci_n(parent, "gbc", 3)) return RH_ROM_SYSTEM_GBC;
+            if (name_len == 3 && equals_ci_n(parent, "nes", 3)) return RH_ROM_SYSTEM_NES;
         }
         return RH_ROM_SYSTEM_UNKNOWN;
     }

@@ -31,18 +31,18 @@
     "physical hardware validation"
   ],
   "build_validation": {
-    "workflow_run": 418,
-    "commit": "ec3c1fb1f710b82e3660306815e7dd4262672b44",
+    "workflow_run": 428,
+    "commit": "efd2712dd94fc2e34b3d0b250cbf360e1bb5ab0d",
     "host_tests": "all 26 host-test steps passed at this checkpoint",
-    "diagnostic_firmware": "ESP32-S3 diagnostic firmware build completed successfully; CI artifact is not a playable firmware image",
+    "diagnostic_firmware": "ESP32-S3 diagnostic firmware build completed successfully; CI artifact is compile-only and not a playable image",
     "idf_scaffold": "ESP-IDF scaffold build completed successfully; compile-only artifact",
-    "retro_go_custom_target": "pinned Retro-Go target compiled the GB/GBC, NES, SMS/Game Gear, PC Engine, Atari Lynx, and Game & Watch frontend sources, with the input hook and all GPIOs disabled; compile-only artifact",
+    "retro_go_custom_target": "pinned Retro-Go target compiled successfully with ILI9488 callback bridge, matrix/dual-stick input hook, native storage adapter and external I2S DAC configuration; all GPIOs disabled; compile-only artifact",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 418,
-      "commit": "ec3c1fb1f710b82e3660306815e7dd4262672b44",
+      "workflow_run": 428,
+      "commit": "efd2712dd94fc2e34b3d0b250cbf360e1bb5ab0d",
       "result": "all three CI jobs passed",
-      "scope": "expanded emulator frontend compile-only; not playable and not hardware validated"
+      "scope": "Retro-Go target, diagnostic ESP32-S3 firmware and ESP-IDF scaffold compile-only; not playable and not hardware validated"
     }
   }
 }

@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include "input_mapper.h"
 
 static int valid_config(const rh_max98357_config_t *config)
 {
@@ -71,6 +72,15 @@ esp_err_t rh_max98357_adjust_volume(rh_max98357_t *audio, int delta)
     if (next > 100) next = 100;
     audio->volume_percent = (uint8_t)next;
     return ESP_OK;
+}
+
+esp_err_t rh_max98357_handle_volume_buttons(rh_max98357_t *audio, uint32_t edges)
+{
+    if (!audio || !audio->initialized) return ESP_ERR_INVALID_STATE;
+    int delta = 0;
+    if (edges & RH_BUTTON_VOLUME_UP) delta += 5;
+    if (edges & RH_BUTTON_VOLUME_DOWN) delta -= 5;
+    return delta ? rh_max98357_adjust_volume(audio, delta) : ESP_OK;
 }
 
 esp_err_t rh_max98357_write(rh_max98357_t *audio, const void *pcm_data,

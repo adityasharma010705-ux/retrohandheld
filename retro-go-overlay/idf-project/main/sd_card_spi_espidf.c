@@ -1,4 +1,5 @@
 #include "sd_card_spi_espidf.h"
+#include "config.h"
 
 #include <string.h>
 
@@ -11,6 +12,7 @@
 static sdmmc_card_t *s_card;
 static char s_mount_point[32];
 static int s_owns_bus;
+static spi_host_device_t s_host_id = RG_STORAGE_SDSPI_HOST;
 
 esp_err_t rh_sd_card_mount(const rh_sd_config_t *config)
 {
@@ -20,7 +22,8 @@ esp_err_t rh_sd_card_mount(const rh_sd_config_t *config)
         return ESP_ERR_INVALID_ARG;
     }
 
-    const spi_host_device_t host_id = SPI2_HOST;
+    const spi_host_device_t host_id = RG_STORAGE_SDSPI_HOST;
+    s_host_id = host_id;
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
     host.slot = host_id;
     host.max_freq_khz = config->max_freq_khz;
@@ -77,7 +80,7 @@ esp_err_t rh_sd_card_unmount(void)
     s_card = NULL;
     s_mount_point[0] = '\0';
     if (s_owns_bus) {
-        err = spi_bus_free(SPI2_HOST);
+        err = spi_bus_free(s_host_id);
         if (err != ESP_OK) return err;
         s_owns_bus = 0;
     }

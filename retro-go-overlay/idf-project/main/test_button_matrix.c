@@ -1,4 +1,4 @@
-#include "button_matrix.h"
+#include "button_matrix.h"\n#include "input_mapper.h"
 #include <assert.h>
 #include <stdint.h>
 
@@ -19,7 +19,7 @@ int main(void)
     fake_t f = {0}; rh_button_matrix_io_t io = {&f, drive, read_cols};
     uint16_t pressed = 0;
     assert(rh_button_matrix_scan(&io, &pressed) == 0);
-    assert(pressed == 0x8421);
+    assert(pressed == 0x8421);\n    assert(rh_button_matrix_to_buttons(pressed) == (RH_BUTTON_UP | RH_BUTTON_Y | RH_BUTTON_R2 | RH_BUTTON_SELECT));\n    assert(rh_button_matrix_to_buttons(0x000F) == (RH_BUTTON_UP | RH_BUTTON_DOWN | RH_BUTTON_LEFT | RH_BUTTON_RIGHT));
     assert(f.rows_seen == 0x0F);
     f.fail_drive = 1; assert(rh_button_matrix_scan(&io, &pressed) == -2);
     f.fail_drive = 0; f.fail_read = 1;

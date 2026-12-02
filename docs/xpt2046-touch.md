@@ -49,3 +49,8 @@ Still not confirmed:
 No GPIO is assigned. The touch adapter is not instantiated by app_main and touch runtime remains disabled. The photo identifies the header labels, but does not establish safe voltage, pin wiring to the ESP32, or calibrated operation. No hardware has been connected or flashed.
 
 Do not connect VCC/LED or assign GPIOs based only on this image. Confirm the ESP32-S3 board pinout and module electrical specifications first.
+
+
+## ESP-IDF shared-bus adapter lifecycle
+
+The ESP-IDF adapter attaches the XPT2046 as a separate SPI device on an already initialized bus, so it can share SCLK/MOSI/MISO with the ILI9488 and the separate microSD module. Give it a dedicated, verified TOUCH_CS GPIO. The adapter now validates the SPI host and chip-select GPIO and exposes a detach function; detach the touch device before releasing the shared SPI bus. The touch clock should remain conservative (the board-specific setting is still unassigned) until the actual module has been tested.

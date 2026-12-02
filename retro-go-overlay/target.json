@@ -11,39 +11,37 @@
     "rotation": "unconfirmed"
   },
   "storage": [
-    "microSD SPI"
+    "separate microSD SPI module"
   ],
   "touch": {
-    "controller": "unknown",
+    "controller": "XPT2046",
     "enabled": false
   },
   "input": {
     "analog_joysticks": 2,
     "adc_axes": 4,
     "buttons": [
-      "A",
-      "B",
-      "X",
-      "Y",
       "UP",
       "DOWN",
       "LEFT",
       "RIGHT",
+      "A",
+      "B",
+      "X",
+      "Y",
       "L1",
-      "R1",
       "L2",
+      "R1",
       "R2",
-      "VOL-",
-      "VOL+"
+      "L3",
+      "R3",
+      "START",
+      "SELECT"
     ]
   },
   "audio": {
     "codec": "MAX98357A",
     "interface": "I2S"
-  },
-  "expander": {
-    "type": "unconfirmed",
-    "address": "unconfirmed"
   },
   "gpio": "UNASSIGNED",
   "hardware_flash_allowed": false

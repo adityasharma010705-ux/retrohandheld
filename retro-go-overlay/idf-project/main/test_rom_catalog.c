@@ -61,7 +61,11 @@ int main(void)
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_GG), "gg") == 0);
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_LYNX), "lnx") == 0);
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_PCE), "pce") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_GW), "gw") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_COLECO), "col") == 0);
     assert(rh_rom_system_app_name(RH_ROM_SYSTEM_UNKNOWN) == NULL);
+    assert(strcmp(rh_rom_system_name(RH_ROM_SYSTEM_GW), "Game & Watch") == 0);
+    assert(strcmp(rh_rom_system_name(RH_ROM_SYSTEM_COLECO), "ColecoVision") == 0);
 
     char temp[] = "/tmp/rh-roms-XXXXXX";
     char *dir = mkdtemp(temp);

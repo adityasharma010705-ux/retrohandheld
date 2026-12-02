@@ -49,7 +49,8 @@ esp_err_t rh_storage_mount_and_scan(const rh_sd_config_t *config,
      * rh_sd_card_mount() as well would initialize/mount the same card twice.
      * rg_storage_init() also applies Retro-Go's probing-speed retry logic.
      */
-    if (strcmp(config->mount_point, RG_STORAGE_ROOT) != 0)
+    if (!config->mount_point || config->mount_point[0] != '/' ||
+        strcmp(config->mount_point, RG_STORAGE_ROOT) != 0)
         return ESP_ERR_INVALID_ARG;
     if (!rg_storage_ready()) rg_storage_init();
     if (!rg_storage_ready()) return ESP_FAIL;

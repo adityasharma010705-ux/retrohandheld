@@ -8,11 +8,11 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; GPIOs remain unassigned and hardware runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467; namespace dispatch host tests and active upstream launcher-registration checks passed in workflow #479"
+    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; GPIOs remain unassigned and hardware runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467; namespace dispatch host tests and active upstream launcher-registration checks passed in workflow #479; Game & Watch ZIP archives are now included in launcher browser extensions; nested ZIP and .rom system-folder classification supports nested subdirectories; SD guide corrected for SPI3 storage / SPI2 display"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
-    "microSD": "Firmware storage service delegates mounting to Retro-Go rg_storage_init to avoid duplicate SPI/FAT mounts; creates ROM/save/system folders and scans nested ROMs; not yet called from app_main or physically tested",
+    "microSD": "Retro-Go owns the single SD mount at /sd on SPI3_HOST; display remains on SPI2_HOST; CI validates mount ownership and no duplicate local mount; nested ROM catalog and archive tests pass; GPIOs remain unassigned and physical card/game/save operation untested",
     "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host tests committed; either stick can drive Retro-Go digital directions (left-priority fallback); ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
     "audio": "MAX98357A uses Retro-Go's built-in external I2S DAC driver (RG_AUDIO_USE_EXT_DAC=1) with target BCLK/WS/DATA macros; GPIOs remain unassigned and speaker output untested",
@@ -22,6 +22,7 @@
   "gpio_assigned": false,
   "hardware_flash_allowed": false,
   "release_blockers": [
+    "verify launcher-to-game and game-to-launcher reboot flow, SD ROM loading, display/touch/controller/audio, and saves on the physical board; GPIO wiring remains unconfirmed",
     "ILI9488 SPI display runtime initialization and shared-bus wiring validation",
     "XPT2046 SPI GPIO assignment, calibration and physical validation",
     "microSD runtime activation and physical ROM/save validation",
@@ -32,18 +33,18 @@
     "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated by the compile-only CI target"
   ],
   "build_validation": {
-    "workflow_run": 479,
-    "commit": "82292d5bad31a03107576de0ecc4b608830908d8",
+    "workflow_run": 489,
+    "commit": "bcea411dc70213b78decca940bf4ff7407759797",
     "host_tests": "Host tests passed in latest workflow run #446.",
     "diagnostic_firmware": "ESP32-S3 diagnostic firmware build passed in workflow #446; compile-only.",
     "idf_scaffold": "ESP-IDF scaffold build passed in workflow #446; compile-only.",
-    "retro_go_custom_target": "Unified launcher/emulator image passed ESP-IDF compile in #479. Namespace mapping host tests and active upstream registration consistency checks passed. GPIOs remain unassigned; hardware runtime is gated.",
+    "retro_go_custom_target": "Unified launcher/emulator image passed in #489. Latest change enabling Game & Watch ZIPs is being checked in #490; latest docs and firmware status changes are in #491. No physical hardware validation.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 479,
-      "commit": "82292d5bad31a03107576de0ecc4b608830908d8",
+      "workflow_run": 489,
+      "commit": "bcea411dc70213b78decca940bf4ff7407759797",
       "result": "passed",
-      "scope": "unified Retro-Go image; unit-tested namespace routing; active upstream launcher registrations checked against the one retro-core partition; ESP-IDF build, host tests and standalone scaffold passed"
+      "scope": "ROM catalog nested archive regression tests, namespace dispatcher, SD config, controller/input/display/touch host tests, PlatformIO diagnostic firmware, standalone ESP-IDF scaffold, and unified Retro-Go custom target"
     }
   }
 }

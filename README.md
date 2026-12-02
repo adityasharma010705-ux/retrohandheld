@@ -54,17 +54,10 @@ The planned emulator firmware will be based on the open-source Retro-Go project,
 ## ROMs
 No game ROM files are included. Use ROMs you legally own and are permitted to use.
 
-## ROM folder suggestion
-```
-/roms/gb
-/roms/gbc
-/roms/nes
-/roms/sms
-/roms/gg
-/roms/lynx
-/roms/pce
-/saves
-```
+## ROM folder
+Place legally obtained ROM files directly inside `/sdcard/roms`. The current catalog scanner reads supported files in this directory, not nested folders.
+
+Supported extensions: `.gb`, `.gbc`, `.nes`, `.sms`, `.gg`, `.lnx`, and `.pce`.
 
 ### ILI9488 troubleshooting reference
 See [docs/ili9488-troubleshooting.md](docs/ili9488-troubleshooting.md) for the TFT_eSPI discussion supplied as a display-debugging reference. Its FT6236 touch controller and LilyGo pin assignments do not apply to this project's XPT2046 module and ESP32-S3 N16R8 board.

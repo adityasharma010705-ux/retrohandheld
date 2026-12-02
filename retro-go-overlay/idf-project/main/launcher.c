@@ -76,6 +76,16 @@ void rh_launcher_set_roms(rh_launcher_state_t *state,
     if (state->selected_rom >= count) state->selected_rom = count ? count - 1 : 0;
 }
 
+int rh_launcher_select_rom(rh_launcher_state_t *state, size_t index)
+{
+    if (!state || state->active != RH_LAUNCHER_GAMES || index >= state->rom_count)
+        return 0;
+    state->selected_rom = index;
+    state->launch_requested = 0;
+    state->launch_index = 0;
+    return 1;
+}
+
 const rh_rom_entry_t *rh_launcher_consume_launch_request(rh_launcher_state_t *state)
 {
     if (!state || !state->launch_requested) return NULL;

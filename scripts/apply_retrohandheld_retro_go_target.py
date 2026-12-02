@@ -166,6 +166,13 @@ def main() -> None:
     )
 
     replace_once(
+        applications_c,
+        'application("Nintendo Game & Watch", "gw", "gw", "retro-core", 0);',
+        'application("Nintendo Game & Watch", "gw", "gw zip", "retro-core", 0);',
+        "expose Game and Watch ZIP archives in the launcher browser",
+    )
+
+    replace_once(
         snes9x_h,
         '#include "port.h"',
         '#include "port.h"\n'

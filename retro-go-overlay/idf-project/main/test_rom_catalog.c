@@ -75,7 +75,7 @@ int main(void)
     assert(rh_rom_catalog_scan(dir, entries, 1) == 1);
     assert(rh_rom_catalog_scan(dir, entries, 0) == 0);
 
-    char path[256];
+    char path[512];
     const char *files[] = {"Mario.gb", "Zelda.GBC", "notes.txt", ".hidden.nes"};
     for (size_t i = 0; i < sizeof(files) / sizeof(files[0]); ++i) {
         snprintf(path, sizeof(path), "%s/%s", dir, files[i]);

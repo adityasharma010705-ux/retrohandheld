@@ -94,7 +94,7 @@ hardware_gpio_macros = (
     "RG_GPIO_SND_I2S_DATA",
 )
 for macro in hardware_gpio_macros:
-    assert re.search(rf"^#define\\s+{macro}\\s+\\(-1\\)", target_config, re.MULTILINE), (
+    assert re.search(rf"^#define\s+{macro}\s+\\(-1\\)", target_config, re.MULTILINE), (
         f"Unsafe/unreviewed hardware GPIO assignment: {macro}"
     )
 

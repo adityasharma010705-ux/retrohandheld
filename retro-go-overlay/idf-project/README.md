@@ -16,7 +16,7 @@ The standalone CI job builds this application without cloning upstream. A second
 - Target profile: `retro-go-overlay/target/retrohandheld/config.h`
 - Display callback bridge: `retro-go-overlay/drivers/display/retrohandheld_ili9488.h`
 - Overlay script: `scripts/apply_retrohandheld_retro_go_target.py`
-- Display: ILI9488 SPI, 480x320, RGB666 transfer path from Retro-Go's RGB565 line buffer
+- Display: ILI9488 SPI, 480x320, RGB666 transfer path from Retro-Go's RGB565 line buffer; complete upstream display callback table is wired; physical init stays gated
 - Storage: SDSPI compile path enabled on a candidate SPI3 host
 - Audio: external I2S DAC compile path enabled for MAX98357
 - Input: direct matrix plus four ADC-axis dual-stick pipeline is host-tested but not yet connected to Retro-Go input polling

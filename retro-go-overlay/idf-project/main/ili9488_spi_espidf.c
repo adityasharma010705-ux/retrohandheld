@@ -196,8 +196,7 @@ int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t co
         const size_t remaining = count - offset;
         const size_t chunk = remaining > max_pixels ? max_pixels : remaining;
         uint8_t *out = adapter->pixel_buffer;
-        rh_ili9488_rgb565_be_to_rgb666((const uint8_t *)pixels + offset * 2,
-                                      out, chunk);
+        rh_ili9488_rgb565_to_rgb666(pixels + offset, out, chunk);
 
         esp_err_t result = gpio_set_level(adapter->config.dc_gpio, 1);
         if (result != ESP_OK)

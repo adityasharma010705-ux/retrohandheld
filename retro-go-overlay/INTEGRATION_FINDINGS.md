@@ -32,8 +32,9 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Runtime activation remains intentionally blocked while the target GPIO macros are `-1`.
 
 ## CI status
-- Workflow #504 passed all three jobs: PlatformIO diagnostic firmware, standalone ESP-IDF scaffold, and the pinned Retro-Go custom target.
-- The final linked image is `retrohandheld.bin`, measured at 1,158,688 bytes against the 16,711,680-byte `retro-core` app partition (93% free).
+- Workflow #520 is the latest successful validation: all three jobs passed, including host tests for controller/joystick pipeline, ILI9488 protocol, XPT2046 protocol/calibration and touch-to-launcher integration, plus the linked Retro-Go custom target.
+- Workflow #520 passed all three CI jobs on commit `3da2b9a499b79d7cef10fe3fe7d22ff74f2e20cc`: ESP-IDF scaffold, full host tests, and the linked Retro-Go custom target.
+- The final linked image is `retrohandheld.bin`, measured at 1,158,688 bytes against the 16,711,680-byte `retro-core` app partition (93% free). The build reports IRAM at 16,383 / 16,384 bytes (99.99%, one byte free), so IRAM headroom is now a priority before adding more interrupt-resident code.
 - The dispatcher, input adapter, and ILI9488 transport are retained in the linked image. CI verifies compilation and image/partition size, not physical boot or gameplay.
 - All GPIOs remain unassigned and `RH_HARDWARE_WIRING_CONFIRMED=0`. Do not flash this compile-only image to the handheld.
 
@@ -43,8 +44,11 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - The launcher is patched to use `rg_system_reinit()` so its event handlers reuse the initialized system. Launcher and all supported core registrations use the same `retro-core` factory app partition; app selection persists the namespace and ROM path and reboots the same image.
 - The dispatcher, input adapter and display transport are explicitly retained at link time even while physical runtime remains gated. CI confirms the complete image links, but on-device reboot, ROM launch, and return-to-launcher still require hardware validation.
 
+## Memory headroom
+- Workflow #520 reports IRAM usage of 16,383 / 16,384 bytes (99.99%, one byte remaining). Although the build passes, this is effectively no spare IRAM for future additions. Audit `IRAM_ATTR` functions, interrupt handlers, and linker placement before adding more IRAM-resident code; do not blindly move ISR-critical code to flash.
+
 ## Driver progress
-- Added a host-tested ILI9488 protocol core and an ESP-IDF SPI adapter.
+- Added a host-tested ILI9488 protocol core and an ESP-IDF SPI adapter. The RGB565 conversion now correctly consumes Retro-Go's high-byte-first framebuffer byte stream (Retro-Go byte-swaps RGB565 words upstream); black/red/green/blue/white assertions and the full custom-target build passed in workflow #520.
 - Added a Retro-Go display-callback bridge and selected it with `RG_SCREEN_DRIVER=2`.
 - The bridge remains guarded by `RH_HARDWARE_WIRING_CONFIRMED=0`; no panel initialization occurs on hardware.
 - Display rotation, backlight control, panel-specific power/gamma sequence, SPI clock, electrical interface and SD/display bus sharing remain unverified.

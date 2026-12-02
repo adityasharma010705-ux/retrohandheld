@@ -46,7 +46,7 @@ int main(void)
     /* Distinct centers/dead-zones prove that each stick uses its own profile. */
     const rh_joystick_calibration_t left = {2000, 2100, 120, 0, 0};
     const rh_joystick_calibration_t right = {1000, 1800, 300, 0, 1};
-    const int raw_axes[4] = {4095, 2100, 1000, 1800};
+    const int raw_axes[4] = {4095, 2100, 0, 1800};
     rh_controller_dual_result_t result = {0};
 
     assert(rh_controller_runtime_scan_dual(&state, &config, &io, raw_axes,

@@ -91,6 +91,11 @@ int main(void)
     assert(rh_rom_build_full_path("/sd/roms", &nested_entry,
                                   full_path, sizeof(full_path)) == 0);
     assert(strcmp(full_path, "/sd/roms/nes/Contra.nes") == 0);
+    assert(rh_rom_build_full_path("/sd/roms/", &nested_entry,
+                                  full_path, sizeof(full_path)) == 0);
+    assert(strcmp(full_path, "/sd/roms/nes/Contra.nes") == 0);
+    assert(rh_rom_build_full_path("sd/roms", &nested_entry,
+                                  full_path, sizeof(full_path)) == -1);
     assert(rh_rom_build_full_path("/sd/roms", &nested_entry,
                                   full_path, 8) == -1);
     strcpy(nested_entry.filename, "../Contra.nes");

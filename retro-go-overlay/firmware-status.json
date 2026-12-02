@@ -8,7 +8,7 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch frontends and the upstream launcher UI/application sources; launcher app_main is renamed and called only when RH_HARDWARE_WIRING_CONFIRMED is enabled; ILI9488 callback bridge, target-specific matrix/dual-stick input hook, native Retro-Go SD storage adapter and external I2S audio configuration are present; GPIOs remain unassigned; launcher runtime is not yet hardware validated; compile success does not yet verify the launcher-to-emulator reboot/namespace dispatch at runtime"
+    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends and the upstream launcher UI/application sources; launcher app_main is renamed and called only when RH_HARDWARE_WIRING_CONFIRMED is enabled; ILI9488 callback bridge, target-specific matrix/dual-stick input hook, native Retro-Go SD storage adapter and external I2S audio configuration are present; GPIOs remain unassigned; launcher runtime is not yet hardware validated; compile success does not yet verify the launcher-to-emulator reboot/namespace dispatch at runtime; SNES main_snes.c and upstream snes9x component are now included in the compile target, with CI validation pending"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
@@ -22,6 +22,7 @@
   "gpio_assigned": false,
   "hardware_flash_allowed": false,
   "release_blockers": [
+    "build a real ESP-IDF partition/app layout containing a launcher image and a retro-core image (with retro-core/main/main.c boot dispatcher); the current single custom-target compile does not create the upstream 'retro-core' app partition required by rg_system_switch_app",
     "verified board-specific GPIO map",
     "ILI9488 SPI display runtime initialization and shared-bus wiring validation",
     "XPT2046 SPI GPIO assignment, calibration and physical validation",
@@ -33,18 +34,18 @@
     "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated by the compile-only CI target"
   ],
   "build_validation": {
-    "workflow_run": 446,
-    "commit": "18906b17d36a9b9dec50c16f2dbff8c81b7698b9",
+    "workflow_run": 451,
+    "commit": "636ba42bdf75d5217554a0e122081dbd0906c0d2",
     "host_tests": "Host tests passed in latest workflow run #446.",
     "diagnostic_firmware": "ESP32-S3 diagnostic firmware build passed in workflow #446; compile-only.",
     "idf_scaffold": "ESP-IDF scaffold build passed in workflow #446; compile-only.",
-    "retro_go_custom_target": "Pinned Retro-Go custom-target compile passed in workflow #446, including the launcher source set; GPIOs disabled and compile-only.",
+    "retro_go_custom_target": "SNES frontend and upstream snes9x component added; workflow #451 is still running. Compile-only; boot partition dispatch not implemented.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 446,
-      "commit": "18906b17d36a9b9dec50c16f2dbff8c81b7698b9",
-      "result": "all three CI jobs passed",
-      "scope": "diagnostic firmware, ESP-IDF scaffold and Retro-Go custom-target compile-only; not playable and not hardware validated"
+      "workflow_run": 451,
+      "commit": "636ba42bdf75d5217554a0e122081dbd0906c0d2",
+      "result": "in progress",
+      "scope": "launcher and emulator frontend compile target including SNES; pending CI; not multi-image partition or hardware validation"
     }
   }
 }

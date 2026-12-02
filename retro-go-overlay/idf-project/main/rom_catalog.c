@@ -4,11 +4,19 @@
 #include <dirent.h>
 #include <stdio.h>
 #include <string.h>
-#include <strings.h>
 #include <sys/stat.h>
 
 #define RH_ROM_SCAN_MAX_DEPTH 4
 #define RH_ROM_SCAN_PATH_MAX 256
+
+static int equals_ci_n(const char *value, const char *expected, size_t length)
+{
+    for (size_t i = 0; i < length; ++i) {
+        if (tolower((unsigned char)value[i]) !=
+            tolower((unsigned char)expected[i])) return 0;
+    }
+    return 1;
+}
 
 static int ends_with_ci(const char *value, const char *suffix)
 {
@@ -29,14 +37,14 @@ rh_rom_system_t rh_rom_classify_path(const char *path)
 {
     if (!path || !*path) return RH_ROM_SYSTEM_UNKNOWN;
     if (ends_with_ci(path, ".zip")) {
-        const slash = strrchr(path, '/');
+        const char *slash = strrchr(path, '/');
         if (slash) {
             const char *parent = slash;
             while (parent > path && parent[-1] != '/') --parent;
             const size_t name_len = (size_t)(slash - parent);
-            if (name_len == 2 && strncasecmp(parent, "gb", 2) == 0) return RH_ROM_SYSTEM_GB;
-            if (name_len == 3 && strncasecmp(parent, "gbc", 3) == 0) return RH_ROM_SYSTEM_GBC;
-            if (name_len == 3 && strncasecmp(parent, "nes", 3) == 0) return RH_ROM_SYSTEM_NES;
+            if (name_len == 2 && equals_ci_n(parent, "gb", 2) == 0) return RH_ROM_SYSTEM_GB;
+            if (name_len == 3 && equals_ci_n(parent, "gbc", 3) == 0) return RH_ROM_SYSTEM_GBC;
+            if (name_len == 3 && equals_ci_n(parent, "nes", 3) == 0) return RH_ROM_SYSTEM_NES;
         }
         return RH_ROM_SYSTEM_UNKNOWN;
     }

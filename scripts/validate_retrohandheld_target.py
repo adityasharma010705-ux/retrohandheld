@@ -30,7 +30,7 @@ assert status["gpio_assigned"] is False
 assert status["hardware_flash_allowed"] is False
 integration_note = status["upstream_retro_go"]["integration"]
 assert "compile" in integration_note.lower()
-assert "not yet" in integration_note.lower() or "not wired" in integration_note.lower()
+assert any(term in integration_note.lower() for term in ("not yet", "not wired", "remains gated"))
 
 expected_pins = {
     "TFT_CS_PIN", "TFT_DC_PIN", "TFT_RST_PIN", "TFT_BL_PIN",
@@ -48,6 +48,14 @@ if missing:
 assigned = {name: defines[name] for name in expected_pins if defines[name] != "-1"}
 if assigned:
     raise SystemExit(f"GPIO safety check: GPIO assignments are not approved: {assigned}")
+
+# Unified Retro-Go image must keep launcher and emulator namespaces in one app partition.
+boot_dispatch = ROOT / "retro-go-overlay/idf-project/main/retrohandheld_boot.c"
+partition_table = (ROOT / "retro-go-overlay/idf-project/partitions.csv").read_text()
+assert boot_dispatch.exists()
+for namespace in ('"gb"', '"gbc"', '"nes"', '"sms"', '"gg"', '"col"', '"pce"', '"gw"', '"snes"', '"lnx"'):
+    assert namespace in boot_dispatch.read_text()
+assert re.search(r"^retro-core\\s*,\\s*app\\s*,\\s*factory\\s*,\\s*0x10000\\s*,\\s*0xFF0000", partition_table, re.MULTILINE)
 
 # The display transport scaffold must exist, but must remain uninitialized at boot.
 display_core = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi.c"

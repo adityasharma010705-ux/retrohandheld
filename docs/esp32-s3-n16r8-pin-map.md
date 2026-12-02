@@ -10,14 +10,16 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 
 ## Proposed allocation
 
-The TFT CS/DC/RESET candidate assignments below are aligned with `docs/first-display-wiring.md`. They remain proposals only; do not wire or enable firmware from this table until the physical board and display silkscreens are verified.
+The assignments below are a complete provisional map. Do not wire or enable firmware from this table until the physical board and module silkscreens are verified and the JTAG trade-off is accepted.
 
 | Function | ESP32 GPIO | Notes |
 |---|---:|---|
 | Display/touch SPI2 SCK | 12 | Candidate only: TFT SCK + XPT2046 T_CLK; display uses SPI2_HOST |
 | Display/touch SPI2 MOSI | 11 | Candidate only: TFT SDI + XPT2046 T_DIN |
 | Display/touch SPI2 MISO | 13 | Candidate only: XPT2046 T_DO; verify whether TFT SDO is routed |
-| Separate microSD SPI3 SCK/MOSI/MISO | Unassigned | Required by current Retro-Go target configuration; do not share the SPI2 GPIOs above |
+| Separate microSD SPI3 SCK | 38 | Provisional; JTAG-capable pin |
+| Separate microSD SPI3 MOSI | 40 | Provisional; JTAG-capable pin |
+| Separate microSD SPI3 MISO | 39 | Provisional; JTAG-capable pin |
 
 | TFT CS | 10 | Display chip select; matches `docs/first-display-wiring.md` |
 | TFT RESET | 8 | Display reset; matches `docs/first-display-wiring.md` |
@@ -48,7 +50,7 @@ The existing 4×4 matrix scanner remains in the repository for software tests or
 
 ## Built-in display microSD socket (not used)
 
-The user has confirmed that storage will use the separate external microSD SPI module, not the microSD socket fitted to the back of the TFT PCB. Leave the four exposed SD pads beside the display's socket unconnected; do not route them to the ESP32 or mount the display-board socket in firmware. The external microSD module remains the sole planned storage device on SPI3, with its own SCK/MOSI/MISO/CS assignments still awaiting verification.
+The user has confirmed that storage will use the separate external microSD SPI module, not the microSD socket fitted to the back of the TFT PCB. Leave the four exposed SD pads beside the display's socket unconnected; do not route them to the ESP32 or mount the display-board socket in firmware. The external microSD module remains the sole planned storage device on SPI3, using the provisional GPIO38/40/39/21 assignments listed above.
 
 ## Separate microSD SPI module
 

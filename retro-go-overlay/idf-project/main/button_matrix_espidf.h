@@ -7,6 +7,7 @@ typedef struct {
     gpio_num_t row_pins[4];
     gpio_num_t column_pins[4];
     rh_button_matrix_io_t io;
+    int pins_assigned;
     int initialized;
 } rh_button_matrix_espidf_t;
 

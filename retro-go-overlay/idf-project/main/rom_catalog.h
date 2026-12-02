@@ -35,3 +35,8 @@ int rh_rom_is_supported_filename(const char *filename);
 size_t rh_rom_catalog_scan(const char *directory,
                            rh_rom_entry_t *entries,
                            size_t capacity);
+/* Safely join a catalog-relative ROM filename to an absolute ROM root. */
+int rh_rom_build_full_path(const char *rom_root,
+                           const rh_rom_entry_t *entry,
+                           char *out,
+                           size_t out_size);

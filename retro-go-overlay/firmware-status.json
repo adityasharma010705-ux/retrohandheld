@@ -22,7 +22,7 @@
   "gpio_assigned": false,
   "hardware_flash_allowed": false,
   "release_blockers": [
-    "verify launcher-to-game and game-to-launcher reboot flow, SD ROM loading, display/input/audio, and real board operation; GPIO wiring remains unconfirmed",
+    "pass the namespace-dispatcher regression build, then verify launcher-to-game and game-to-launcher reboot flow, SD ROM loading, display/input/audio, and real board operation; GPIO wiring remains unconfirmed",
     "ILI9488 SPI display runtime initialization and shared-bus wiring validation",
     "XPT2046 SPI GPIO assignment, calibration and physical validation",
     "microSD runtime activation and physical ROM/save validation",
@@ -33,18 +33,18 @@
     "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated by the compile-only CI target"
   ],
   "build_validation": {
-    "workflow_run": 467,
-    "commit": "b295fc3aa78ab98df13a3343bfb4476124503112",
+    "workflow_run": 479,
+    "commit": "82292d5bad31a03107576de0ecc4b608830908d8",
     "host_tests": "Host tests passed in latest workflow run #446.",
     "diagnostic_firmware": "ESP32-S3 diagnostic firmware build passed in workflow #446; compile-only.",
     "idf_scaffold": "ESP-IDF scaffold build passed in workflow #446; compile-only.",
-    "retro_go_custom_target": "Unified Retro-Go launcher/emulator image including SNES passed compile in workflow #467. Compile-only; no physical board validation. Runtime remains gated until wiring is verified.",
+    "retro_go_custom_target": "Unified launcher/emulator image passed ESP-IDF compile in workflow #467. Namespace dispatcher was refactored into a host-testable module; workflow #479 validates the refactor and upstream registration consistency. No physical board validation.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 467,
-      "commit": "b295fc3aa78ab98df13a3343bfb4476124503112",
-      "result": "passed",
-      "scope": "ESP-IDF unified Retro-Go launcher/emulator image including SNES, single 16MB retro-core factory partition, boot dispatcher compile, launcher reuse and host tests"
+      "workflow_run": 479,
+      "commit": "82292d5bad31a03107576de0ecc4b608830908d8",
+      "result": "in progress",
+      "scope": "testable namespace-to-core dispatcher, host unit tests, upstream active launcher-registration consistency check; unified ESP-IDF build previously passed in #467"
     }
   }
 }

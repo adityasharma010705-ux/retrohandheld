@@ -1,35 +1,35 @@
 #pragma once
 
-#include "ili9488_spi.h"
-#include "driver/spi_master.h"
-#include "esp_err.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 typedef struct {
-    spi_host_device_t host;
-    int mosi_gpio;
-    int miso_gpio; /* -1 when not connected */
-    int sclk_gpio;
-    int cs_gpio;
-    int dc_gpio;
-    int reset_gpio; /* -1 when not connected */
-    int clock_hz;
-    size_t max_transfer_bytes;
-} rh_ili9488_spi_config_t;
+    void *context;
+    int (*write_command)(void *context, uint8_t command, const uint8_t *data, size_t length);
+    int (*delay_ms)(void *context, uint32_t milliseconds);
+    int (*write_pixels)(void *context, const uint16_t *pixels, size_t count);
+} rh_ili9488_transport_t;
 
 typedef struct {
-    rh_ili9488_spi_config_t config;
-    spi_device_handle_t device;
-    uint8_t *pixel_buffer;
-    size_t pixel_buffer_bytes;
-    bool bus_initialized;
-    bool device_initialized;
-} rh_ili9488_spi_adapter_t;
+    rh_ili9488_transport_t transport;
+    uint16_t width;
+    uint16_t height;
+    uint8_t madctl;
+    uint32_t active_window_pixels;
+    bool initialized;
+} rh_ili9488_t;
 
-/* GPIO values must be verified by the user; this adapter is not initialized by app_main. */
-esp_err_t rh_ili9488_spi_adapter_init(rh_ili9488_spi_adapter_t *adapter,
-                                      const rh_ili9488_spi_config_t *config);
-void rh_ili9488_spi_adapter_deinit(rh_ili9488_spi_adapter_t *adapter);
-rh_ili9488_transport_t rh_ili9488_spi_transport(rh_ili9488_spi_adapter_t *adapter);
-int rh_ili9488_spi_write_command(void *context, uint8_t command, const uint8_t *data, size_t length);
-int rh_ili9488_spi_delay_ms(void *context, uint32_t milliseconds);
-int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t count);
+enum {
+    RH_ILI9488_OK = 0,
+    RH_ILI9488_ERR_ARGUMENT = -1,
+    RH_ILI9488_ERR_IO = -2,
+    RH_ILI9488_ERR_STATE = -3
+};
+
+/* Minimal, experimental ILI9488 command setup. Panel-specific tuning is not verified. */
+int rh_ili9488_init(rh_ili9488_t *display, const rh_ili9488_transport_t *transport,
+                    uint16_t width, uint16_t height, uint8_t madctl);
+int rh_ili9488_set_window(rh_ili9488_t *display, uint16_t x, uint16_t y,
+                          uint16_t width, uint16_t height);
+int rh_ili9488_write_pixels(rh_ili9488_t *display, const uint16_t *pixels, size_t count);

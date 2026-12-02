@@ -31,30 +31,18 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 | MCP23017 SCL | 39 | I2C clock |
 | External microSD CS | 21 | Only if a separate microSD module is used; SPI clock/data shared above |
 
-## Button expander allocation
+## Direct 4x4 button matrix (no expander)
 
-Use one MCP23017 16-bit I2C GPIO expander at address 0x20 (A0/A1/A2 grounded), powered at 3.3 V, to avoid exhausting ESP32 GPIOs. Configure all button inputs with pull-ups; switches connect the input to GND (active-low).
+No MCP23017 or PCF8574 is required. Use a 4-row × 4-column switch matrix to read the 16 controls using 8 GPIOs. Add one small signal diode per switch (for example 1N4148) to prevent ghosting when multiple buttons are held. The matrix scanner is implemented in `button_matrix.c`; board-specific row/column GPIO configuration remains disabled until the final wiring is confirmed.
 
-| MCP23017 pin | Button |
+| Matrix position | Button |
 |---|---|
-| GPA0 | D-pad Up |
-| GPA1 | D-pad Down |
-| GPA2 | D-pad Left |
-| GPA3 | D-pad Right |
-| GPA4 | Action 1 (A) |
-| GPA5 | Action 2 (B) |
-| GPA6 | Action 3 (X) |
-| GPA7 | Action 4 (Y) |
-| GPB0 | L1 |
-| GPB1 | L2 |
-| GPB2 | R1 |
-| GPB3 | R2 |
-| GPB4 | Left joystick press |
-| GPB5 | Right joystick press |
-| GPB6 | Start |
-| GPB7 | Select |
+| R0C0–R0C3 | D-pad Up, Down, Left, Right |
+| R1C0–R1C3 | A, B, X, Y |
+| R2C0–R2C3 | L1, L2, R1, R2 |
+| R3C0–R3C3 | Left stick, Right stick, Start, Select |
 
-MCP23017 INT output is optional and is not assigned yet; firmware can poll over I2C initially.
+The matrix uses 8 GPIOs instead of 16 direct button inputs. Each scan drives one row at a time and reads the four columns. The electrical diode orientation and row/column polarity must be kept consistent with the eventual ESP-IDF adapter. Do not connect the switches until the exact GPIO header and matrix wiring are reviewed.
 
 ## microSD alternatives
 
@@ -69,7 +57,7 @@ MCP23017 INT output is optional and is not assigned yet; firmware can poll over 
 3. Do not assume the TFT VCC pin accepts 5 V. Confirm the exact module's regulator/logic-level circuitry before powering it.
 4. Do not connect TFT LED/backlight directly to a GPIO until its current and polarity are known. Use the module's specified supply/driver.
 5. Power the MAX98357 from the supply recommended for its breakout. Connect speaker only to the amplifier's differential speaker outputs, never to ESP32 GPIO or GND.
-6. MCP23017 breakout must use 3.3 V logic/pull-ups; a board with pull-ups to 5 V must be modified or replaced.
+6. The button matrix requires suitable per-switch diodes to avoid ghosting.
 7. Confirm the board's exact header pin labels against the physical board before wiring. The photograph is slightly blurred, and GPIO14 is not visible on the carrier header.
 8. This is a planning document, not a validated electrical schematic. No GPIO assignments are active in firmware, no hardware is tested, and no flash-ready hardware build is claimed.
 

@@ -32,9 +32,15 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Runtime activation remains intentionally blocked while the target GPIO macros are `-1`.
 
 ## CI status
-- Latest verified workflow run #428 on commit `efd2712dd94fc2e34b3d0b250cbf360e1bb5ab0d` passed all three jobs: host tests, the ESP-IDF scaffold build, and the pinned Retro-Go custom-target build.
-- Run #428 uploaded three artifacts: `esp32s3-diagnostic-build`, `retrohandheld-custom-target-ci`, and `retrohandheld-idf-scaffold`. These are CI build outputs/manifests and compile-only artifacts; none is a verified playable release image.
-- The custom Retro-Go target compiled with all GPIOs disabled. Physical display, touch, SD, controls, and audio have not been tested.
+- Latest verified workflow run #446 on commit `18906b17d36a9b9dec50c16f2dbff8c81b7698b9` passed all three jobs: diagnostic compile, ESP-IDF scaffold build, and the pinned Retro-Go custom-target build.
+- Workflow #446 passed all three CI jobs. Its build outputs are compile-only artifacts; none is a verified playable release image.
+- The custom Retro-Go target compiled with all GPIOs disabled. Physical display, touch, SD, controls, and audio have not been tested. Compilation does not validate app namespace reboot/dispatch.
+
+## Runtime dispatch blocker
+- Upstream `launcher/main/applications.c` calls `rg_system_switch_app(partition, short_name, rom_path, flags)` after the user selects a ROM.
+- Upstream `retro-core/main/main.c` normally calls `rg_system_init()` and dispatches by `app->configNs` (`gbc`, `nes`, `pce`, `sms`, `gg`, `col`, `gw`, `snes`, `lnx`).
+- The current custom target's `app_main.c` does not implement this second-stage dispatch; it invokes the renamed launcher entry point unconditionally once the wiring gate is enabled. Therefore game selection is not yet proven to boot the corresponding core. Implement a single boot dispatcher and test every exposed namespace before calling this playable.
+- SNES is listed by the upstream launcher for the shared `retro-core` partition but its frontend/dependency is not currently in the custom target. Either add `main_snes.c` plus `snes9x` and dispatch it, or suppress the SNES tab until supported.
 
 ## Driver progress
 - Added a host-tested ILI9488 protocol core and an ESP-IDF SPI adapter.

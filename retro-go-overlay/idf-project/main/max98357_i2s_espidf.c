@@ -49,6 +49,9 @@ esp_err_t rh_max98357_init(rh_max98357_t *audio,
             },
         },
     };
+    if (config->bits_per_sample == I2S_DATA_BIT_WIDTH_24BIT) {
+        standard_config.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_384;
+    }
 
     err = i2s_channel_init_std_mode(audio->tx_channel, &standard_config);
     if (err != ESP_OK) {

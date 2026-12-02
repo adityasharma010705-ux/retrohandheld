@@ -1,3 +1,4 @@
+#define _GNU_SOURCE
 #include "rom_catalog.h"
 
 #include <assert.h>
@@ -44,7 +45,6 @@ int main(void)
     make_file(dir, "Zelda.GBC");
     make_file(dir, "notes.txt");
     make_file(dir, ".hidden.nes");
-    assert(mkdir((char [256]){0}, 0700) == -1); /* invalid path is ignored */
 
     rh_rom_entry_t entries[4];
     const size_t found = rh_rom_catalog_scan(dir, entries, 4);

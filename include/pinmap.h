@@ -11,18 +11,23 @@
 #define SD_SCK_PIN       -1
 #define SD_MOSI_PIN      -1
 #define SD_MISO_PIN      -1
-#define I2C_SDA_PIN      -1
-#define I2C_SCL_PIN      -1
 #define TOUCH_CS_PIN     -1
 #define TOUCH_IRQ_PIN    -1
 #define JOY_L_X_PIN      -1
 #define JOY_L_Y_PIN      -1
 #define JOY_R_X_PIN      -1
 #define JOY_R_Y_PIN      -1
+#define BTN_ROW0_PIN     -1
+#define BTN_ROW1_PIN     -1
+#define BTN_ROW2_PIN     -1
+#define BTN_ROW3_PIN     -1
+#define BTN_COL0_PIN     -1
+#define BTN_COL1_PIN     -1
+#define BTN_COL2_PIN     -1
+#define BTN_COL3_PIN     -1
 #define I2S_BCLK_PIN     -1
 #define I2S_LRCLK_PIN    -1
 #define I2S_DOUT_PIN     -1
-#define PCF8574_ADDR     -1
 
 // TFT_eSPI aliases; these remain inactive while the pins above are unassigned.
 #define TFT_MISO SD_MISO_PIN

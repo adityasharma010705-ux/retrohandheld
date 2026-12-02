@@ -47,7 +47,8 @@ def main() -> None:
     component_cmake = component / "CMakeLists.txt"
     input_c = component / "rg_input.c"
     handy_system_h = upstream / "retro-core" / "components" / "handy" / "system.h"
-    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, handy_system_h)):
+    snes9x_h = upstream / "retro-core" / "components" / "snes9x" / "src" / "snes9x.h"
+    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, handy_system_h, snes9x_h)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
 
     target_dir = component / "targets" / "retrohandheld"
@@ -120,6 +121,16 @@ def main() -> None:
         '    rh_retrohandheld_input_deinit();\n'
         '#endif\n',
         "RetroHandheld input adapter shutdown",
+    )
+
+    replace_once(
+        snes9x_h,
+        '#include "port.h"',
+        '#include "port.h"\n'
+        '/* ESP-IDF defines BIT8/BIT16 as bit masks; Snes9x uses these names for CPU helpers. */\n'
+        '#ifdef BIT8\n#undef BIT8\n#endif\n'
+        '#ifdef BIT16\n#undef BIT16\n#endif',
+        "Snes9x BIT8/BIT16 helper names versus ESP-IDF bit-mask macros",
     )
 
     replace_once(

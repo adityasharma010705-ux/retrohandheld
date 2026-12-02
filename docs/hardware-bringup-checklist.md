@@ -15,7 +15,7 @@ This checklist is the final boundary between the compile-tested software scaffol
 
 - [ ] Check every signal against the exact carrier schematic/pinout, not a generic ESP32-S3 pin list.
 - [ ] Check strapping pins, USB pins, UART pins, flash/PSRAM reservations, onboard peripherals, and JTAG use.
-- [ ] The current proposed map uses GPIO38–40 for the external SD SPI bus; confirm the JTAG trade-off is acceptable before approving it.
+- [ ] The current proposed map uses GPIO39 (MTCK) and GPIO40 (MTDO) for external SD SPI; these consume two JTAG signals. GPIO38 has an FSPIWP alternate function and must also be confirmed usable on the exact N16R8 carrier.
 - [ ] Confirm GPIO14 is physically present on the user's carrier before using it for I2C SDA.
 - [ ] Check for duplicate GPIO assignments across TFT, touch, SD, I2C, volume, ADC, and I2S.
 - [ ] Record the final map in `retro-go-overlay/target/retrohandheld/config.h` and the wiring documentation.

@@ -70,12 +70,12 @@ uint32_t rh_retrohandheld_input_read(void)
             reading.left_x, reading.left_y, reading.right_x, reading.right_y
         };
         const rh_joystick_calibration_t left = {
-            RH_JOYSTICK_CENTER_X, RH_JOYSTICK_CENTER_Y,
-            RH_JOYSTICK_DEADZONE, RH_JOYSTICK_INVERT_X, RH_JOYSTICK_INVERT_Y
+            RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
+            RH_JOYSTICK_L_DEADZONE, RH_JOYSTICK_L_INVERT_X, RH_JOYSTICK_L_INVERT_Y
         };
         const rh_joystick_calibration_t right = {
-            RH_JOYSTICK_CENTER_X, RH_JOYSTICK_CENTER_Y,
-            RH_JOYSTICK_DEADZONE, RH_JOYSTICK_INVERT_X, RH_JOYSTICK_INVERT_Y
+            RH_JOYSTICK_R_CENTER_X, RH_JOYSTICK_R_CENTER_Y,
+            RH_JOYSTICK_R_DEADZONE, RH_JOYSTICK_R_INVERT_X, RH_JOYSTICK_R_INVERT_Y
         };
         rh_joystick_axes_t axes;
         if (rh_joystick_axes_from_raw(raw, &left, &right, &axes) == 0)

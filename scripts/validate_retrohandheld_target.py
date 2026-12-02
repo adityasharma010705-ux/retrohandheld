@@ -58,6 +58,17 @@ for namespace in ('"gb"', '"gbc"', '"nes"', '"sms"', '"gg"', '"col"', '"pce"', '
     assert namespace in dispatch_map.read_text()
 assert re.search(r"^retro-core\s*,\s*app\s*,\s*factory\s*,\s*0x10000\s*,\s*0xFF0000", partition_table, re.MULTILINE)
 
+# SD storage is owned by Retro-Go in the unified firmware; never mount it twice.
+target_config = (ROOT / "retro-go-overlay/target/retrohandheld/config.h").read_text()
+storage_service = (ROOT / "retro-go-overlay/idf-project/main/storage_service.c").read_text()
+assert '#define RG_STORAGE_ROOT "/sd"' in target_config
+assert "#define RG_STORAGE_SDSPI_HOST SPI3_HOST" in target_config
+assert "#define RG_SCREEN_HOST SPI2_HOST" in target_config
+retro_go_storage = storage_service.split("#if defined(RETRO_GO)", 1)[1].split("#else", 1)[0]
+assert "rg_storage_init()" in retro_go_storage
+assert "rh_sd_card_mount(" not in retro_go_storage
+assert "format_if_mount_failed" not in storage_service
+
 # The display transport scaffold must exist, but must remain uninitialized at boot.
 display_core = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi.c"
 display_adapter = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi_espidf.c"

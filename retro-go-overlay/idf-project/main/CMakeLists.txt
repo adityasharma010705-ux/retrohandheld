@@ -5,6 +5,7 @@ set(RG_PROJECT_VER "ci")
 set(RG_UPSTREAM_ROOT "${CMAKE_CURRENT_LIST_DIR}/../components/retro-go-upstream")
 set(RG_COMPONENT_DIR "${RG_UPSTREAM_ROOT}/components/retro-go")
 set(RG_CORE_MAIN "${RG_UPSTREAM_ROOT}/retro-core/main")
+set(RG_LAUNCHER_MAIN "${RG_UPSTREAM_ROOT}/launcher/main")
 set(RH_TARGET_INCLUDE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../target/retrohandheld")
 set(RH_INPUT_SOURCES "input_mapper.c" "joystick_mapper.c" "controller_state.c" "controller_polling.c" "controller_repeat.c" "controller_debounce.c" "controller_input.c" "controller_runtime.c" "launcher_controller.c" "rom_catalog.c" "xpt2046_spi.c" "touch_launcher.c" "button_matrix.c" "sd_card_config.c" "launcher_rom_catalog.c" "storage_service.c" "button_matrix_espidf.c" "max98357_i2s_espidf.c" "joystick_adc_espidf.c" "joystick_axes.c" "controller_runtime_dual.c" "retrohandheld_input_adapter.c" "retrohandheld_input_map.c")
 if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
@@ -13,9 +14,14 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
                          "${RG_CORE_MAIN}/main_gbc.c" "${RG_CORE_MAIN}/main_nes.c"
                          "${RG_CORE_MAIN}/main_sms.c" "${RG_CORE_MAIN}/main_pce.c"
                          "${RG_CORE_MAIN}/main_gw.c" "${RG_CORE_MAIN}/main_lynx.cpp"
+                         "${RG_LAUNCHER_MAIN}/main.c" "${RG_LAUNCHER_MAIN}/applications.c"
+                         "${RG_LAUNCHER_MAIN}/bookmarks.c" "${RG_LAUNCHER_MAIN}/browser.c"
+                         "${RG_LAUNCHER_MAIN}/gui.c" "${RG_LAUNCHER_MAIN}/images.c"
                          ${RH_INPUT_SOURCES}
-                         INCLUDE_DIRS "." "${RG_CORE_MAIN}" "${RH_TARGET_INCLUDE_DIR}"
-                         REQUIRES driver esp_adc spi_flash fatfs sdmmc retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator)
+                         INCLUDE_DIRS "." "${RG_CORE_MAIN}" "${RG_LAUNCHER_MAIN}" "${RH_TARGET_INCLUDE_DIR}"
+                         REQUIRES driver esp_adc spi_flash fatfs sdmmc retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator launcher)
+    # Compile the real upstream launcher, but keep app_main() under our guarded entry point.
+    set_source_files_properties("${RG_LAUNCHER_MAIN}/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_retro_go_launcher_app_main")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE RETRO_GO=1 RG_TARGET_RETROHANDHELD=1)
 else()
     # Standalone scaffold CI compiles the portable driver locally without upstream.

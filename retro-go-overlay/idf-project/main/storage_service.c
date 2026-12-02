@@ -2,6 +2,7 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/stat.h>
 
 #if defined(RETRO_GO)
@@ -14,7 +15,8 @@
 static esp_err_t ensure_directory(const char *path)
 {
 #if defined(RETRO_GO)
-    return rg_storage_mkdir(path) ? ESP_OK : ESP_FAIL;
+    if (!rg_storage_mkdir(path)) return ESP_FAIL;
+    return rg_storage_stat(path).is_dir ? ESP_OK : ESP_FAIL;
 #else
     if (mkdir(path, 0775) != 0 && errno != EEXIST) return ESP_FAIL;
 
@@ -47,7 +49,9 @@ esp_err_t rh_storage_mount_and_scan(const rh_sd_config_t *config,
      * rh_sd_card_mount() as well would initialize/mount the same card twice.
      * rg_storage_init() also applies Retro-Go's probing-speed retry logic.
      */
-    rg_storage_init();
+    if (strcmp(config->mount_point, RG_STORAGE_ROOT) != 0)
+        return ESP_ERR_INVALID_ARG;
+    if (!rg_storage_ready()) rg_storage_init();
     if (!rg_storage_ready()) return ESP_FAIL;
 #else
     esp_err_t err = rh_sd_card_mount(config);

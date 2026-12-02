@@ -13,13 +13,13 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
     idf_component_register(SRCS "app_main.c" "launcher.c" "ui_renderer.c" "xpt2046_spi_espidf.c" "sd_card_spi_espidf.c"
                          "${RG_CORE_MAIN}/main_gbc.c" "${RG_CORE_MAIN}/main_nes.c"
                          "${RG_CORE_MAIN}/main_sms.c" "${RG_CORE_MAIN}/main_pce.c"
-                         "${RG_CORE_MAIN}/main_gw.c" "${RG_CORE_MAIN}/main_lynx.cpp"
+                         "${RG_CORE_MAIN}/main_gw.c" "${RG_CORE_MAIN}/main_snes.c" "${RG_CORE_MAIN}/main_lynx.cpp"
                          "${RG_LAUNCHER_MAIN}/main.c" "${RG_LAUNCHER_MAIN}/applications.c"
                          "${RG_LAUNCHER_MAIN}/bookmarks.c" "${RG_LAUNCHER_MAIN}/browser.c"
                          "${RG_LAUNCHER_MAIN}/gui.c" "${RG_LAUNCHER_MAIN}/images.c"
                          ${RH_INPUT_SOURCES}
                          INCLUDE_DIRS "." "${RG_CORE_MAIN}" "${RG_LAUNCHER_MAIN}" "${RH_TARGET_INCLUDE_DIR}"
-                         REQUIRES driver esp_adc spi_flash fatfs sdmmc retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator)
+                         REQUIRES driver esp_adc spi_flash fatfs sdmmc retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator snes9x)
     # Compile the real upstream launcher, but keep app_main() under our guarded entry point.
     set_source_files_properties("${RG_LAUNCHER_MAIN}/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_retro_go_launcher_app_main")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE RETRO_GO=1 RG_TARGET_RETROHANDHELD=1)

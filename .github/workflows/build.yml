@@ -73,6 +73,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/ili9488_spi.c retro-go-overlay/idf-project/main/test_ili9488_spi.c -Iretro-go-overlay/idf-project/main -o /tmp/ili9488_spi_test
           /tmp/ili9488_spi_test
+      - name: Host-test XPT2046 touch protocol and calibration
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/xpt2046_spi.c retro-go-overlay/idf-project/main/test_xpt2046_spi.c -Iretro-go-overlay/idf-project/main -o /tmp/xpt2046_test
+          /tmp/xpt2046_test
       - name: Verify pinned Retro-Go source and license
         run: |
           python - <<'PY'
@@ -161,7 +165,7 @@ jobs:
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
             echo "hardware_wiring_confirmed=false"
             echo "gpio_assignments=UNASSIGNED"
-            echo "touch_controller=UNKNOWN; disabled"
+            echo "touch_controller=XPT2046; driver_compiled; runtime_disabled_until_wiring_confirmed"
             echo "artifact_status=compile-only; not hardware validated; do not flash"
             echo "artifact_sha256:"
             sha256sum build/*.bin

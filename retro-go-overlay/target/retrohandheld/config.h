@@ -47,6 +47,25 @@
 #define RG_GPIO_SDSPI_CLK  (-1)
 #define RG_GPIO_SDSPI_CS   (-1)
 
+/* Direct 4x4 matrix and dual PS2 joystick inputs: deliberately unassigned. */
+#define RG_GPIO_BTN_ROW0 (-1)
+#define RG_GPIO_BTN_ROW1 (-1)
+#define RG_GPIO_BTN_ROW2 (-1)
+#define RG_GPIO_BTN_ROW3 (-1)
+#define RG_GPIO_BTN_COL0 (-1)
+#define RG_GPIO_BTN_COL1 (-1)
+#define RG_GPIO_BTN_COL2 (-1)
+#define RG_GPIO_BTN_COL3 (-1)
+#define RG_ADC_JOYSTICK_LX (-1)
+#define RG_ADC_JOYSTICK_LY (-1)
+#define RG_ADC_JOYSTICK_RX (-1)
+#define RG_ADC_JOYSTICK_RY (-1)
+#define RH_JOYSTICK_CENTER_X 2048
+#define RH_JOYSTICK_CENTER_Y 2048
+#define RH_JOYSTICK_DEADZONE 600
+#define RH_JOYSTICK_INVERT_X 0
+#define RH_JOYSTICK_INVERT_Y 0
+
 /* MAX98357 I2S GPIOs: deliberately unassigned. */
 #define RG_GPIO_SND_I2S_BCK  (-1)
 #define RG_GPIO_SND_I2S_WS   (-1)

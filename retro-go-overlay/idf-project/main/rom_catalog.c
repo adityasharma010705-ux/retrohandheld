@@ -33,25 +33,44 @@ static int ends_with_ci(const char *value, const char *suffix)
     return 1;
 }
 
+static rh_rom_system_t system_from_folder(const char *folder, size_t length)
+{
+    if (length == 2 && equals_ci_n(folder, "gb", 2)) return RH_ROM_SYSTEM_GB;
+    if (length == 3 && equals_ci_n(folder, "gbc", 3)) return RH_ROM_SYSTEM_GBC;
+    if (length == 3 && equals_ci_n(folder, "nes", 3)) return RH_ROM_SYSTEM_NES;
+    if (length == 3 && equals_ci_n(folder, "sms", 3)) return RH_ROM_SYSTEM_SMS;
+    if (length == 2 && equals_ci_n(folder, "gg", 2)) return RH_ROM_SYSTEM_GG;
+    if (length == 3 && equals_ci_n(folder, "pce", 3)) return RH_ROM_SYSTEM_PCE;
+    if (length == 2 && equals_ci_n(folder, "gw", 2)) return RH_ROM_SYSTEM_GW;
+    if (length == 3 && equals_ci_n(folder, "col", 3)) return RH_ROM_SYSTEM_COLECO;
+    if (length == 3 && equals_ci_n(folder, "lnx", 3)) return RH_ROM_SYSTEM_LYNX;
+    return RH_ROM_SYSTEM_UNKNOWN;
+}
+
 rh_rom_system_t rh_rom_classify_path(const char *path)
 {
     if (!path || !*path) return RH_ROM_SYSTEM_UNKNOWN;
-    if (ends_with_ci(path, ".zip") || ends_with_ci(path, ".rom")) {
-        const char *slash = strrchr(path, '/');
-        if (slash) {
-            const char *parent = slash;
-            while (parent > path && parent[-1] != '/') --parent;
-            const size_t name_len = (size_t)(slash - parent);
-            if (name_len == 2 && equals_ci_n(parent, "gb", 2)) return RH_ROM_SYSTEM_GB;
-            if (name_len == 3 && equals_ci_n(parent, "gbc", 3)) return RH_ROM_SYSTEM_GBC;
-            if (name_len == 3 && equals_ci_n(parent, "nes", 3)) return RH_ROM_SYSTEM_NES;
-            if (name_len == 3 && equals_ci_n(parent, "sms", 3)) return RH_ROM_SYSTEM_SMS;
-            if (name_len == 2 && equals_ci_n(parent, "gg", 2)) return RH_ROM_SYSTEM_GG;
-            if (name_len == 3 && equals_ci_n(parent, "pce", 3)) return RH_ROM_SYSTEM_PCE;
-            if (name_len == 3 && equals_ci_n(parent, "col", 3)) return RH_ROM_SYSTEM_COLECO;
+
+    const int is_archive = ends_with_ci(path, ".zip") || ends_with_ci(path, ".rom");
+    if (is_archive) {
+        /* Search every directory component, not only the immediate parent.
+         * This supports layouts such as /roms/nes/homebrew/game.zip. */
+        const char *segment = path;
+        for (const char *p = path; ; ++p) {
+            if (*p == '/' || *p == 0) {
+                if (*p == '/') {
+                    const rh_rom_system_t system =
+                        system_from_folder(segment, (size_t)(p - segment));
+                    if (system != RH_ROM_SYSTEM_UNKNOWN) return system;
+                    segment = p + 1;
+                } else {
+                    break;
+                }
+            }
         }
         return RH_ROM_SYSTEM_UNKNOWN;
     }
+
     if (ends_with_ci(path, ".gb")) return RH_ROM_SYSTEM_GB;
     if (ends_with_ci(path, ".gbc")) return RH_ROM_SYSTEM_GBC;
     if (ends_with_ci(path, ".nes") || ends_with_ci(path, ".fc") ||

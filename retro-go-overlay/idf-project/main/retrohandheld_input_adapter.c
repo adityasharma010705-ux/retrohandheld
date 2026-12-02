@@ -166,15 +166,13 @@ void rh_retrohandheld_input_init(void)
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) != 0) {
         rh_pcf8574_deinit(&s_expander1);
-        (void)gpio_reset_pin(s_volume_pins[0]);
-        (void)gpio_reset_pin(s_volume_pins[1]);
+        reset_volume_gpio();
         return;
     }
     if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK) {
         rh_pcf8574_deinit(&s_expander1);
         rh_pcf8574_deinit(&s_expander2);
-        (void)gpio_reset_pin(s_volume_pins[0]);
-        (void)gpio_reset_pin(s_volume_pins[1]);
+        reset_volume_gpio();
         return;
     }
     s_ready = 1;

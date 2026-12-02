@@ -44,6 +44,7 @@ int main(void)
     rh_controller_runtime_result_t input = {0};
 
     rh_launcher_init(&launcher);
+    assert(rh_launcher_scan_rom_directory(&launcher, "/missing-test-roms") == 0);
     input.actions = RH_BUTTON_DOWN;
     assert(rh_launcher_controller_apply(&launcher, &input) == 1);
     rh_launcher_get_view(&launcher, &view);

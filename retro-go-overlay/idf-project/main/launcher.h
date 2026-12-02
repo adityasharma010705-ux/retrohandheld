@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include "rom_catalog.h"
 
-#define RH_LAUNCHER_MAX_ROMS 32
+#define RH_LAUNCHER_MAX_ROMS 256 /* 256 entries use about 34 KiB of static RAM */
 #define RH_LAUNCHER_VIEW_ITEM_COUNT 10
 
 typedef enum {

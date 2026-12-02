@@ -10,7 +10,7 @@ static const char *const page_titles[RH_LAUNCHER_MENU_COUNT] = {
 
 static const char *const page_messages[RH_LAUNCHER_MENU_COUNT] = {
     "",
-    "No games found. Add supported ROMs to the /ROMS folder on your microSD card.",
+    "No games found. Add supported ROMs to /sdcard/roms on your microSD card.",
     "Settings will be available here.",
     "ESP32-S3 retro gaming console"
 };
@@ -20,11 +20,24 @@ void rh_launcher_init(rh_launcher_state_t *state)
     if (!state) return;
     state->selected = RH_LAUNCHER_HOME;
     state->active = RH_LAUNCHER_HOME;
+    state->rom_count = 0;
+    state->selected_rom = 0;
 }
 
 void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
 {
     if (!state) return;
+    if (state->active == RH_LAUNCHER_GAMES) {
+        if (input == RH_LAUNCHER_INPUT_BACK) {
+            state->active = RH_LAUNCHER_HOME;
+            state->selected = RH_LAUNCHER_HOME;
+        } else if (state->rom_count > 0 && input == RH_LAUNCHER_INPUT_UP) {
+            state->selected_rom = state->selected_rom == 0 ? state->rom_count - 1 : state->selected_rom - 1;
+        } else if (state->rom_count > 0 && input == RH_LAUNCHER_INPUT_DOWN) {
+            state->selected_rom = (state->selected_rom + 1) % state->rom_count;
+        }
+        return;
+    }
     switch (input) {
     case RH_LAUNCHER_INPUT_UP:
         state->selected = state->selected == 0
@@ -43,6 +56,17 @@ void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
     }
 }
 
+void rh_launcher_set_roms(rh_launcher_state_t *state,
+                          const rh_rom_entry_t *entries, size_t count)
+{
+    if (!state) return;
+    if (!entries) count = 0;
+    if (count > RH_LAUNCHER_MAX_ROMS) count = RH_LAUNCHER_MAX_ROMS;
+    for (size_t i = 0; i < count; ++i) state->roms[i] = entries[i];
+    state->rom_count = count;
+    if (state->selected_rom >= count) state->selected_rom = count ? count - 1 : 0;
+}
+
 const char *rh_launcher_menu_label(rh_launcher_menu_t item)
 {
     if (item < 0 || item >= RH_LAUNCHER_MENU_COUNT) return "Unknown";
@@ -58,13 +82,26 @@ void rh_launcher_get_view(const rh_launcher_state_t *state, rh_launcher_view_t *
         ? "A: Open  B: Back" : "B: Back";
     view->message = page_messages[state->active];
     view->selected = state->selected;
+    view->selected_index = state->selected;
     view->is_home = state->active == RH_LAUNCHER_HOME;
+    view->is_games = state->active == RH_LAUNCHER_GAMES;
 
     if (view->is_home) {
         view->item_count = RH_LAUNCHER_MENU_COUNT;
         for (size_t i = 0; i < RH_LAUNCHER_MENU_COUNT; ++i) {
             view->items[i] = labels[i];
         }
+    } else if (view->is_games && state->rom_count > 0) {
+        const size_t visible = RH_LAUNCHER_VIEW_ITEM_COUNT;
+        const size_t start = state->selected_rom >= visible
+            ? state->selected_rom - visible + 1 : 0;
+        view->item_count = state->rom_count - start;
+        if (view->item_count > visible) view->item_count = visible;
+        view->selected_index = state->selected_rom - start;
+        for (size_t i = 0; i < view->item_count; ++i) {
+            view->items[i] = state->roms[start + i].filename;
+        }
+        view->message = "Select a game";
     } else {
         view->item_count = 0;
     }

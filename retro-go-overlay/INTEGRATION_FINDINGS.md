@@ -4,7 +4,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 
 ## Confirmed source architecture
 - Retro-Go is an ESP-IDF component registered from `components/retro-go/CMakeLists.txt`.
-- The emulator application entry point is `retro-core/main/main.c`; it calls `rg_system_init(AUDIO_SAMPLE_RATE, NULL, NULL)`, dispatches by the configured app namespace, and falls through to the launcher only when no emulator namespace matches. The custom target now compiles the GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, and Game & Watch frontend sources and their core components; the ROM catalog also recognizes ColecoVision formats through the SMSPlus frontend.
+- The emulator application entry point is `retro-core/main/main.c`; it calls `rg_system_init(AUDIO_SAMPLE_RATE, NULL, NULL)`, dispatches by the configured app namespace, and falls through to the launcher only when no emulator namespace matches. The custom target now compiles the GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch, and SNES frontend sources and their core components; the ROM catalog also recognizes ColecoVision formats through the SMSPlus frontend.
 - The upstream `retro-core/main/main_launcher.c` is a stub. The real launcher application lives in `launcher/main`; the custom target now compiles its main/UI/browser/application sources and links against the existing Retro-Go component APIs. Its `app_main` is renamed and invoked only behind `RH_HARDWARE_WIRING_CONFIRMED`, so the diagnostic boot remains safe while pins are unverified.
 - The Retro-Go input API is a 14-key bitmask (`RG_KEY_UP/DOWN/LEFT/RIGHT/SELECT/START/MENU/OPTION/A/B/X/Y/L/R`). The project's dual-stick plus 4x4 matrix pipeline is now attached through a target-specific `rg_input.c` hook and maps its logical buttons into the 14-key mask; either analog stick can control the D-pad (left stick takes priority when both are moved); physical polling remains disabled until the wiring flag and pin/channel map are verified.
 - Retro-Go's display API uses a driver callback table and RGB565 frame buffers. The custom ILI9488 bridge converts transfers to RGB666 for the panel.
@@ -40,7 +40,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Upstream `launcher/main/applications.c` calls `rg_system_switch_app(partition, short_name, rom_path, flags)` after the user selects a ROM.
 - Upstream `retro-core/main/main.c` normally calls `rg_system_init()` and dispatches by `app->configNs` (`gbc`, `nes`, `pce`, `sms`, `gg`, `col`, `gw`, `snes`, `lnx`).
 - The current custom target's `app_main.c` does not implement this second-stage dispatch; it invokes the renamed launcher entry point unconditionally once the wiring gate is enabled. Therefore game selection is not yet proven to boot the corresponding core. Implement a single boot dispatcher and test every exposed namespace before calling this playable.
-- SNES is listed by the upstream launcher for the shared `retro-core` partition but its frontend/dependency is not currently in the custom target. Either add `main_snes.c` plus `snes9x` and dispatch it, or suppress the SNES tab until supported.
+- SNES frontend integration has now been added to the custom target (`main_snes.c` plus the upstream `snes9x` component). The separate partition/boot-dispatch integration is still unverified; do not mark SNES or any other game-launch path playable until the partition layout is built and tested.
 
 ## Driver progress
 - Added a host-tested ILI9488 protocol core and an ESP-IDF SPI adapter.

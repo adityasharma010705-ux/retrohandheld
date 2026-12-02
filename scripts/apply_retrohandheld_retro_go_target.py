@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Apply the local RetroHandheld target overlay to the pinned Retro-Go checkout."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PIN_FILE = REPO_ROOT / "retro-go-overlay" / "upstream.json"
+TARGET_CONFIG = REPO_ROOT / "retro-go-overlay" / "target" / "retrohandheld" / "config.h"
+DISPLAY_DRIVER = REPO_ROOT / "retro-go-overlay" / "drivers" / "display" / "retrohandheld_ili9488.h"
+LOCAL_DRIVER_DIR = REPO_ROOT / "retro-go-overlay" / "idf-project" / "main"
+
+
+def replace_once(path: Path, old: str, new: str, label: str) -> None:
+    content = path.read_text(encoding="utf-8")
+    if new in content:
+        return
+    if old not in content:
+        raise SystemExit(f"Cannot apply {label}: expected upstream anchor not found in {path}")
+    path.write_text(content.replace(old, new, 1), encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("upstream", type=Path, help="Path to the pinned Retro-Go checkout")
+    args = parser.parse_args()
+
+    upstream = args.upstream.resolve()
+    pin = json.loads(PIN_FILE.read_text(encoding="utf-8"))
+    actual_commit = subprocess.check_output(
+        ["git", "-C", str(upstream), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if actual_commit != pin["commit"]:
+        raise SystemExit(
+            f"Unexpected Retro-Go revision: expected {pin['commit']}, got {actual_commit}"
+        )
+
+    component = upstream / "components" / "retro-go"
+    config_h = component / "config.h"
+    display_c = component / "rg_display.c"
+    component_cmake = component / "CMakeLists.txt"
+    if not all(path.is_file() for path in (config_h, display_c, component_cmake)):
+        raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
+
+    target_dir = component / "targets" / "retrohandheld"
+    display_dir = component / "drivers" / "display"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    display_dir.mkdir(parents=True, exist_ok=True)
+
+    shutil.copyfile(TARGET_CONFIG, target_dir / "config.h")
+    shutil.copyfile(DISPLAY_DRIVER, display_dir / "retrohandheld_ili9488.h")
+    for filename in (
+        "ili9488_spi.c",
+        "ili9488_spi.h",
+        "ili9488_spi_espidf.c",
+        "ili9488_spi_espidf.h",
+    ):
+        shutil.copyfile(LOCAL_DRIVER_DIR / filename, display_dir / filename)
+
+    replace_once(
+        config_h,
+        '#elif defined(RG_TARGET_ESP32_S3_DEVKIT)\n#include "targets/esp32-s3-devkit/config.h"',
+        '#elif defined(RG_TARGET_RETROHANDHELD)\n#include "targets/retrohandheld/config.h"\n'
+        '#elif defined(RG_TARGET_ESP32_S3_DEVKIT)\n#include "targets/esp32-s3-devkit/config.h"',
+        "custom target selection",
+    )
+    replace_once(
+        display_c,
+        '#if RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
+        '#include "drivers/display/ili9341.h"',
+        '#if RG_SCREEN_DRIVER == 2\n'
+        '#include "drivers/display/retrohandheld_ili9488.h"\n'
+        '#elif RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
+        '#include "drivers/display/ili9341.h"',
+        "custom ILI9488 display-driver selection",
+    )
+    replace_once(
+        component_cmake,
+        'set(COMPONENT_SRCDIRS ". drivers/audio fonts libs/netplay libs/lodepng")',
+        'set(COMPONENT_SRCDIRS ". drivers/audio drivers/display fonts libs/netplay libs/lodepng")',
+        "display driver source directory",
+    )
+
+    print(f"Applied RetroHandheld target overlay to Retro-Go {actual_commit}")
+    print("Target: RG_TARGET_RETROHANDHELD; display: ILI9488 SPI 480x320")
+    print("Safety: all GPIOs are -1; hardware initialization remains disabled.")
+
+
+if __name__ == "__main__":
+    main()

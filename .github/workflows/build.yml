@@ -75,7 +75,6 @@ jobs:
           /tmp/ili9488_spi_test
       - name: Verify pinned Retro-Go source and license
         run: |
-          mkdir -p retro-go-overlay/idf-project/components
           python - <<'PY'
           import json, subprocess, pathlib, tempfile
           pin = json.load(open("retro-go-overlay/upstream.json", encoding="utf-8"))
@@ -131,23 +130,47 @@ jobs:
           path: retro-go-overlay/idf-project/build/*.bin
           if-no-files-found: error
 
-  retro-go-component-compile:
+  retro-go-custom-target:
     runs-on: ubuntu-latest
     container:
       image: espressif/idf:v5.3.2
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch pinned Retro-Go component (GPL-2.0)
+      - name: Fetch pinned Retro-Go source (GPL-2.0)
         run: |
           python - <<'PY'
           import json, subprocess
           pin = json.load(open("retro-go-overlay/upstream.json", encoding="utf-8"))
-          subprocess.run(["git", "clone", "--filter=blob:none", pin["repository"], "retro-go-overlay/idf-project/components/retro-go-upstream"], check=True)
-          subprocess.run(["git", "-C", "retro-go-overlay/idf-project/components/retro-go-upstream", "checkout", "--detach", pin["commit"]], check=True)
+          destination = "retro-go-overlay/idf-project/components/retro-go-upstream"
+          subprocess.run(["git", "clone", "--filter=blob:none", pin["repository"], destination], check=True)
+          subprocess.run(["git", "-C", destination, "checkout", "--detach", pin["commit"]], check=True)
           PY
-      - name: Compile pinned Retro-Go component with ESP-IDF
+      - name: Apply RetroHandheld custom target overlay
+        run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
+      - name: Build RetroHandheld custom Retro-Go target (GPIOs disabled)
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh
           idf.py set-target esp32s3
           idf.py build
+      - name: Create compile-only custom target manifest
+        working-directory: retro-go-overlay/idf-project
+        run: |
+          {
+            echo "target=RG_TARGET_RETROHANDHELD"
+            echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
+            echo "hardware_wiring_confirmed=false"
+            echo "gpio_assignments=UNASSIGNED"
+            echo "touch_controller=UNKNOWN; disabled"
+            echo "artifact_status=compile-only; not hardware validated; do not flash"
+            echo "artifact_sha256:"
+            sha256sum build/*.bin
+          } > build/retrohandheld-custom-target-manifest.txt
+      - name: Upload custom target compile artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: retrohandheld-custom-target-ci
+          path: |
+            retro-go-overlay/idf-project/build/*.bin
+            retro-go-overlay/idf-project/build/retrohandheld-custom-target-manifest.txt
+          if-no-files-found: error

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
-# Retro-Go's ESP-IDF component is nested inside the pinned upstream repository.
-# Keep the scaffold build independent when the optional upstream checkout is absent.
-set(RG_BUILD_TARGET RG_TARGET_ESP32_S3_DEVKIT)
+# The custom target is compile-only until all board and peripheral wiring is verified.
+# The standalone ESP-IDF job remains independent when the upstream checkout is absent.
+set(RG_BUILD_TARGET RG_TARGET_RETROHANDHELD)
 set(RG_PROJECT_APP "retrohandheld-ci")
 set(RG_PROJECT_VER "ci")
 if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-upstream/components/retro-go/CMakeLists.txt")

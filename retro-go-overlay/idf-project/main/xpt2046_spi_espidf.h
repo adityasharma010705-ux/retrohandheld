@@ -1,6 +1,7 @@
 #pragma once
 #include "xpt2046_spi.h"
 #include "driver/spi_master.h"
+#include "esp_err.h"
 
 typedef struct {
     spi_device_handle_t device;

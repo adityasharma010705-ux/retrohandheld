@@ -6,6 +6,25 @@
 
 #include "sd_card_spi_espidf.h"
 
+static esp_err_t ensure_directory(const char *path)
+{
+    if (mkdir(path, 0775) != 0 && errno != EEXIST) return ESP_FAIL;
+
+    struct stat info;
+    if (stat(path, &info) != 0 || !S_ISDIR(info.st_mode)) return ESP_FAIL;
+    return ESP_OK;
+}
+
+static esp_err_t make_card_directory(const char *mount_point,
+                                     const char *name,
+                                     char *path,
+                                     size_t path_size)
+{
+    const int written = snprintf(path, path_size, "%s/%s", mount_point, name);
+    if (written < 0 || (size_t)written >= path_size) return ESP_ERR_INVALID_ARG;
+    return ensure_directory(path);
+}
+
 esp_err_t rh_storage_mount_and_scan(const rh_sd_config_t *config,
                                     rh_launcher_state_t *launcher,
                                     size_t *rom_count)
@@ -16,26 +35,33 @@ esp_err_t rh_storage_mount_and_scan(const rh_sd_config_t *config,
     esp_err_t err = rh_sd_card_mount(config);
     if (err != ESP_OK) return err;
 
-    char rom_directory[96];
-    const int written = snprintf(rom_directory, sizeof(rom_directory),
-                                 "%s/roms", config->mount_point);
-    if (written < 0 || (size_t)written >= sizeof(rom_directory)) {
-        (void)rh_sd_card_unmount();
-        return ESP_ERR_INVALID_ARG;
+    /*
+     * Keep the card layout predictable for the launcher and emulator
+     * backends. Never format the card here: a missing directory is created,
+     * while existing user files are left untouched.
+     */
+    static const char *const directories[] = {
+        "roms", "saves", "savestates", "screenshots", "system"
+    };
+    char path[128];
+
+    for (size_t i = 0; i < sizeof(directories) / sizeof(directories[0]); ++i) {
+        err = make_card_directory(config->mount_point, directories[i],
+                                  path, sizeof(path));
+        if (err != ESP_OK) {
+            (void)rh_sd_card_unmount();
+            return err;
+        }
     }
 
-    if (mkdir(rom_directory, 0775) != 0 && errno != EEXIST) {
+    err = make_card_directory(config->mount_point, "roms",
+                              path, sizeof(path));
+    if (err != ESP_OK) {
         (void)rh_sd_card_unmount();
-        return ESP_FAIL;
+        return err;
     }
 
-    struct stat info;
-    if (stat(rom_directory, &info) != 0 || !S_ISDIR(info.st_mode)) {
-        (void)rh_sd_card_unmount();
-        return ESP_FAIL;
-    }
-
-    const size_t found = rh_launcher_scan_rom_directory(launcher, rom_directory);
+    const size_t found = rh_launcher_scan_rom_directory(launcher, path);
     if (rom_count) *rom_count = found;
     return ESP_OK;
 }

@@ -10,12 +10,14 @@ static int read_one(const rh_xpt2046_transport_t *t, uint8_t command, uint16_t *
 int rh_xpt2046_read(const rh_xpt2046_transport_t *t, rh_xpt2046_sample_t *s)
 {
     if (!t || !t->read_channel || !s) return RH_XPT2046_ERR_ARGUMENT;
-    if (read_one(t, RH_XPT2046_CMD_X, &s->raw_x) ||
-        read_one(t, RH_XPT2046_CMD_Y, &s->raw_y) ||
-        read_one(t, RH_XPT2046_CMD_Z1, &s->z1) ||
-        read_one(t, RH_XPT2046_CMD_Z2, &s->z2)) return RH_XPT2046_ERR_IO;
+    rh_xpt2046_sample_t sample;
+    if (read_one(t, RH_XPT2046_CMD_X, &sample.raw_x) ||
+        read_one(t, RH_XPT2046_CMD_Y, &sample.raw_y) ||
+        read_one(t, RH_XPT2046_CMD_Z1, &sample.z1) ||
+        read_one(t, RH_XPT2046_CMD_Z2, &sample.z2)) return RH_XPT2046_ERR_IO;
     /* A simple pressure heuristic; threshold must be tuned for the panel. */
-    s->touched = s->z1 != 0 && s->z2 > s->z1;
+    sample.touched = sample.z1 != 0 && sample.z2 > sample.z1;
+    *s = sample;
     return RH_XPT2046_OK;
 }
 

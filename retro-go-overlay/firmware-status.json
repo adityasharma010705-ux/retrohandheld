@@ -14,7 +14,7 @@
     "display_driver": "experimental ILI9488 protocol core and ESP-IDF SPI adapter scaffold; not initialized or connected to Retro-Go runtime",
     "touch": "XPT2046 identified; protocol/calibration scaffold exists; hardware GPIOs not assigned",
     "microSD": "configurable ESP-IDF SDSPI/FAT mount and ROM-folder scan service added; pending CI and physical validation",
-    "joysticks": "ADC1 oneshot adapter for four axes plus normalized dual-stick signed-axis and dead-zone mapping added; ADC channels unassigned and hardware calibration/testing pending",
+    "joysticks": "ADC1 oneshot adapter for four axes, normalized dual-stick signed-axis/dead-zone mapping, and combined 4x4 matrix + dual-stick controller runtime added; ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "4x4 direct GPIO matrix, diode-aware scanner and ESP-IDF adapter added; GPIOs unassigned and hardware untested",
     "audio": "MAX98357A standard-I2S transmit adapter added; GPIOs unassigned and hardware untested"
   },

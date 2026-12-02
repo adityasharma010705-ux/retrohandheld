@@ -14,7 +14,7 @@
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
     "microSD": "Retro-Go owns the single SD mount at /sd on SPI3_HOST; display remains on SPI2_HOST; CI validates mount ownership and no duplicate local mount; nested ROM catalog and archive tests pass; GPIOs remain unassigned and physical card/game/save operation untested",
     "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host tests committed; either stick can drive Retro-Go digital directions (left-priority fallback); ADC channels unassigned and hardware calibration/testing pending",
-    "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
+    "buttons": "Two PCF8574T expanders provide 16 active-low buttons at provisional I2C addresses 0x20/0x21; VOL+/VOL− are direct active-low GPIO inputs with three-poll debounce. Production I2C adapter and button decoder have host regression tests; one failed expander bank is treated as released while the other bank and remaining inputs continue sampling. I2C/GPIO assignments remain disabled and physical wiring is untested.",
     "audio": "MAX98357A uses Retro-Go's built-in external I2S DAC driver (RG_AUDIO_USE_EXT_DAC=1) with target BCLK/WS/DATA macros; GPIOs remain unassigned and speaker output untested",
     "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go display callback table wired and RG_SCREEN_DRIVER=2 selected by overlay; GPIOs unassigned, runtime hardware initialization disabled, physical panel untested",
     "launcher": "Upstream Retro-Go launcher main/UI/application/browser sources are included in the target build and link against the existing Retro-Go component APIs; app_main is renamed and gated behind RH_HARDWARE_WIRING_CONFIRMED; launcher runtime not yet hardware validated; runtime game launch/reboot dispatch remains a release blocker and has not been hardware validated"
@@ -26,7 +26,7 @@
     "ILI9488 SPI display runtime initialization and shared-bus wiring validation",
     "XPT2046 SPI GPIO assignment, calibration and physical validation",
     "microSD runtime activation and physical ROM/save validation",
-    "verified direct button-matrix wiring/diode orientation, joystick ADC channels, and stick-center/deadzone calibration",
+    "verify both PCF8574T modules, 0x20/0x21 address straps, 3.3V pull-ups, common-ground button wiring, volume GPIOs, joystick ADC channels, and stick-center/deadzone calibration",
     "verify MAX98357A BCLK/WS/DATA GPIO assignments and test speaker output in the initialized Retro-Go runtime",
     "verify board-specific GPIOs and peripheral initialization, then enable the already-compiled upstream launcher runtime and connect/test selected-game dispatch",
     "physical hardware validation",
@@ -80,6 +80,7 @@
       "workflow_run": 525,
       "artifact": "retrohandheld-custom-target-ci",
       "findings": "Linker map output sections and IRAM/DRAM segment assertions passed. No immediate memory-placement fix indicated."
-    }
+    },
+    "latest_code_change_after_checkpoint": "The current branch includes later input-adapter failure-isolation and initialization-cleanup commits after the recorded successful CI checkpoint. Those later commits have not yet been covered by a fresh full GitHub Actions run; the new failure-aware decoder host test was rerun locally with GCC -Wall -Wextra -Werror and passed."
   }
 }

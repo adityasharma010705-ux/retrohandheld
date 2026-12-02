@@ -4,6 +4,7 @@
 #include <dirent.h>
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 
 #define RH_ROM_SCAN_MAX_DEPTH 4
@@ -30,14 +31,12 @@ rh_rom_system_t rh_rom_classify_path(const char *path)
     if (ends_with_ci(path, ".zip")) {
         const slash = strrchr(path, '/');
         if (slash) {
-            const size_t parent_len = (size_t)(slash - path);
             const char *parent = slash;
             while (parent > path && parent[-1] != '/') --parent;
             const size_t name_len = (size_t)(slash - parent);
             if (name_len == 2 && strncasecmp(parent, "gb", 2) == 0) return RH_ROM_SYSTEM_GB;
             if (name_len == 3 && strncasecmp(parent, "gbc", 3) == 0) return RH_ROM_SYSTEM_GBC;
             if (name_len == 3 && strncasecmp(parent, "nes", 3) == 0) return RH_ROM_SYSTEM_NES;
-            (void)parent_len;
         }
         return RH_ROM_SYSTEM_UNKNOWN;
     }

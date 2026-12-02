@@ -10,3 +10,5 @@ The firmware now includes an ESP-IDF oneshot ADC adapter for the four analog axe
 - Initialize the adapter instance with `RH_JOYSTICK_ADC_INITIALIZER` before first use.
 
 The ADC channel-to-GPIO mapping is board-specific. Verify the ESP32-S3 N16R8 module pinout and ensure the joystick outputs do not exceed the ADC input range before configuring channels. No ADC channels are assigned in `app_main`; calibration and dead-zone mapping remain separate stages.
+
+The separate `joystick_axes.c/.h` module converts the four raw 12-bit samples into four signed axes in the range -32767 to +32767, with independent center, dead-zone, and inversion settings for each stick. Host tests cover center, dead-zone, endpoints, and inversion. The axes are not yet connected to the Retro-Go runtime.

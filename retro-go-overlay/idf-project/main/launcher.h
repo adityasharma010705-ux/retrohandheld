@@ -43,6 +43,8 @@ typedef struct {
 
 void rh_launcher_init(rh_launcher_state_t *state);
 void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input);
+size_t rh_launcher_scan_rom_directory(rh_launcher_state_t *state,
+                                      const char *directory);
 void rh_launcher_set_roms(rh_launcher_state_t *state,
                           const rh_rom_entry_t *entries, size_t count);
 const char *rh_launcher_menu_label(rh_launcher_menu_t item);

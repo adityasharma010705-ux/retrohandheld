@@ -6,6 +6,9 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#define RH_ROM_SCAN_MAX_DEPTH 4
+#define RH_ROM_SCAN_PATH_MAX 256
+
 static int ends_with_ci(const char *value, const char *suffix)
 {
     if (!value || !suffix) return 0;
@@ -65,9 +68,58 @@ const char *rh_rom_system_app_name(rh_rom_system_t system)
 int rh_rom_is_supported_filename(const char *filename)
 {
     if (!filename || !*filename) return 0;
-    if (strchr(filename, '/') || strchr(filename, '\\')) return 0;
+    if (strchr(filename, '/') || strchr(filename, '\\\\')) return 0;
     if (filename[0] == '.') return 0;
     return rh_rom_classify_path(filename) != RH_ROM_SYSTEM_UNKNOWN;
+}
+
+static void scan_directory(const char *root, const char *relative,
+                           unsigned depth, rh_rom_entry_t *entries,
+                           size_t capacity, size_t *count)
+{
+    if (depth > RH_ROM_SCAN_MAX_DEPTH || *count >= capacity) return;
+
+    char directory[RH_ROM_SCAN_PATH_MAX];
+    int written = relative[0]
+        ? snprintf(directory, sizeof(directory), "%s/%s", root, relative)
+        : snprintf(directory, sizeof(directory), "%s", root);
+    if (written < 0 || (size_t)written >= sizeof(directory)) return;
+
+    DIR *dir = opendir(directory);
+    if (!dir) return;
+
+    struct dirent *item;
+    while (*count < capacity && (item = readdir(dir)) != NULL) {
+        if (item->d_name[0] == '.') continue;
+
+        char child_relative[RH_ROM_NAME_MAX];
+        written = relative[0]
+            ? snprintf(child_relative, sizeof(child_relative), "%s/%s",
+                       relative, item->d_name)
+            : snprintf(child_relative, sizeof(child_relative), "%s", item->d_name);
+        if (written < 0 || (size_t)written >= sizeof(child_relative)) continue;
+
+        char child_path[RH_ROM_SCAN_PATH_MAX];
+        written = snprintf(child_path, sizeof(child_path), "%s/%s",
+                           root, child_relative);
+        if (written < 0 || (size_t)written >= sizeof(child_path)) continue;
+
+        struct stat info;
+        if (stat(child_path, &info) != 0) continue;
+
+        if (S_ISDIR(info.st_mode)) {
+            scan_directory(root, child_relative, depth + 1,
+                           entries, capacity, count);
+        } else if (S_ISREG(info.st_mode) &&
+                   rh_rom_is_supported_filename(item->d_name)) {
+            const size_t len = strlen(child_relative);
+            memcpy(entries[*count].filename, child_relative, len + 1);
+            entries[*count].system = rh_rom_classify_path(item->d_name);
+            ++(*count);
+        }
+    }
+
+    closedir(dir);
 }
 
 size_t rh_rom_catalog_scan(const char *directory,
@@ -75,30 +127,7 @@ size_t rh_rom_catalog_scan(const char *directory,
                            size_t capacity)
 {
     if (!directory || !entries || capacity == 0) return 0;
-
-    DIR *dir = opendir(directory);
-    if (!dir) return 0;
-
     size_t count = 0;
-    struct dirent *item;
-    while (count < capacity && (item = readdir(dir)) != NULL) {
-        if (!rh_rom_is_supported_filename(item->d_name)) continue;
-
-        char full_path[RH_ROM_NAME_MAX * 2];
-        const int written = snprintf(full_path, sizeof(full_path), "%s/%s",
-                                     directory, item->d_name);
-        if (written < 0 || (size_t)written >= sizeof(full_path)) continue;
-
-        struct stat info;
-        if (stat(full_path, &info) != 0 || !S_ISREG(info.st_mode)) continue;
-
-        const size_t len = strlen(item->d_name);
-        if (len >= sizeof(entries[count].filename)) continue;
-        memcpy(entries[count].filename, item->d_name, len + 1);
-        entries[count].system = rh_rom_classify_path(item->d_name);
-        ++count;
-    }
-
-    closedir(dir);
+    scan_directory(directory, "", 0, entries, capacity, &count);
     return count;
 }

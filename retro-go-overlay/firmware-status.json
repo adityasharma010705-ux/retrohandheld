@@ -12,7 +12,7 @@
   },
   "peripherals": {
     "display_driver": "experimental ILI9488 protocol core and ESP-IDF SPI adapter scaffold; not initialized or connected to Retro-Go runtime",
-    "touch": "XPT2046 identified; SPI protocol, calibration and launcher-selection scaffolds compile-tested; runtime GPIOs and calibration values unassigned; hardware untested",
+    "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
     "microSD": "Configurable ESP-IDF SDSPI/FAT mount and ROM scan service; can own the shared SPI bus or attach to an existing bus; not yet called from app_main or physically tested",
     "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host test committed; ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",

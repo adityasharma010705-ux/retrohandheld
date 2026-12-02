@@ -8,7 +8,7 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; GPIOs remain unassigned and hardware runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467; namespace dispatch host tests and active upstream launcher-registration checks passed in workflow #479; Game & Watch ZIP archives are now included in launcher browser extensions; nested ZIP and .rom system-folder classification supports nested subdirectories; SD guide corrected for SPI3 storage / SPI2 display; Game & Watch ZIP extension patch and unified image passed in workflow #490"
+    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; GPIOs remain unassigned and hardware runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467; namespace dispatch host tests and active upstream launcher-registration checks passed in workflow #479; Game & Watch ZIP archives are now included in launcher browser extensions; nested ZIP and .rom system-folder classification supports nested subdirectories; SD guide corrected for SPI3 storage / SPI2 display; Game & Watch ZIP extension patch and unified image passed in workflow #490; dispatcher, input adapter and ILI9488 transport retained in the final linked image; 1,158,688-byte app image passed the 16,711,680-byte partition capacity check in #502"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
@@ -33,18 +33,20 @@
     "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated by the compile-only CI target"
   ],
   "build_validation": {
-    "workflow_run": 490,
-    "commit": "15eba3093c859751532e4940bd5794525cc066ac",
+    "workflow_run": 502,
+    "commit": "f79ea4e0c655e155e2428032e8a713812d5bbdd0",
     "host_tests": "Host tests passed in latest workflow run #446.",
     "diagnostic_firmware": "ESP32-S3 diagnostic firmware build passed in workflow #446; compile-only.",
     "idf_scaffold": "ESP-IDF scaffold build passed in workflow #446; compile-only.",
-    "retro_go_custom_target": "Unified Retro-Go custom target passed in #490, including the overlay patch that adds ZIP support to the Game & Watch launcher tab. The latest SD documentation/status commits are being revalidated in #491/#492. Compile-only; no physical board validation.",
+    "retro_go_custom_target": "Unified Retro-Go launcher/emulator image passed in #502. Link-time anchors retain the dispatcher, controller input adapter and ILI9488 transport implementation while hardware initialization remains gated. Linked image 1,158,688 bytes; retro-core partition capacity 16,711,680 bytes. No physical board validation.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 490,
-      "commit": "15eba3093c859751532e4940bd5794525cc066ac",
+      "workflow_run": 502,
+      "commit": "f79ea4e0c655e155e2428032e8a713812d5bbdd0",
       "result": "passed",
-      "scope": "unified Retro-Go image including Game & Watch ZIP launcher support; nested ROM archive host tests; namespace dispatch; SD configuration; controller, display, touch and launcher host tests; ESP-IDF scaffold and PlatformIO diagnostic build"
-    }
+      "scope": "fully linked unified Retro-Go launcher and emulator graph; input and ILI9488 transport link anchors; nested ROM archive tests; dispatcher/controller/display/touch host tests; linked app image size verified against 16MB partition"
+    },
+    "linked_app_image_size_bytes": 1158688,
+    "retro_core_partition_size_bytes": 16711680
   }
 }

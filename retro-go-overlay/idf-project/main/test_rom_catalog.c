@@ -33,7 +33,7 @@ int main(void)
     assert(rh_rom_is_supported_filename("ZELDA.GBC"));
     assert(!rh_rom_is_supported_filename(".hidden.gb"));
     assert(!rh_rom_is_supported_filename("folder/Mario.gb"));
-    assert(!rh_rom_is_supported_filename("folder\\\\Mario.gb"));
+    assert(!rh_rom_is_supported_filename("folder\\Mario.gb"));
     assert(!rh_rom_is_supported_filename("../Mario.gb"));
     assert(!rh_rom_is_supported_filename("readme.txt"));
     assert(!rh_rom_is_supported_filename(NULL));

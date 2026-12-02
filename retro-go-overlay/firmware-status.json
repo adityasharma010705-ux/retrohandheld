@@ -56,6 +56,16 @@
     "display_rgb565_conversion": {
       "status": "validated_by_ci_compile_and_host_test",
       "detail": "Retro-Go swaps RGB565 framebuffer words before the display callback, so the ILI9488 bridge consumes high-byte-first framebuffer bytes. Black/red/green/blue/white conversion assertions and full custom-target build passed in workflow #520. Physical panel output remains untested."
-    }
+    },
+    "memory_summary": {
+      "dedicated_iram_used_bytes": 16383,
+      "dedicated_iram_total_bytes": 16384,
+      "dedicated_iram_free_bytes": 1,
+      "diram_used_bytes": 154104,
+      "diram_total_bytes": 341760,
+      "diram_free_bytes": 187656,
+      "interpretation": "ESP-IDF reports a small dedicated IRAM subsection separately from combined DIRAM. The 1-byte dedicated subsection remainder is not total instruction RAM exhaustion; DIRAM has 187,656 bytes free. Inspect the linker map before changing placement or IRAM attributes."
+    },
+    "irAM_headroom_note": "Clarified: the 16,383/16,384 figure is the dedicated IRAM subsection only; DIRAM reports 187,656 bytes free. Do not treat this as one byte of total IRAM remaining."
   }
 }

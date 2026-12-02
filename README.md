@@ -63,7 +63,7 @@ No game ROM files are included. Use ROMs you legally own and are permitted to us
 ## ROM folder
 Place legally obtained ROM files in the `roms/` folder at the root of the microSD card (mounted by firmware at `/sd/roms`). The catalog scans subfolders up to four levels deep and keeps their relative paths.
 
-Supported extensions: `.gb`, `.gbc`, `.nes`, `.sms`, `.gg`, `.lnx`, and `.pce`. ZIP archives are also detected when stored in a system-named folder, for example `roms/gb/Pokemon.zip`, `roms/gbc/Zelda.zip`, `roms/nes/Contra.zip`, `roms/sms/Sonic.zip`, `roms/gg/Sonic.zip`, or `roms/pce/Bonk.zip`. No ROMs are bundled with this project.
+Supported extensions include `.gb`, `.gbc`, `.nes`, `.fc`, `.fds`, `.nsf`, `.sms`, `.sg`, `.gg`, `.lnx`, `.pce`, `.gw`, `.col`, and `.rom` (Coleco `.rom` files must be inside `roms/col/`). ZIP archives are detected in system-named folders, for example `roms/gb/Pokemon.zip`, `roms/gbc/Zelda.zip`, `roms/nes/Contra.zip`, `roms/sms/Sonic.zip`, `roms/gg/Sonic.zip`, `roms/pce/Bonk.zip`, and `roms/gw/Watch.zip`. No ROMs are bundled with this project.
 
 ### ILI9488 troubleshooting reference
 See [docs/ili9488-troubleshooting.md](docs/ili9488-troubleshooting.md) for the TFT_eSPI discussion supplied as a display-debugging reference. Its FT6236 touch controller and LilyGo pin assignments do not apply to this project's XPT2046 module and ESP32-S3 N16R8 board.

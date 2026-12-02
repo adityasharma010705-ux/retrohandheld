@@ -29,3 +29,14 @@ This is a TFT_eSPI discussion about an ESP32-S3 and 3.5-inch ILI9488 display. It
 - No hardware pin assignments are enabled by this document.
 - Do not claim display compatibility or mark the display validated until this exact module has been tested on the target ESP32-S3 N16R8 board.
 
+
+## ESP32-S3 TFT_eSPI configuration — Discussion #3752
+
+Reference:
+https://github.com/Bodmer/TFT_eSPI/discussions/3752
+
+The discussion reports an ESP32-S3 + ILI9488 TFT_eSPI crash that was resolved for one user by adding `#define USE_HSPI_PORT`. A later reply reports a working TFT_eSPI 2.5.43 configuration with MOSI GPIO11 and SCK GPIO12. Another reply explains that SPI peripherals share SCK/MOSI/MISO and use separate CS lines.
+
+This repository's PlatformIO Arduino dashboard uses TFT_eSPI, so its PlatformIO build flags now enable `USE_HSPI_PORT`. This is a software configuration choice for that TFT_eSPI path only; it does not assign GPIOs, prove physical wiring, or alter the separate ESP-IDF ILI9488 driver. The discussion's sample CS/DC/RESET/backlight pins are not copied because they belong to a different board setup.
+
+Keep the actual pin map disabled until the exact ESP32-S3 carrier and display wiring are confirmed. If the TFT_eSPI path still fails on hardware, capture the serial boot log and verify the installed TFT_eSPI version and selected SPI host before changing pins.

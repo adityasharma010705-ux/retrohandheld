@@ -46,6 +46,8 @@
 #define RG_GPIO_BTN_R3 (-1)
 #define RG_GPIO_BTN_START (-1)
 #define RG_GPIO_BTN_SELECT (-1)
+#define RG_GPIO_BTN_VOLUME_DOWN (-1)
+#define RG_GPIO_BTN_VOLUME_UP (-1)
 #define RG_ADC_JOYSTICK_LX (-1)
 #define RG_ADC_JOYSTICK_LY (-1)
 #define RG_ADC_JOYSTICK_RX (-1)

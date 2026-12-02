@@ -22,6 +22,10 @@ int main(void)
     }
     assert(rh_pcf8574_levels_to_buttons(0xFE, 0xFD) ==
            (RH_BUTTON_UP | RH_BUTTON_L2));
+    /* A failed expander releases only its own eight buttons. */
+    assert(rh_pcf8574_samples_to_buttons(0xFE, 0, 0xFD, 1) == RH_BUTTON_L2);
+    assert(rh_pcf8574_samples_to_buttons(0xFE, 1, 0xFD, 0) == RH_BUTTON_UP);
+    assert(rh_pcf8574_samples_to_buttons(0x00, 0, 0x00, 0) == 0);
     assert(rh_pcf8574_levels_to_buttons(0x00, 0x00) ==
            (RH_BUTTON_UP | RH_BUTTON_DOWN | RH_BUTTON_LEFT |
             RH_BUTTON_RIGHT | RH_BUTTON_A | RH_BUTTON_B |

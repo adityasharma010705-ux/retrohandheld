@@ -17,7 +17,7 @@
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
     "audio": "MAX98357A uses Retro-Go's built-in external I2S DAC driver (RG_AUDIO_USE_EXT_DAC=1) with target BCLK/WS/DATA macros; GPIOs remain unassigned and speaker output untested",
     "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go display callback table wired and RG_SCREEN_DRIVER=2 selected by overlay; GPIOs unassigned, runtime hardware initialization disabled, physical panel untested",
-    "launcher": "Upstream Retro-Go launcher main/UI/application/browser sources and GUI component are included in the target build; app_main renamed and gated behind RH_HARDWARE_WIRING_CONFIRMED; launcher runtime not yet executed on hardware"
+    "launcher": "Upstream Retro-Go launcher main/UI/application/browser sources are included in the target build and link against the existing Retro-Go component APIs; app_main is renamed and gated behind RH_HARDWARE_WIRING_CONFIRMED; launcher runtime not yet hardware validated"
   },
   "gpio_assigned": false,
   "hardware_flash_allowed": false,

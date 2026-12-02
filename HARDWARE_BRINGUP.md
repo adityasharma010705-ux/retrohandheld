@@ -6,7 +6,7 @@ This repository is being prepared for an ESP32-S3 N16R8 handheld with a 480x320 
 
 Do not connect modules using guessed GPIO numbers. The board's exact variant, module pinout, display breakout circuitry, and the actual wiring determine safe assignments. Keep all values in `include/pinmap.h` at `-1` until the physical connections are chosen and reviewed.
 
-The touchscreen controller is not identified from the available information. The ILI9488 is the display controller; it does not identify the touch controller. Keep touch disabled until its chip marking is known.
+The touchscreen controller is identified as XPT2046 from the user's module information. The ILI9488 is the display controller; it is separate from the XPT2046 touch controller. The XPT2046 driver and SPI attachment code are present, but keep touch runtime disabled until the shared SPI wiring, chip-select/IRQ GPIOs, and coordinate calibration are verified.
 
 The I/O expander part number is also unconfirmed. The earlier description "PCF8947" is not enough to select a driver or I2C address. Do not assume PCF8574. Identify the marking on the chip/module first.
 

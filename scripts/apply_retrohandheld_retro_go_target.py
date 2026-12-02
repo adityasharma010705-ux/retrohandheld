@@ -62,6 +62,7 @@ def main() -> None:
     registrations = re.findall(
         r'application\([^\n]*?,\s*"([^"]+)"\s*,[^\n]*?,\s*"([^"]+)"\s*,',
         applications_c.read_text(encoding="utf-8"),
+        re.MULTILINE,
     )
     core_names = {name for name, partition in registrations if partition == "retro-core"}
     expected_core_names = {"nes", "snes", "gb", "gbc", "gw", "sms", "gg", "col", "pce", "lnx"}

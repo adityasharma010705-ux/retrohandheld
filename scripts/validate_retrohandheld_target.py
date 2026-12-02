@@ -67,6 +67,9 @@ assert '#include "retrohandheld_input_adapter.h"' in app_main_source
 assert "s_input_init_entry)(void) = rh_retrohandheld_input_init" in app_main_source
 assert "s_input_deinit_entry)(void) = rh_retrohandheld_input_deinit" in app_main_source
 assert "s_input_read_entry)(void) = rh_retrohandheld_input_read" in app_main_source
+assert '#include "ili9488_spi_espidf.h"' in app_main_source
+assert "s_display_adapter_init_entry" in app_main_source
+assert "s_display_init_entry" in app_main_source
 
 # SD storage is owned by Retro-Go in the unified firmware; never mount it twice.
 target_config = (ROOT / "retro-go-overlay/target/retrohandheld/config.h").read_text()

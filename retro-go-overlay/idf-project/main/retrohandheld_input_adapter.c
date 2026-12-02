@@ -205,10 +205,8 @@ uint32_t rh_retrohandheld_input_read(void)
      * transient I2C error, and prevents stale pressed bits being replayed. */
     const int expander1_ok = rh_pcf8574_read(&s_expander1, &levels1) == 0;
     const int expander2_ok = rh_pcf8574_read(&s_expander2, &levels2) == 0;
-    if (expander1_ok || expander2_ok)
-        buttons |= rh_pcf8574_levels_to_buttons(
-            expander1_ok ? levels1 : 0xFF,
-            expander2_ok ? levels2 : 0xFF);
+    buttons |= rh_pcf8574_samples_to_buttons(
+        levels1, expander1_ok, levels2, expander2_ok);
     if (gpio_get_level(s_volume_pins[0]) == 0)
         buttons |= RH_BUTTON_VOLUME_DOWN;
     if (gpio_get_level(s_volume_pins[1]) == 0)

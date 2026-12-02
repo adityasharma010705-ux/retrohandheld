@@ -8,7 +8,7 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; GPIOs remain unassigned and hardware runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467"
+    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; GPIOs remain unassigned and hardware runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467; namespace dispatch host tests and active upstream launcher-registration checks passed in workflow #479"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
@@ -22,7 +22,6 @@
   "gpio_assigned": false,
   "hardware_flash_allowed": false,
   "release_blockers": [
-    "pass the namespace-dispatcher regression build, then verify launcher-to-game and game-to-launcher reboot flow, SD ROM loading, display/input/audio, and real board operation; GPIO wiring remains unconfirmed",
     "ILI9488 SPI display runtime initialization and shared-bus wiring validation",
     "XPT2046 SPI GPIO assignment, calibration and physical validation",
     "microSD runtime activation and physical ROM/save validation",
@@ -38,13 +37,13 @@
     "host_tests": "Host tests passed in latest workflow run #446.",
     "diagnostic_firmware": "ESP32-S3 diagnostic firmware build passed in workflow #446; compile-only.",
     "idf_scaffold": "ESP-IDF scaffold build passed in workflow #446; compile-only.",
-    "retro_go_custom_target": "Unified launcher/emulator image passed ESP-IDF compile in workflow #467. Namespace dispatcher was refactored into a host-testable module; workflow #479 validates the refactor and upstream registration consistency. No physical board validation.",
+    "retro_go_custom_target": "Unified launcher/emulator image passed ESP-IDF compile in #479. Namespace mapping host tests and active upstream registration consistency checks passed. GPIOs remain unassigned; hardware runtime is gated.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
       "workflow_run": 479,
       "commit": "82292d5bad31a03107576de0ecc4b608830908d8",
-      "result": "in progress",
-      "scope": "testable namespace-to-core dispatcher, host unit tests, upstream active launcher-registration consistency check; unified ESP-IDF build previously passed in #467"
+      "result": "passed",
+      "scope": "unified Retro-Go image; unit-tested namespace routing; active upstream launcher registrations checked against the one retro-core partition; ESP-IDF build, host tests and standalone scaffold passed"
     }
   }
 }

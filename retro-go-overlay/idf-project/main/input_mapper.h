@@ -20,12 +20,10 @@ enum {
     RH_BUTTON_R1     = 1u << 12,
     RH_BUTTON_R2     = 1u << 13,
     RH_BUTTON_L3     = 1u << 14,
-    RH_BUTTON_R3     = 1u << 15
+    RH_BUTTON_R3     = 1u << 15,
+    RH_BUTTON_VOLUME_DOWN = 1u << 16,
+    RH_BUTTON_VOLUME_UP   = 1u << 17
 };
 
-/* Converts newly pressed button edges into launcher actions.
- * Priority is deterministic for simultaneous presses; no GPIO assumptions. */
 int rh_input_map_edges(uint32_t pressed_edges, rh_launcher_input_t *out);
-
-/* Convert the 4x4 matrix scan bitmap to the shared logical button bitmask. */
 uint32_t rh_button_matrix_to_buttons(uint16_t matrix_pressed);

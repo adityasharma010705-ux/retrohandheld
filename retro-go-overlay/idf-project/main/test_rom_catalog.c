@@ -2,6 +2,20 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static void make_file(const char *dir, const char *name)
+{
+    char path[256];
+    snprintf(path, sizeof(path), "%s/%s", dir, name);
+    FILE *file = fopen(path, "w");
+    assert(file != NULL);
+    fputs("test", file);
+    fclose(file);
+}
 
 int main(void)
 {
@@ -22,6 +36,37 @@ int main(void)
     assert(!rh_rom_is_supported_filename("readme.txt"));
     assert(!rh_rom_is_supported_filename(NULL));
     assert(rh_rom_system_name(RH_ROM_SYSTEM_NES)[0] == 'N');
+
+    char temp[] = "/tmp/rh-roms-XXXXXX";
+    char *dir = mkdtemp(temp);
+    assert(dir != NULL);
+    make_file(dir, "Mario.gb");
+    make_file(dir, "Zelda.GBC");
+    make_file(dir, "notes.txt");
+    make_file(dir, ".hidden.nes");
+    assert(mkdir((char [256]){0}, 0700) == -1); /* invalid path is ignored */
+
+    rh_rom_entry_t entries[4];
+    const size_t found = rh_rom_catalog_scan(dir, entries, 4);
+    assert(found == 2);
+    int saw_gb = 0, saw_gbc = 0;
+    for (size_t i = 0; i < found; ++i) {
+        if (strcmp(entries[i].filename, "Mario.gb") == 0 &&
+            entries[i].system == RH_ROM_SYSTEM_GB) saw_gb = 1;
+        if (strcmp(entries[i].filename, "Zelda.GBC") == 0 &&
+            entries[i].system == RH_ROM_SYSTEM_GBC) saw_gbc = 1;
+    }
+    assert(saw_gb && saw_gbc);
+    assert(rh_rom_catalog_scan(dir, entries, 1) == 1);
+    assert(rh_rom_catalog_scan(dir, entries, 0) == 0);
+
+    char path[256];
+    const char *files[] = {"Mario.gb", "Zelda.GBC", "notes.txt", ".hidden.nes"};
+    for (size_t i = 0; i < sizeof(files) / sizeof(files[0]); ++i) {
+        snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
+        unlink(path);
+    }
+    rmdir(dir);
     puts("ROM catalog tests passed");
     return 0;
 }

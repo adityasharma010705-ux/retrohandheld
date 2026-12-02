@@ -10,12 +10,12 @@ This repository now contains a **compile-tested unified Retro-Go firmware target
 - 480×320 SPI TFT, ILI9488
 - Touch controller: XPT2046 identified; SPI driver scaffold added, runtime disabled until wiring is confirmed
 - Separate SPI microSD module (reference design with 74LVC125A level-shifter/buffer and onboard regulator; exact module VCC and board revision must be verified)
-- Direct 4×4 button matrix (no I/O expander required; one diode per switch)
+- Two PCF8574T 8-bit I²C expanders for 16 active-low buttons; VOL+/VOL− remain direct ESP32-S3 inputs
 - Two independent analog joystick modules (4 ADC signals)
 - MAX98357 I2S amplifier with configurable ESP-IDF transmit adapter (not initialized)
 
 ## Safety: do not flash the hardware yet
-All GPIO values in `include/pinmap.h` are deliberately set to `-1`. Confirm your exact board pinout and display breakout before assigning GPIOs. Some ESP32-S3 GPIOs are reserved or have board-specific constraints. The TFT dimensions/rotation may also need adjustment.
+All peripheral GPIO values in the target configuration are deliberately set to `-1`. Confirm your exact board pinout and display breakout before assigning GPIOs. Some ESP32-S3 GPIOs are reserved or have board-specific constraints. The TFT dimensions/rotation may also need adjustment.
 
 ## Build
 GitHub Actions validates the PlatformIO diagnostic build, standalone ESP-IDF scaffold, host tests, and pinned Retro-Go custom target. The Retro-Go target uses ESP-IDF 5.3.2 and the pinned upstream commit in `retro-go-overlay/upstream.json`. A successful CI build proves compilation only; it does not prove the board boots or runs games.
@@ -25,7 +25,7 @@ GitHub Actions validates the PlatformIO diagnostic build, standalone ESP-IDF sca
 - RetroHandheld 480×320 display dashboard preview (once TFT SPI pin mapping is safely configured)
 - Configurable ESP-IDF SDSPI/FAT mount and ROM-folder scan service added; remains inactive until actual module voltage and GPIO wiring are verified
 - Configurable ESP-IDF ADC1 adapter for both joysticks (four axes); channels and calibration remain unassigned
-- Direct 4×4 button matrix scanner and configurable ESP-IDF GPIO adapter (no I/O expander), logical mapper, and shared debounce/edge runtime
+- Dual PCF8574T I²C input driver and 16-button mapping; two direct volume inputs with edge debounce. GPIOs remain disabled pending final pin allocation
 
 ## Firmware integration: Retro-Go
 The custom `retrohandheld` target integrates the upstream Retro-Go launcher and GB/GBC, NES, SMS/Game Gear, PC Engine, Game & Watch, Lynx, and SNES frontends into one `retro-core` app image. A boot dispatcher selects the launcher or emulator using Retro-Go’s saved application namespace. The single 16 MB factory app partition avoids relying on unavailable second app partitions. CI also host-tests the namespace routing and launcher registration consistency. This architecture is compile-tested, but boot-to-launcher/game switching still needs physical validation.
@@ -42,14 +42,14 @@ The custom `retrohandheld` target integrates the upstream Retro-Go launcher and 
 
 ## Peripheral integration notes
 - [SPI microSD and ROM storage](docs/sd-card-spi-integration.md)
-- [Direct 4×4 button matrix](docs/button-matrix-integration.md)
+- [Dual PCF8574T button expanders](docs/pcf8574t-button-expander.md)
 - [MAX98357 I2S audio](docs/audio-max98357.md)
 - [Dual joystick ADC and axis mapping](docs/joystick-adc-integration.md)
 
 ## Planned work
 - Confirm board, TFT and touch controller pinout
 - Hardware diagnostics (screen, touch, SD, joystick calibration)
-- Button mapping/debounce
+- Validate PCF8574T wiring, I²C addresses, button mapping and debounce
 - MAX98357 I2S audio test
 - ROM browser and storage layout
 - Confirm board, display, touch, SD and controller wiring before enabling peripheral runtime

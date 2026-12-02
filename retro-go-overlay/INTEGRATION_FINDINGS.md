@@ -4,7 +4,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 
 ## Confirmed source architecture
 - Retro-Go is an ESP-IDF component registered from `components/retro-go/CMakeLists.txt`.
-- The emulator application entry point is `retro-core/main/main.c`; it calls `rg_system_init(AUDIO_SAMPLE_RATE, NULL, NULL)`, dispatches by the configured app namespace, and falls through to the launcher only when no emulator namespace matches.
+- The emulator application entry point is `retro-core/main/main.c`; it calls `rg_system_init(AUDIO_SAMPLE_RATE, NULL, NULL)`, dispatches by the configured app namespace, and falls through to the launcher only when no emulator namespace matches. The custom target now compiles the GB/GBC, NES, SMS/Game Gear, PC Engine, Atari Lynx, and Game & Watch frontend sources and their core components.
 - The upstream `retro-core/main/main_launcher.c` is currently a stub that calls `rg_system_exit()`; the actual launcher is a separate component at `retro-core/components/launcher` and is not part of the custom target's current ESP-IDF project.
 - The Retro-Go input API is a 14-key bitmask (`RG_KEY_UP/DOWN/LEFT/RIGHT/SELECT/START/MENU/OPTION/A/B/X/Y/L/R`). The project's dual-stick plus 4x4 matrix pipeline is now attached through a target-specific `rg_input.c` hook and maps its logical buttons into the 14-key mask; physical polling remains disabled until the wiring flag and pin/channel map are verified.
 - Retro-Go's display API uses a driver callback table and RGB565 frame buffers. The custom ILI9488 bridge converts transfers to RGB666 for the panel.

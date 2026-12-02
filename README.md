@@ -26,7 +26,7 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 - PlatformIO ESP32-S3 Arduino build configuration
 - RetroHandheld 480×320 display dashboard preview (once TFT SPI pin mapping is safely configured)
 - Configurable ESP-IDF SDSPI/FAT mount and ROM-folder scan service added; remains inactive until actual module voltage and GPIO wiring are verified
-- Serial analog joystick readings when ADC pins are assigned
+- Configurable ESP-IDF ADC1 adapter for both joysticks (four axes); channels and calibration remain unassigned
 - Direct 4×4 button matrix scanner and configurable ESP-IDF GPIO adapter (no I/O expander), logical mapper, and shared debounce/edge runtime
 
 ## Firmware direction: Retro-Go port

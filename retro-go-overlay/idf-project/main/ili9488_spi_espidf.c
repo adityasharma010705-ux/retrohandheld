@@ -189,14 +189,15 @@ int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t co
         return ESP_ERR_INVALID_ARG;
 
     /* ILI9488 4-wire SPI uses RGB666: expand each native RGB565 word to
-       three wire-order bytes before sending it to the panel. */
+       three wire-order bytes before sending it to the panel. Retro-Go's
+       display pipeline has already byte-swapped each RGB565 word. */
     const size_t max_pixels = adapter->pixel_buffer_bytes / 3;
     size_t offset = 0;
     while (offset < count) {
         const size_t remaining = count - offset;
         const size_t chunk = remaining > max_pixels ? max_pixels : remaining;
         uint8_t *out = adapter->pixel_buffer;
-        rh_ili9488_rgb565_to_rgb666(pixels + offset, out, chunk);
+        rh_ili9488_rgb565_be_to_rgb666((const uint8_t *)pixels + offset * 2, out, chunk);
 
         esp_err_t result = gpio_set_level(adapter->config.dc_gpio, 1);
         if (result != ESP_OK)

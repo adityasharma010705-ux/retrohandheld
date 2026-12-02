@@ -33,16 +33,16 @@
     "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated by the compile-only CI target"
   ],
   "build_validation": {
-    "workflow_run": 527,
-    "commit": "696b08f54371e0e5349cebd3c2013e15a4917bc7",
-    "host_tests": "All host tests passed in workflow #520, including controller, joystick, display protocol, XPT2046 protocol/calibration and touch-to-launcher integration tests.",
-    "diagnostic_firmware": "ESP-IDF diagnostic firmware build passed in workflow #520; compile-only.",
-    "idf_scaffold": "ESP-IDF scaffold build passed in workflow #520; compile-only.",
-    "retro_go_custom_target": "Unified Retro-Go target passed in #520. Linked retrohandheld.bin is 1,158,688 bytes against the 16,711,680-byte retro-core partition (93% free). Corrected high-byte-first RGB565-to-RGB666 conversion is included. Compile-only; no physical board validation.",
+    "workflow_run": 529,
+    "commit": "5fa65c3af5a4b20c343ff80976439a63c19bee9a",
+    "host_tests": "All host tests passed in the latest successful CI checkpoint #529; earlier detailed test coverage includes controller, joystick, display protocol, XPT2046 protocol/calibration and touch-to-launcher integration tests.",
+    "diagnostic_firmware": "ESP-IDF diagnostic firmware build passed in the latest successful CI checkpoint #529; compile-only.",
+    "idf_scaffold": "ESP-IDF scaffold build passed in the latest successful CI checkpoint #529; compile-only.",
+    "retro_go_custom_target": "Unified Retro-Go target passed in #529. Linked image sizing and memory figures are from the detailed #525 artifact review; compile-only, no physical board validation.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 527,
-      "commit": "696b08f54371e0e5349cebd3c2013e15a4917bc7",
+      "workflow_run": 529,
+      "commit": "5fa65c3af5a4b20c343ff80976439a63c19bee9a",
       "result": "passed",
       "scope": "all three CI jobs (retro-go custom target, ESP-IDF scaffold, and compile) completed successfully; compile-only, no physical hardware validation"
     },

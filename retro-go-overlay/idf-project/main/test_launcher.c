@@ -56,5 +56,8 @@ int main(void)
     rh_launcher_get_view(NULL, &view);
     rh_launcher_get_view(&s, NULL);
     assert(rh_launcher_menu_label((rh_launcher_menu_t)99)[0] == 'U');
+    rh_rom_entry_t many_roms[RH_LAUNCHER_MAX_ROMS + 1] = {0};
+    rh_launcher_set_roms(&s, many_roms, RH_LAUNCHER_MAX_ROMS + 1);
+    assert(s.rom_count == RH_LAUNCHER_MAX_ROMS);
     return 0;
 }

@@ -11,9 +11,11 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
     # The custom Retro-Go component compiles the ILI9488 core/adapter from its drivers/display directory.
     idf_component_register(SRCS "app_main.c" "launcher.c" "ui_renderer.c" "xpt2046_spi_espidf.c" "sd_card_spi_espidf.c"
                          "${RG_CORE_MAIN}/main_gbc.c" "${RG_CORE_MAIN}/main_nes.c"
+                         "${RG_CORE_MAIN}/main_sms.c" "${RG_CORE_MAIN}/main_pce.c"
+                         "${RG_CORE_MAIN}/main_gw.c" "${RG_CORE_MAIN}/main_lynx.cpp"
                          ${RH_INPUT_SOURCES}
                          INCLUDE_DIRS "." "${RG_CORE_MAIN}" "${RH_TARGET_INCLUDE_DIR}"
-                         REQUIRES driver esp_adc spi_flash fatfs sdmmc retro-go gnuboy nofrendo)
+                         REQUIRES driver esp_adc spi_flash fatfs sdmmc retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE RETRO_GO=1 RG_TARGET_RETROHANDHELD=1)
 else()
     # Standalone scaffold CI compiles the portable driver locally without upstream.

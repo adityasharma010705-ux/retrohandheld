@@ -4,7 +4,7 @@
 #include "retrohandheld_input_map.h"
 
 #if RH_HARDWARE_WIRING_CONFIRMED
-#include "direct_buttons_espidf.h"
+#include "pcf8574_espidf.h"
 #include "joystick_adc_espidf.h"
 #include "joystick_axes.h"
 #include "joystick_mapper.h"
@@ -54,7 +54,8 @@ static uint32_t touch_read_buttons(void)
                                          RG_SCREEN_WIDTH, RG_SCREEN_HEIGHT);
 }
 
-static rh_direct_buttons_t s_buttons;
+static rh_pcf8574_t s_expander1, s_expander2;
+static gpio_num_t s_volume_pins[2];
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
 static int s_ready;
 static uint32_t s_volume_candidate;
@@ -103,13 +104,8 @@ static void handle_volume_button_edges(uint32_t buttons)
 void rh_retrohandheld_input_init(void)
 {
 #if RH_HARDWARE_WIRING_CONFIRMED
-    const gpio_num_t pins[RH_DIRECT_BUTTON_COUNT] = {
-        RG_GPIO_BTN_UP, RG_GPIO_BTN_DOWN, RG_GPIO_BTN_LEFT, RG_GPIO_BTN_RIGHT,
-        RG_GPIO_BTN_A, RG_GPIO_BTN_B, RG_GPIO_BTN_X, RG_GPIO_BTN_Y,
-        RG_GPIO_BTN_L1, RG_GPIO_BTN_L2, RG_GPIO_BTN_R1, RG_GPIO_BTN_R2,
-        RG_GPIO_BTN_L3, RG_GPIO_BTN_R3, RG_GPIO_BTN_START, RG_GPIO_BTN_SELECT,
-        RG_GPIO_BTN_VOLUME_DOWN, RG_GPIO_BTN_VOLUME_UP
-    };
+    s_volume_pins[0] = RG_GPIO_BTN_VOLUME_DOWN;
+    s_volume_pins[1] = RG_GPIO_BTN_VOLUME_UP;
     const adc_channel_t channels[4] = {
         RG_ADC_JOYSTICK_LX, RG_ADC_JOYSTICK_LY,
         RG_ADC_JOYSTICK_RX, RG_ADC_JOYSTICK_RY
@@ -120,11 +116,35 @@ void rh_retrohandheld_input_init(void)
     s_volume_candidate = 0;
     s_volume_stable = 0;
     s_volume_candidate_samples = 0;
-    if (rh_direct_buttons_init(&s_buttons, pins) != 0)
+    if (s_volume_pins[0] < 0 || s_volume_pins[1] < 0 ||
+        s_volume_pins[0] == s_volume_pins[1] ||
+        RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0)
         return;
-    if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK)
-    {
-        rh_direct_buttons_deinit(&s_buttons);
+
+    const gpio_config_t volume_cfg = {
+        .pin_bit_mask = (UINT64_C(1) << (unsigned)s_volume_pins[0]) |
+                        (UINT64_C(1) << (unsigned)s_volume_pins[1]),
+        .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE
+    };
+    if (gpio_config(&volume_cfg) != ESP_OK)
+        return;
+
+    if (rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
+                        RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
+                        RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) != 0)
+        return;
+    if (rh_pcf8574_init(&s_expander2, RG_PCF8574_I2C_PORT,
+                        RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
+                        RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) != 0) {
+        rh_pcf8574_deinit(&s_expander1);
+        return;
+    }
+    if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK) {
+        rh_pcf8574_deinit(&s_expander1);
+        rh_pcf8574_deinit(&s_expander2);
         return;
     }
     s_ready = 1;
@@ -136,7 +156,10 @@ void rh_retrohandheld_input_deinit(void)
 #if RH_HARDWARE_WIRING_CONFIRMED
     if (s_adc.initialized)
         (void)rh_joystick_adc_deinit(&s_adc);
-    rh_direct_buttons_deinit(&s_buttons);
+    rh_pcf8574_deinit(&s_expander1);
+    rh_pcf8574_deinit(&s_expander2);
+    (void)gpio_reset_pin(s_volume_pins[0]);
+    (void)gpio_reset_pin(s_volume_pins[1]);
     if (s_touch_ready) {
         (void)rh_xpt2046_espidf_detach(&s_touch_device);
         s_touch_ready = 0;
@@ -155,8 +178,25 @@ uint32_t rh_retrohandheld_input_read(void)
         return 0;
 
     uint32_t buttons = 0;
-    if (rh_direct_buttons_read(&s_buttons, &buttons) != 0)
+    uint8_t levels1 = 0xFF, levels2 = 0xFF;
+    if (rh_pcf8574_read(&s_expander1, &levels1) != 0 ||
+        rh_pcf8574_read(&s_expander2, &levels2) != 0)
         return 0;
+
+    static const uint32_t expander_bits[16] = {
+        RH_BUTTON_UP, RH_BUTTON_DOWN, RH_BUTTON_LEFT, RH_BUTTON_RIGHT,
+        RH_BUTTON_A, RH_BUTTON_B, RH_BUTTON_X, RH_BUTTON_Y,
+        RH_BUTTON_L1, RH_BUTTON_L2, RH_BUTTON_R1, RH_BUTTON_R2,
+        RH_BUTTON_L3, RH_BUTTON_R3, RH_BUTTON_START, RH_BUTTON_SELECT
+    };
+    for (unsigned i = 0; i < 8; ++i) {
+        if (!(levels1 & (1u << i))) buttons |= expander_bits[i];
+        if (!(levels2 & (1u << i))) buttons |= expander_bits[i + 8];
+    }
+    if (gpio_get_level(s_volume_pins[0]) == 0)
+        buttons |= RH_BUTTON_VOLUME_DOWN;
+    if (gpio_get_level(s_volume_pins[1]) == 0)
+        buttons |= RH_BUTTON_VOLUME_UP;
 
     handle_volume_button_edges(buttons);
     buttons |= touch_read_buttons();

@@ -45,6 +45,9 @@ rh_rom_system_t rh_rom_classify_path(const char *path)
             if (name_len == 2 && equals_ci_n(parent, "gb", 2)) return RH_ROM_SYSTEM_GB;
             if (name_len == 3 && equals_ci_n(parent, "gbc", 3)) return RH_ROM_SYSTEM_GBC;
             if (name_len == 3 && equals_ci_n(parent, "nes", 3)) return RH_ROM_SYSTEM_NES;
+            if (name_len == 3 && equals_ci_n(parent, "sms", 3)) return RH_ROM_SYSTEM_SMS;
+            if (name_len == 2 && equals_ci_n(parent, "gg", 2)) return RH_ROM_SYSTEM_GG;
+            if (name_len == 3 && equals_ci_n(parent, "pce", 3)) return RH_ROM_SYSTEM_PCE;
         }
         return RH_ROM_SYSTEM_UNKNOWN;
     }

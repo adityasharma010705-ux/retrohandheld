@@ -10,6 +10,8 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 
 ## Proposed allocation
 
+The TFT CS/DC/RESET candidate assignments below are aligned with `docs/first-display-wiring.md`. They remain proposals only; do not wire or enable firmware from this table until the physical board and display silkscreens are verified.
+
 | Function | ESP32 GPIO | Notes |
 |---|---:|---|
 | Display/touch SPI2 SCK | 12 | Candidate only: TFT SCK + XPT2046 T_CLK; display uses SPI2_HOST |
@@ -17,9 +19,9 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 | Display/touch SPI2 MISO | 13 | Candidate only: XPT2046 T_DO; verify whether TFT SDO is routed |
 | Separate microSD SPI3 SCK/MOSI/MISO | Unassigned | Required by current Retro-Go target configuration; do not share the SPI2 GPIOs above |
 
-| TFT DC / A0 | 10 | Display data/command |
-| TFT RESET | 9 | Display reset |
-| TFT CS | 8 | Display chip select |
+| TFT CS | 10 | Display chip select; matches `docs/first-display-wiring.md` |
+| TFT RESET | 8 | Display reset; matches `docs/first-display-wiring.md` |
+| TFT DC / A0 | 9 | Display data/command; matches `docs/first-display-wiring.md` |
 | XPT2046 T_CS | 7 | Touch chip select, separate from TFT CS |
 | XPT2046 T_IRQ | 6 | Optional touch interrupt |
 | Left joystick X | 1 | ADC1 input |

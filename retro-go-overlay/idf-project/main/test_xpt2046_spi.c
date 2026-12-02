@@ -10,8 +10,9 @@ static int fake_read(void *ctx, uint8_t command, uint16_t *sample)
     if (f->fail) return -1;
     unsigned i = f->calls++;
     assert(i < 4);
-    assert(command == (uint8_t[]){RH_XPT2046_CMD_X, RH_XPT2046_CMD_Y,
-                                  RH_XPT2046_CMD_Z1, RH_XPT2046_CMD_Z2}[i]);
+    static const uint8_t expected[4] = {RH_XPT2046_CMD_X, RH_XPT2046_CMD_Y,
+                                        RH_XPT2046_CMD_Z1, RH_XPT2046_CMD_Z2};
+    assert(command == expected[i]);
     *sample = f->values[i];
     return 0;
 }

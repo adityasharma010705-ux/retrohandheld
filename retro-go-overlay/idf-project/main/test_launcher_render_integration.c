@@ -74,5 +74,9 @@ int main(void)
     assert(rh_ui_render(&view, &ops, 480, 320) == 0);
     assert(strcmp(display.last_text, "zelda.gb") == 0);
     assert(display.saw_selected_color);
+    input.actions = RH_BUTTON_A;
+    assert(rh_launcher_controller_apply(&launcher, &input) == 1);
+    const rh_rom_entry_t *launch = rh_launcher_consume_launch_request(&launcher);
+    assert(launch && strcmp(launch->filename, "zelda.gb") == 0);
     return 0;
 }

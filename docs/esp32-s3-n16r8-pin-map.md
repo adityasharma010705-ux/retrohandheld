@@ -23,7 +23,7 @@ The TFT CS/DC/RESET candidate assignments below are aligned with `docs/first-dis
 | TFT RESET | 8 | Display reset; matches `docs/first-display-wiring.md` |
 | TFT DC / A0 | 9 | Display data/command; matches `docs/first-display-wiring.md` |
 | XPT2046 T_CS | 7 | Touch chip select, separate from TFT CS |
-| XPT2046 T_IRQ | 6 | Optional touch interrupt |
+| XPT2046 T_IRQ | Unconnected | Optional; polling is used, freeing GPIO6 for I²C |
 | Left joystick X | 1 | ADC1 input |
 | Left joystick Y | 2 | ADC1 input |
 | Right joystick X | 4 | ADC1 input |
@@ -31,13 +31,18 @@ The TFT CS/DC/RESET candidate assignments below are aligned with `docs/first-dis
 | MAX98357 BCLK | 15 | I2S bit clock |
 | MAX98357 LRC/WS | 16 | I2S word select |
 | MAX98357 DIN | 17 | I2S data out from ESP32 |
-| External microSD CS | 21 | Candidate only; separate SPI3 bus, with SCK/MOSI/MISO still unassigned |
+| External microSD CS | 21 | Provisional separate-SPI3 chip select |
+| PCF8574T SDA | 6 | Provisional I²C bus pin; XPT2046 IRQ is not connected |
+| PCF8574T SCL | 18 | Provisional I²C bus pin |
+| VOLUME_DOWN | 41 | Provisional active-low direct input; JTAG-capable pin |
+| VOLUME_UP | 42 | Provisional active-low direct input; JTAG-capable pin |
+
 
 ## Button GPIO expansion decision
 
 The requested button harness uses one common ground rail and one independent signal wire per button. A row/column matrix is not electrically equivalent: matrix switches connect row and column nets rather than each switch sharing the same common GND. Do not use the matrix wiring diagram below for the requested harness.
 
-The 18 independent button signals plus the display, touch, separate SD bus, I2S audio and four joystick ADC axes exceed the practical GPIO budget of this board. See [GPIO budget and button expansion](gpio-budget-and-button-expansion.md). The selected architecture is two PCF8574T 8-bit I2C expanders for sixteen buttons, with VOL− and VOL+ on two direct ESP32 GPIO inputs. Expander #1 P0–P7: UP, DOWN, LEFT, RIGHT, A, B, X, Y. Expander #2 P0–P7: L1, L2, R1, R2, L3, R3, START, SELECT. Set distinct 7-bit I2C addresses, for example 0x20 and 0x21, using A0–A2. Both modules share 3.3 V, GND, SDA and SCL; all switches retain individual signal wires and one common ground rail. The two direct volume GPIOs and the I2C bus pins still need to be reconciled with the complete peripheral pin allocation before firmware is enabled.
+The 18 independent button signals plus the display, touch, separate SD bus, I2S audio and four joystick ADC axes exceed the practical GPIO budget of this board. See [GPIO budget and button expansion](gpio-budget-and-button-expansion.md). The selected architecture is two PCF8574T 8-bit I2C expanders for sixteen buttons, with VOL− and VOL+ on two direct ESP32 GPIO inputs. Expander #1 P0–P7: UP, DOWN, LEFT, RIGHT, A, B, X, Y. Expander #2 P0–P7: L1, L2, R1, R2, L3, R3, START, SELECT. Set distinct 7-bit I2C addresses, for example 0x20 and 0x21, using A0–A2. Both modules share 3.3 V, GND, SDA and SCL; all switches retain individual signal wires and one common ground rail. A complete provisional allocation is now listed below. It consumes GPIO38–GPIO42, so it gives up the board's JTAG pins; if JTAG debugging is required, this allocation must be redesigned rather than silently accepted. GPIO14 is not visibly broken out on the supplied carrier and is not used.
 
 The existing 4×4 matrix scanner remains in the repository for software tests or a future alternative harness only. It is not the selected wiring plan and is not enabled by the firmware.
 
@@ -50,7 +55,7 @@ The user has confirmed that storage will use the separate external microSD SPI m
 The selected module reference image shows a 74LVC125A buffer/level-shifter IC and a voltage-regulator IC, with pins labelled CS, SCK, MOSI, MISO, VCC and GND. The supplied product image appears to match this design; the actual physical board and its markings still need to be checked before wiring.
 
 - The current Retro-Go target assigns the display to SPI2_HOST and storage to SPI3_HOST. The XPT2046 may share the display's SPI2 bus if the actual TFT breakout routes it that way.
-- The separate microSD module must use SPI3's own SCK, MOSI and MISO GPIOs plus its own CS. GPIO21 is only a candidate CS; all SPI3 pins remain unassigned pending board-header and wiring verification.
+- The provisional SPI3 allocation is SCK=GPIO38, MOSI=GPIO40, MISO=GPIO39 and CS=GPIO21. The actual SD module and carrier header still need physical verification before wiring.
 - Do not wire the microSD module to the proposed display/touch SPI2 clock/data pins based on this candidate map. The older shared-SPI wording was inconsistent with the current target configuration.
 - The regulator and 74LVC125A circuitry do not mean arbitrary supply voltage is safe. Confirm the module's specified VCC range and exact board revision. ESP32 GPIO must remain at 3.3 V logic and must never receive 5 V.
 - Connect common GND. Do not connect the TFT's onboard SD socket in parallel unless its CS and SPI routing are positively identified; the separate SD module is the planned storage device.
@@ -68,7 +73,7 @@ The selected module reference image shows a 74LVC125A buffer/level-shifter IC an
 
 ## Next hardware evidence needed
 
-A clear photo of the actual separate microSD module is still needed to verify that its ICs and pin labels match the reference image. Confirm the MAX98357 breakout supply before powering it.
+A clear photo of the actual separate microSD module is still needed to verify its ICs and pin labels. Confirm the MAX98357 breakout supply before powering it. Also confirm whether sacrificing GPIO38–GPIO42 (JTAG) is acceptable before using this provisional map.
 
 ## Matrix-to-firmware mapping
 

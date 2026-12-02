@@ -11,13 +11,12 @@
     "integration": "compile-only; upstream component is not wired into the launcher/runtime"
   },
   "peripherals": {
-    "display_driver": "experimental ILI9488 protocol core and ESP-IDF SPI adapter scaffold; not initialized or connected to Retro-Go runtime",
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
     "microSD": "Configurable ESP-IDF SDSPI/FAT mount and ROM scan service; can own the shared SPI bus or attach to an existing bus; not yet called from app_main or physically tested",
     "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host test committed; ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
     "audio": "MAX98357A standard-I2S transmit adapter compile-verified; GPIOs unassigned and hardware untested",
-    "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go rg_display_driver callback table wired (init/deinit/sync/backlight/window/buffer/send) and custom RG_SCREEN_DRIVER=2 selection added by overlay; GPIOs unassigned and hardware initialization disabled; hardware untested"
+    "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go display callback table wired and RG_SCREEN_DRIVER=2 selected by overlay; GPIOs unassigned, runtime hardware initialization disabled, physical panel untested"
   },
   "gpio_assigned": false,
   "hardware_flash_allowed": false,
@@ -30,5 +29,11 @@
     "MAX98357A I2S integration",
     "Retro-Go emulator runtime integration",
     "physical hardware validation"
-  ]
+  ],
+  "build_validation": {
+    "host_tests": "passing on workflow run 332 through all host-test steps",
+    "diagnostic_firmware": "building in GitHub Actions",
+    "retro_go_custom_target": "building in GitHub Actions",
+    "hardware_validation": "not performed"
+  }
 }

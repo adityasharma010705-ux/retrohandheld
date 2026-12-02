@@ -12,6 +12,9 @@ int main(void)
     assert(rh_joystick_directions(-150, 150, 100) == (RH_BUTTON_LEFT | RH_BUTTON_DOWN));
     assert(rh_joystick_directions(100, 100, 100) == 0); /* deadzone boundary */
     assert(rh_joystick_directions(100, 100, -1) == (RH_BUTTON_RIGHT | RH_BUTTON_DOWN));
+    assert(rh_dual_joystick_directions(0, 0, -150, 0, 100) == RH_BUTTON_LEFT);
+    assert(rh_dual_joystick_directions(150, 0, -150, 0, 100) == RH_BUTTON_RIGHT);
+    assert(rh_dual_joystick_directions(0, 0, 0, 150, 100) == RH_BUTTON_DOWN);
 
     const rh_joystick_calibration_t standard = {2048, 2048, 120, 0, 0};
     assert(rh_joystick_raw_directions(2048, 2048, &standard) == 0);

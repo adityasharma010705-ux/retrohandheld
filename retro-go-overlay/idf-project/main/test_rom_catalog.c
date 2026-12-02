@@ -27,10 +27,15 @@ int main(void)
     assert(rh_rom_classify_path("sonic.gg") == RH_ROM_SYSTEM_GG);
     assert(rh_rom_classify_path("game.lnx") == RH_ROM_SYSTEM_LYNX);
     assert(rh_rom_classify_path("game.pce") == RH_ROM_SYSTEM_PCE);
+    assert(rh_rom_classify_path("/roms/gb/Pokemon.zip") == RH_ROM_SYSTEM_GB);
+    assert(rh_rom_classify_path("/roms/GBC/Zelda.zip") == RH_ROM_SYSTEM_GBC);
+    assert(rh_rom_classify_path("/roms/nes/Contra.zip") == RH_ROM_SYSTEM_NES);
+    assert(rh_rom_classify_path("/roms/Pokemon.zip") == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_classify_path("game.zip") == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_classify_path(NULL) == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_is_supported_filename("Mario.gb"));
     assert(rh_rom_is_supported_filename("ZELDA.GBC"));
+    assert(rh_rom_is_supported_filename("Pokemon.zip"));
     assert(!rh_rom_is_supported_filename(".hidden.gb"));
     assert(!rh_rom_is_supported_filename("folder/Mario.gb"));
     assert(!rh_rom_is_supported_filename("folder\\Mario.gb"));
@@ -58,11 +63,12 @@ int main(void)
     snprintf(nested, sizeof(nested), "%s/nes", dir);
     assert(mkdir(nested, 0775) == 0);
     make_file(nested, "Contra.nes");
+    make_file(nested, "Contra.zip");
 
     rh_rom_entry_t entries[4];
     const size_t found = rh_rom_catalog_scan(dir, entries, 4);
-    assert(found == 3);
-    int saw_gb = 0, saw_gbc = 0, saw_nested_nes = 0;
+    assert(found == 4);
+    int saw_gb = 0, saw_gbc = 0, saw_nested_nes = 0, saw_zip_nes = 0;
     for (size_t i = 0; i < found; ++i) {
         if (strcmp(entries[i].filename, "Mario.gb") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_GB) saw_gb = 1;
@@ -70,8 +76,10 @@ int main(void)
             entries[i].system == RH_ROM_SYSTEM_GBC) saw_gbc = 1;
         if (strcmp(entries[i].filename, "nes/Contra.nes") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_NES) saw_nested_nes = 1;
+        if (strcmp(entries[i].filename, "nes/Contra.zip") == 0 &&
+            entries[i].system == RH_ROM_SYSTEM_NES) saw_zip_nes = 1;
     }
-    assert(saw_gb && saw_gbc && saw_nested_nes);
+    assert(saw_gb && saw_gbc && saw_nested_nes && saw_zip_nes);
     assert(rh_rom_catalog_scan(dir, entries, 1) == 1);
     assert(rh_rom_catalog_scan(dir, entries, 0) == 0);
 
@@ -82,6 +90,8 @@ int main(void)
         unlink(path);
     }
     snprintf(path, sizeof(path), "%s/Contra.nes", nested);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/Contra.zip", nested);
     unlink(path);
     rmdir(nested);
     rmdir(dir);

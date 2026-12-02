@@ -190,6 +190,8 @@ jobs:
         run: |
           . /opt/esp/idf/export.sh
           idf.py size
+          idf.py size-components
+          idf.py size-files
           image_size=$(stat -c%s build/retrohandheld.bin)
           partition_size=$((0xFF0000))
           echo "Linked application image: ${image_size} bytes"
@@ -214,5 +216,6 @@ jobs:
           name: retrohandheld-custom-target-ci
           path: |
             retro-go-overlay/idf-project/build/*.bin
+            retro-go-overlay/idf-project/build/*.map
             retro-go-overlay/idf-project/build/retrohandheld-custom-target-manifest.txt
           if-no-files-found: error

@@ -93,7 +93,9 @@ void rh_retrohandheld_input_deinit(void)
         (void)rh_joystick_adc_deinit(&s_adc);
     rh_direct_buttons_deinit(&s_buttons);
     s_ready = 0;
-    s_previous_volume_buttons = 0;
+    s_volume_candidate = 0;
+    s_volume_stable = 0;
+    s_volume_candidate_samples = 0;
 #endif
 }
 

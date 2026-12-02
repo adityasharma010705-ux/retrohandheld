@@ -58,6 +58,12 @@ for namespace in ('"gb"', '"gbc"', '"nes"', '"sms"', '"gg"', '"col"', '"pce"', '
     assert namespace in dispatch_map.read_text()
 assert re.search(r"^retro-core\s*,\s*app\s*,\s*factory\s*,\s*0x10000\s*,\s*0xFF0000", partition_table, re.MULTILINE)
 
+# Keep the real dispatcher call graph linked even while hardware startup is gated.
+app_main_source = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_text()
+assert "static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;" in app_main_source
+assert "s_retrohandheld_boot_entry != NULL" in app_main_source
+assert "s_retrohandheld_boot_entry();" in app_main_source
+
 # SD storage is owned by Retro-Go in the unified firmware; never mount it twice.
 target_config = (ROOT / "retro-go-overlay/target/retrohandheld/config.h").read_text()
 storage_service = (ROOT / "retro-go-overlay/idf-project/main/storage_service.c").read_text()

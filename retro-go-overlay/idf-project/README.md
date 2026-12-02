@@ -19,7 +19,7 @@ The standalone CI job builds this application without cloning upstream. A second
 - Display: ILI9488 SPI, 480x320, RGB666 transfer path from Retro-Go's RGB565 line buffer; complete upstream display callback table is wired; physical init stays gated
 - Storage: firmware builds delegate SD/SPI mounting to Retro-Go native `rg_storage_init()` on the configured candidate SPI3 host; the local SDSPI mount is reserved for the standalone scaffold to prevent double mounting
 - Audio: external I2S DAC compile path enabled for MAX98357
-- Input: direct matrix plus four ADC-axis dual-stick pipeline is host-tested but not yet connected to Retro-Go input polling
+- Input: target-specific hook connects the direct 4×4 matrix and dual-stick ADC adapter to Retro-Go’s 14-key polling API; physical polling remains gated off until GPIOs, ADC channels, and stick calibration are verified
 - Touch: XPT2046 identified; shared-SPI attach/detach scaffold exists, but runtime remains disabled pending verified GPIOs and calibration
 
 ## Safety gate

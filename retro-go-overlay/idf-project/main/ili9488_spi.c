@@ -42,6 +42,13 @@ int rh_ili9488_init(rh_ili9488_t *display, const rh_ili9488_transport_t *transpo
     return RH_ILI9488_OK;
 }
 
+int rh_ili9488_set_inversion(rh_ili9488_t *display, bool enabled)
+{
+    if (!display || !display->initialized)
+        return RH_ILI9488_ERR_STATE;
+    return send(display, enabled ? 0x21 : 0x20, NULL, 0);
+}
+
 int rh_ili9488_set_window(rh_ili9488_t *display, uint16_t x, uint16_t y,
                           uint16_t width, uint16_t height)
 {

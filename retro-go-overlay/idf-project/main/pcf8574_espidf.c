@@ -1,6 +1,11 @@
 #include "pcf8574_espidf.h"
 #include <string.h>
 
+static int s_bus_ready;
+static i2c_port_t s_bus_port;
+static gpio_num_t s_bus_sda;
+static gpio_num_t s_bus_scl;
+
 int rh_pcf8574_init(rh_pcf8574_t *dev, i2c_port_t port,
                     gpio_num_t sda, gpio_num_t scl, uint8_t address,
                     uint32_t clock_hz)
@@ -10,20 +15,26 @@ int rh_pcf8574_init(rh_pcf8574_t *dev, i2c_port_t port,
         return -1;
 
     memset(dev, 0, sizeof(*dev));
-    i2c_config_t cfg = {
-        .mode = I2C_MODE_MASTER,
-        .sda_io_num = sda,
-        .scl_io_num = scl,
-        .sda_pullup_en = GPIO_PULLUP_ENABLE,
-        .scl_pullup_en = GPIO_PULLUP_ENABLE,
-        .master.clk_speed = clock_hz
-    };
-    if (i2c_param_config(port, &cfg) != ESP_OK)
-        return -1;
-
-    esp_err_t err = i2c_driver_install(port, I2C_MODE_MASTER, 0, 0, 0);
-    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE)
-        return -1;
+    if (!s_bus_ready) {
+        i2c_config_t cfg = {
+            .mode = I2C_MODE_MASTER,
+            .sda_io_num = sda,
+            .scl_io_num = scl,
+            .sda_pullup_en = GPIO_PULLUP_ENABLE,
+            .scl_pullup_en = GPIO_PULLUP_ENABLE,
+            .master.clk_speed = clock_hz
+        };
+        if (i2c_param_config(port, &cfg) != ESP_OK)
+            return -1;
+        if (i2c_driver_install(port, I2C_MODE_MASTER, 0, 0, 0) != ESP_OK)
+            return -1;
+        s_bus_ready = 1;
+        s_bus_port = port;
+        s_bus_sda = sda;
+        s_bus_scl = scl;
+    } else if (s_bus_port != port || s_bus_sda != sda || s_bus_scl != scl) {
+        return -1; /* This simple adapter owns one shared I2C bus. */
+    }
 
     dev->port = port;
     dev->address = address;

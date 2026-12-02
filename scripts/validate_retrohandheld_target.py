@@ -28,7 +28,9 @@ assert status["playable"] is False
 assert status["hardware_tested"] is False
 assert status["gpio_assigned"] is False
 assert status["hardware_flash_allowed"] is False
-assert status["upstream_retro_go"]["integration"].startswith("compile-only")
+integration_note = status["upstream_retro_go"]["integration"]
+assert "compile" in integration_note.lower()
+assert "not yet" in integration_note.lower() or "not wired" in integration_note.lower()
 
 expected_pins = {
     "TFT_CS_PIN", "TFT_DC_PIN", "TFT_RST_PIN", "TFT_BL_PIN",

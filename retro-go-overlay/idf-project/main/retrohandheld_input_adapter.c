@@ -105,6 +105,8 @@ static void handle_volume_button_edges(uint32_t buttons)
 void rh_retrohandheld_input_init(void)
 {
 #if RH_HARDWARE_WIRING_CONFIRMED
+    if (s_ready)
+        return; /* Prevent a second init from clobbering live driver handles. */
     s_volume_pins[0] = RG_GPIO_BTN_VOLUME_DOWN;
     s_volume_pins[1] = RG_GPIO_BTN_VOLUME_UP;
     const adc_channel_t channels[4] = {
@@ -140,8 +142,13 @@ void rh_retrohandheld_input_init(void)
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE
     };
-    if (gpio_config(&volume_cfg) != ESP_OK)
+    if (gpio_config(&volume_cfg) != ESP_OK) {
+        (void)gpio_reset_pin(s_volume_pins[0]);
+        (void)gpio_reset_pin(s_volume_pins[1]);
+        s_volume_pins[0] = (gpio_num_t)-1;
+        s_volume_pins[1] = (gpio_num_t)-1;
         return;
+    }
 
     if (rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
@@ -180,6 +187,8 @@ void rh_retrohandheld_input_deinit(void)
         (void)gpio_reset_pin(s_volume_pins[0]);
     if (s_volume_pins[1] >= 0 && s_volume_pins[1] < GPIO_NUM_MAX)
         (void)gpio_reset_pin(s_volume_pins[1]);
+    s_volume_pins[0] = (gpio_num_t)-1;
+    s_volume_pins[1] = (gpio_num_t)-1;
     if (s_touch_ready) {
         /* Keep the attached state if the SPI device cannot be removed; a
          * later init can continue using it instead of losing its handle. */

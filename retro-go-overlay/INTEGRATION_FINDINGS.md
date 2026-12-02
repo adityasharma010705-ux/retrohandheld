@@ -24,7 +24,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 10. Hardware bring-up and flashing remain blocked on a verified wiring map and physical validation.
 
 ## ROM catalog integration
-- ROM catalog scans supported files through four directory levels; ZIP archives are classified for GB/GBC/NES/SMS/Game Gear/PC Engine when placed in a matching system folder (`gb`, `gbc`, `nes`, `sms`, `gg`, `pce`); Coleco `.rom` files are identified inside `col/`. The corresponding upstream emulator frontends contain ZIP-loading paths.
+- ROM catalog scans supported files through four directory levels and preserves relative paths. ZIP and `.rom` archives are classified by any matching system folder in their path, including nested folders; GB/GBC/NES/SMS/Game Gear/PC Engine/Game & Watch/Coleco/Lynx layouts are covered by host tests. Game & Watch ZIP is added to the upstream launcher extension list.
 
 ## SD storage integration
 - `storage_service.c` now selects the native Retro-Go storage API when compiled with `RETRO_GO`; it checks `rg_storage_ready()`, requires the configured mount point to match `RG_STORAGE_ROOT`, creates the ROM/save/system and Retro-Go BIOS/cache/config/save directories without formatting, and scans `/sd/roms`.
@@ -32,15 +32,16 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Runtime activation remains intentionally blocked while the target GPIO macros are `-1`.
 
 ## CI status
-- Latest verified workflow run #446 on commit `18906b17d36a9b9dec50c16f2dbff8c81b7698b9` passed all three jobs: diagnostic compile, ESP-IDF scaffold build, and the pinned Retro-Go custom-target build.
-- Workflow #446 passed all three CI jobs. Its build outputs are compile-only artifacts; none is a verified playable release image.
-- The custom Retro-Go target compiled with all GPIOs disabled. Physical display, touch, SD, controls, and audio have not been tested. Compilation does not validate app namespace reboot/dispatch.
+- Workflow #504 passed all three jobs: PlatformIO diagnostic firmware, standalone ESP-IDF scaffold, and the pinned Retro-Go custom target.
+- The final linked image is `retrohandheld.bin`, measured at 1,158,688 bytes against the 16,711,680-byte `retro-core` app partition (93% free).
+- The dispatcher, input adapter, and ILI9488 transport are retained in the linked image. CI verifies compilation and image/partition size, not physical boot or gameplay.
+- All GPIOs remain unassigned and `RH_HARDWARE_WIRING_CONFIRMED=0`. Do not flash this compile-only image to the handheld.
 
-## Runtime dispatch blocker
-- Upstream `launcher/main/applications.c` calls `rg_system_switch_app(partition, short_name, rom_path, flags)` after the user selects a ROM.
-- Upstream `retro-core/main/main.c` normally calls `rg_system_init()` and dispatches by `app->configNs` (`gbc`, `nes`, `pce`, `sms`, `gg`, `col`, `gw`, `snes`, `lnx`).
-- The custom target now adds `retrohandheld_boot.c`: it initializes Retro-Go once, dispatches saved namespaces to the compiled GB/GBC, NES, SMS/GG/Coleco, PCE, Game & Watch, SNES, or Lynx frontend, and falls back to the upstream launcher. The launcher is patched to call `rg_system_reinit()` so its event handlers attach to the already-initialized system rather than initializing twice. The 16 MB table defines one factory app partition labelled `retro-core`; this matches the launcher app registrations and avoids a nonexistent second app partition. `rg_system_switch_app()` can persist the selected namespace/ROM path and reboot the same image. Startup-once return is patched to retain the same partition. These changes are compile-pending and do not yet prove on-device reboot, ROM launch, or return-to-launcher.
-- SNES frontend integration has now been added to the custom target (`main_snes.c` plus the upstream `snes9x` component). A unified single-image boot dispatcher and a 16 MB custom partition table have now been added; CI and runtime validation are pending.
+## Runtime dispatch
+- Upstream `launcher/main/applications.c` calls `rg_system_switch_app(partition, short_name, rom_path, flags)` after a ROM is selected.
+- The unified boot dispatcher initializes Retro-Go once, reads the saved namespace, and selects the GB/GBC, NES, SMS/Game Gear/ColecoVision, PCE, Game & Watch, SNES, or Lynx frontend; unknown namespaces safely fall back to the launcher.
+- The launcher is patched to use `rg_system_reinit()` so its event handlers reuse the initialized system. Launcher and all supported core registrations use the same `retro-core` factory app partition; app selection persists the namespace and ROM path and reboots the same image.
+- The dispatcher, input adapter and display transport are explicitly retained at link time even while physical runtime remains gated. CI confirms the complete image links, but on-device reboot, ROM launch, and return-to-launcher still require hardware validation.
 
 ## Driver progress
 - Added a host-tested ILI9488 protocol core and an ESP-IDF SPI adapter.
@@ -60,4 +61,4 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Namespace-to-core mapping now lives in the hardware-independent `retrohandheld_core_dispatch.c` module.
 - Host tests cover null/empty/unknown namespace fallback to the launcher and all supported namespaces: GB/GBC, NES, SMS/Game Gear/ColecoVision, PCE, Game & Watch, SNES, and Lynx.
 - The upstream overlay script checks that every active launcher registration using the `retro-core` partition has a matching supported namespace. Applications registered against other partitions (for example GBA, Mega Drive, Doom, and MSX) remain unavailable in this single-image build and are skipped by Retro-Go's partition check.
-- CI validation is running for this refactor. It is still compile-only and does not prove actual SD-card game launch or return-to-launcher behavior on hardware.
+- Namespace mapping, active launcher registration consistency, and the full linked target passed CI in #504. It remains compile-only and does not prove actual SD-card game launch or return-to-launcher behavior on hardware.

@@ -63,11 +63,18 @@
 #define RG_ADC_JOYSTICK_LY (-1)
 #define RG_ADC_JOYSTICK_RX (-1)
 #define RG_ADC_JOYSTICK_RY (-1)
-#define RH_JOYSTICK_CENTER_X 2048
-#define RH_JOYSTICK_CENTER_Y 2048
-#define RH_JOYSTICK_DEADZONE 600
-#define RH_JOYSTICK_INVERT_X 0
-#define RH_JOYSTICK_INVERT_Y 0
+/* Independent starting calibration for each stick; measure on hardware. */
+#define RH_JOYSTICK_L_CENTER_X 2048
+#define RH_JOYSTICK_L_CENTER_Y 2048
+#define RH_JOYSTICK_L_DEADZONE 600
+#define RH_JOYSTICK_L_INVERT_X 0
+#define RH_JOYSTICK_L_INVERT_Y 0
+#define RH_JOYSTICK_R_CENTER_X 2048
+#define RH_JOYSTICK_R_CENTER_Y 2048
+#define RH_JOYSTICK_R_DEADZONE 600
+#define RH_JOYSTICK_R_INVERT_X 0
+#define RH_JOYSTICK_R_INVERT_Y 0
+#define RH_JOYSTICK_DIGITAL_THRESHOLD 8000
 
 /* MAX98357 I2S GPIOs: deliberately unassigned. */
 #define RG_GPIO_SND_I2S_BCK  (-1)

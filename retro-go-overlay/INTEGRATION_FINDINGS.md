@@ -6,7 +6,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Retro-Go is an ESP-IDF component registered from `components/retro-go/CMakeLists.txt`.
 - The emulator application entry point is `retro-core/main/main.c`; it calls `rg_system_init(AUDIO_SAMPLE_RATE, NULL, NULL)`, dispatches by the configured app namespace, and falls through to the launcher only when no emulator namespace matches.
 - The upstream `retro-core/main/main_launcher.c` is currently a stub that calls `rg_system_exit()`; the actual launcher is a separate component at `retro-core/components/launcher` and is not part of the custom target's current ESP-IDF project.
-- The Retro-Go input API is a 14-key bitmask (`RG_KEY_UP/DOWN/LEFT/RIGHT/SELECT/START/MENU/OPTION/A/B/X/Y/L/R`). The project's dual-stick plus 4x4 matrix pipeline therefore needs an explicit mapping/adapter; it cannot simply be passed through as-is.
+- The Retro-Go input API is a 14-key bitmask (`RG_KEY_UP/DOWN/LEFT/RIGHT/SELECT/START/MENU/OPTION/A/B/X/Y/L/R`). The project's dual-stick plus 4x4 matrix pipeline is now attached through a target-specific `rg_input.c` hook and maps its logical buttons into the 14-key mask; physical polling remains disabled until the wiring flag and pin/channel map are verified.
 - Retro-Go's display API uses a driver callback table and RGB565 frame buffers. The custom ILI9488 bridge converts transfers to RGB666 for the panel.
 - Upstream storage exposes a filesystem abstraction through `rg_storage_init`, file and directory operations, and ROM paths. The custom target now delegates SD mounting to this native storage owner; the local SDSPI mount is retained only for the standalone scaffold to prevent a double mount.
 - Upstream audio and input are initialized through the Retro-Go system lifecycle; the local MAX98357 and controller adapters are not yet connected to those lifecycle calls.
@@ -17,7 +17,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 3. Apply a local overlay to add `RG_TARGET_RETROHANDHELD`, select the custom ILI9488 callback bridge, and compile the display adapter as part of the upstream component.
 4. Keep every GPIO at -1, keep `RH_HARDWARE_WIRING_CONFIRMED=0`, keep touch disabled and never auto-flash.
 5. The custom target compiles, but this is not proof that the panel or any peripheral works electrically.
-6. Map the local controller pipeline into Retro-Go's 14-key input bitmask only after the GPIO and ADC map is confirmed.
+6. The Retro-Go input hook and matrix/joystick adapter are implemented; keep `RH_HARDWARE_WIRING_CONFIRMED=0` until all matrix GPIOs, ADC1 channels, stick centers, and axis polarity are verified.
 7. Use Retro-Go `rg_storage_init()` as the sole SD/SPI mount owner in firmware builds; the local SDSPI mount must never be called in parallel. Verify SPI host and GPIO assignments before enabling the storage runtime.
 8. Integrate the real launcher component and only the emulator cores supported by the target build; do not treat the stub `main_launcher.c` as a usable launcher.
 9. Integrate MAX98357 I2S with the upstream audio lifecycle after its pins are confirmed.

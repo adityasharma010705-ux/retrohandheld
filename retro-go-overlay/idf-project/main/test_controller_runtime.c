@@ -1,6 +1,16 @@
 #include <assert.h>
 #include "controller_runtime.h"
 #include "input_mapper.h"
+#include "button_matrix.h"
+
+typedef struct { uint8_t row; uint16_t pressed; } matrix_fake_t;
+static int matrix_drive(void *ctx, uint8_t row) { ((matrix_fake_t *)ctx)->row = row; return 0; }
+static int matrix_read(void *ctx, uint8_t *columns) {
+    matrix_fake_t *f = ctx;
+    *columns = (uint8_t)((f->pressed >> (f->row * 4u)) & 0x0Fu);
+    return 0;
+}
+
 
 int main(void)
 {
@@ -48,6 +58,24 @@ int main(void)
     assert(r.held == 0);
     assert(r.released == (RH_BUTTON_A | RH_BUTTON_RIGHT));
     assert(r.actions == 0);
+
+    /* Matrix buttons enter the same debounce and edge pipeline. */
+    rh_controller_runtime_state_t matrix_state;
+    rh_controller_runtime_init(&matrix_state);
+    matrix_fake_t fake = {0, (uint16_t)(1u << 4)}; /* Matrix R1C0 = A */
+    rh_button_matrix_io_t matrix_io = {&fake, matrix_drive, matrix_read};
+    rh_controller_runtime_config_t matrix_config = {
+        .gpio_button_mask = 0xFFFFu,
+        .active_low_mask = 0,
+        .calibration = &calibration,
+        .debounce_threshold = 1,
+        .repeat_mask = 0
+    };
+    rh_controller_runtime_result_t matrix_result;
+    assert(rh_controller_runtime_scan_matrix(&matrix_state, &matrix_config,
+        &matrix_io, 2048, 2048, &matrix_result) == 0);
+    assert(matrix_result.held == RH_BUTTON_A);
+    assert(matrix_result.pressed == RH_BUTTON_A);
 
     /* Null state/config are safe no-op calls. */
     r = rh_controller_runtime_update(0, &config, 0, 2048, 2048);

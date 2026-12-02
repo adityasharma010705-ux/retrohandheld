@@ -28,7 +28,7 @@ int main(void)
     rh_launcher_get_view(&s, &view);
     assert(!view.is_home && view.is_games && view.item_count == 0);
     assert(strcmp(view.title, "Games Library") == 0);
-    assert(strstr(view.message, "/sdcard/roms") != NULL);
+    assert(strstr(view.message, "/sd/roms") != NULL);
     assert(strcmp(view.footer, "B: Back") == 0);
 
     rh_rom_entry_t roms[2] = {0};

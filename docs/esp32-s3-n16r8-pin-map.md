@@ -12,9 +12,11 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 
 | Function | ESP32 GPIO | Notes |
 |---|---:|---|
-| Shared SPI SCK | 12 | TFT SCK + XPT2046 T_CLK + optional microSD SCK |
-| Shared SPI MOSI | 11 | TFT SDI + XPT2046 T_DIN + optional microSD MOSI |
-| Shared SPI MISO | 13 | TFT SDO + XPT2046 T_DO + optional microSD MISO; verify TFT SDO is actually routed |
+| Display/touch SPI2 SCK | 12 | Candidate only: TFT SCK + XPT2046 T_CLK; display uses SPI2_HOST |
+| Display/touch SPI2 MOSI | 11 | Candidate only: TFT SDI + XPT2046 T_DIN |
+| Display/touch SPI2 MISO | 13 | Candidate only: XPT2046 T_DO; verify whether TFT SDO is routed |
+| Separate microSD SPI3 SCK/MOSI/MISO | Unassigned | Required by current Retro-Go target configuration; do not share the SPI2 GPIOs above |
+
 | TFT DC / A0 | 10 | Display data/command |
 | TFT RESET | 9 | Display reset |
 | TFT CS | 8 | Display chip select |
@@ -27,7 +29,7 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 | MAX98357 BCLK | 15 | I2S bit clock |
 | MAX98357 LRC/WS | 16 | I2S word select |
 | MAX98357 DIN | 17 | I2S data out from ESP32 |
-| External microSD CS | 21 | Only if a separate microSD module is used; SPI clock/data shared above |
+| External microSD CS | 21 | Candidate only; separate SPI3 bus, with SCK/MOSI/MISO still unassigned |
 
 ## Direct 4x4 button matrix (no expander)
 
@@ -46,8 +48,9 @@ The matrix uses 8 GPIOs instead of 16 direct button inputs. Each scan drives one
 
 The selected module reference image shows a 74LVC125A buffer/level-shifter IC and a voltage-regulator IC, with pins labelled CS, SCK, MOSI, MISO, VCC and GND. The supplied product image appears to match this design; the actual physical board and its markings still need to be checked before wiring.
 
-- Candidate SPI sharing: GPIO12 SCK, GPIO11 MOSI and GPIO13 MISO are shared with the TFT and XPT2046. Each peripheral must have its own chip-select line.
-- Candidate separate SD chip select: GPIO21, subject to final header/wiring verification.
+- The current Retro-Go target assigns the display to SPI2_HOST and storage to SPI3_HOST. The XPT2046 may share the display's SPI2 bus if the actual TFT breakout routes it that way.
+- The separate microSD module must use SPI3's own SCK, MOSI and MISO GPIOs plus its own CS. GPIO21 is only a candidate CS; all SPI3 pins remain unassigned pending board-header and wiring verification.
+- Do not wire the microSD module to the proposed display/touch SPI2 clock/data pins based on this candidate map. The older shared-SPI wording was inconsistent with the current target configuration.
 - The regulator and 74LVC125A circuitry do not mean arbitrary supply voltage is safe. Confirm the module's specified VCC range and exact board revision. ESP32 GPIO must remain at 3.3 V logic and must never receive 5 V.
 - Connect common GND. Do not connect the TFT's onboard SD socket in parallel unless its CS and SPI routing are positively identified; the separate SD module is the planned storage device.
 

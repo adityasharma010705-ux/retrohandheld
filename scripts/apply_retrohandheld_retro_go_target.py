@@ -83,7 +83,7 @@ def main() -> None:
     )
     replace_once(
         input_c,
-        '#include <math.h>\n',
+        '#include <math.h>',
         '#include <math.h>\n'
         '#if defined(RG_TARGET_RETROHANDHELD)\n'
         'extern void rh_retrohandheld_input_init(void);\n'

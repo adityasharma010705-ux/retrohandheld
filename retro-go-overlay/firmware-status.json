@@ -33,18 +33,18 @@
     "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated by the compile-only CI target"
   ],
   "build_validation": {
-    "workflow_run": 520,
-    "commit": "3da2b9a499b79d7cef10fe3fe7d22ff74f2e20cc",
+    "workflow_run": 525,
+    "commit": "0d11396334476a471d23337306b89f7c702763d0",
     "host_tests": "All host tests passed in workflow #520, including controller, joystick, display protocol, XPT2046 protocol/calibration and touch-to-launcher integration tests.",
     "diagnostic_firmware": "ESP-IDF diagnostic firmware build passed in workflow #520; compile-only.",
     "idf_scaffold": "ESP-IDF scaffold build passed in workflow #520; compile-only.",
     "retro_go_custom_target": "Unified Retro-Go target passed in #520. Linked retrohandheld.bin is 1,158,688 bytes against the 16,711,680-byte retro-core partition (93% free). Corrected high-byte-first RGB565-to-RGB666 conversion is included. Compile-only; no physical board validation.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 520,
-      "commit": "3da2b9a499b79d7cef10fe3fe7d22ff74f2e20cc",
+      "workflow_run": 525,
+      "commit": "0d11396334476a471d23337306b89f7c702763d0",
       "result": "passed",
-      "scope": "all three CI jobs passed; corrected Retro-Go high-byte-first RGB565-to-ILI9488 RGB666 conversion; full host test suite and linked 16MB custom target"
+      "scope": "all three CI jobs passed; size-components and size-files reports captured; linker map inspected; custom target binary and partition-size check passed; compile-only, no physical hardware validation"
     },
     "linked_app_image_size_bytes": 1158688,
     "retro_core_partition_size_bytes": 16711680,
@@ -64,8 +64,22 @@
       "diram_used_bytes": 154104,
       "diram_total_bytes": 341760,
       "diram_free_bytes": 187656,
-      "interpretation": "ESP-IDF reports a small dedicated IRAM subsection separately from combined DIRAM. The 1-byte dedicated subsection remainder is not total instruction RAM exhaustion; DIRAM has 187,656 bytes free. Inspect the linker map before changing placement or IRAM attributes."
+      "flash_code_used_bytes": 715174,
+      "flash_code_total_bytes": 8388576,
+      "flash_data_used_bytes": 304884,
+      "flash_data_total_bytes": 33554400,
+      "rtc_slow_used_bytes": 2544,
+      "rtc_slow_total_bytes": 8192,
+      "rtc_fast_used_bytes": 280,
+      "rtc_fast_total_bytes": 8192,
+      "interpretation": "Workflow #525 reports the dedicated IRAM subsection separately from combined DIRAM. Dedicated IRAM is 16,383/16,384 bytes, but DIRAM has 187,656 bytes free. The linker map and segment assertions passed; no placement change is indicated. Monitor dedicated IRAM as more ISR/IRAM code is added; do not move routines blindly."
     },
-    "irAM_headroom_note": "Clarified: the 16,383/16,384 figure is the dedicated IRAM subsection only; DIRAM reports 187,656 bytes free. Do not treat this as one byte of total IRAM remaining."
+    "irAM_headroom_note": "Clarified: the 16,383/16,384 figure is the dedicated IRAM subsection only; DIRAM reports 187,656 bytes free. Do not treat this as one byte of total IRAM remaining.",
+    "linker_map_review": {
+      "status": "reviewed",
+      "workflow_run": 525,
+      "artifact": "retrohandheld-custom-target-ci",
+      "findings": "Linker map output sections and IRAM/DRAM segment assertions passed. No immediate memory-placement fix indicated."
+    }
   }
 }

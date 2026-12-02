@@ -55,3 +55,9 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - The current design uses one 16 MB factory application partition labelled `retro-core`; launcher registrations already use this partition label. Namespace and ROM path are stored in Retro-Go settings, then the same image restarts and the local boot dispatcher selects the matching frontend.
 - `retrohandheld_boot.c` initializes Retro-Go exactly once and dispatches supported namespaces; the launcher entry point reuses the initialized system with `rg_system_reinit()`.
 - This is a compile-stage integration only. Validate the partition table, image size, boot config persistence, startup-once behavior, and real SD ROM launch before enabling runtime on the physical handheld.
+
+## Namespace dispatch regression tests
+- Namespace-to-core mapping now lives in the hardware-independent `retrohandheld_core_dispatch.c` module.
+- Host tests cover null/empty/unknown namespace fallback to the launcher and all supported namespaces: GB/GBC, NES, SMS/Game Gear/ColecoVision, PCE, Game & Watch, SNES, and Lynx.
+- The upstream overlay script checks that every active launcher registration using the `retro-core` partition has a matching supported namespace. Applications registered against other partitions (for example GBA, Mega Drive, Doom, and MSX) remain unavailable in this single-image build and are skipped by Retro-Go's partition check.
+- CI validation is running for this refactor. It is still compile-only and does not prove actual SD-card game launch or return-to-launcher behavior on hardware.

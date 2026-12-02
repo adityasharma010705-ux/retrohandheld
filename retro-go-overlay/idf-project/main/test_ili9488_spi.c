@@ -76,7 +76,7 @@ static void test_init_and_window(void)
     assert(mock.commands[2].command == 0x3A && mock.commands[2].data[0] == 0x66);
     assert(mock.commands[3].command == 0x36 && mock.commands[3].data[0] == 0x08);
     assert(mock.commands[4].command == 0x29);
-    assert(mock.delay_count == 3 && mock.delays[0] == 150 && mock.delays[1] == 120 && mock.delays[2] == 20);
+    assert(mock.delay_count == 3 && mock.delays[0] == 150 && mock.delays[1] == 120 && mock.delays[2] == 20);\n\n    assert(rh_ili9488_set_inversion(&display, true) == RH_ILI9488_OK);\n    assert(mock.commands[5].command == 0x21);\n    assert(rh_ili9488_set_inversion(&display, false) == RH_ILI9488_OK);\n    assert(mock.commands[6].command == 0x20);
 
     assert(rh_ili9488_set_window(&display, 5, 10, 20, 30) == RH_ILI9488_OK);
     assert(mock.command_count == 8);

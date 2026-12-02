@@ -83,6 +83,22 @@ int main(void)
             entries[i].system == RH_ROM_SYSTEM_NES) saw_zip_nes = 1;
     }
     assert(saw_gb && saw_gbc && saw_nested_nes && saw_zip_nes);
+
+    rh_rom_entry_t nested_entry = {0};
+    strcpy(nested_entry.filename, "nes/Contra.nes");
+    nested_entry.system = RH_ROM_SYSTEM_NES;
+    char full_path[256];
+    assert(rh_rom_build_full_path("/sd/roms", &nested_entry,
+                                  full_path, sizeof(full_path)) == 0);
+    assert(strcmp(full_path, "/sd/roms/nes/Contra.nes") == 0);
+    assert(rh_rom_build_full_path("/sd/roms", &nested_entry,
+                                  full_path, 8) == -1);
+    strcpy(nested_entry.filename, "../Contra.nes");
+    assert(rh_rom_build_full_path("/sd/roms", &nested_entry,
+                                  full_path, sizeof(full_path)) == -1);
+    strcpy(nested_entry.filename, "nes\\\\Contra.nes");
+    assert(rh_rom_build_full_path("/sd/roms", &nested_entry,
+                                  full_path, sizeof(full_path)) == -1);
     assert(rh_rom_catalog_scan(dir, entries, 1) == 1);
     assert(rh_rom_catalog_scan(dir, entries, 0) == 0);
 

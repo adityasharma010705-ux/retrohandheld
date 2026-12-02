@@ -34,7 +34,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 ## CI status
 - Workflow #520 is the latest successful validation: all three jobs passed, including host tests for controller/joystick pipeline, ILI9488 protocol, XPT2046 protocol/calibration and touch-to-launcher integration, plus the linked Retro-Go custom target.
 - Workflow #520 passed all three CI jobs on commit `3da2b9a499b79d7cef10fe3fe7d22ff74f2e20cc`: ESP-IDF scaffold, full host tests, and the linked Retro-Go custom target.
-- The final linked image is `retrohandheld.bin`, measured at 1,158,688 bytes against the 16,711,680-byte `retro-core` app partition (93% free). The build reports IRAM at 16,383 / 16,384 bytes (99.99%, one byte free), so IRAM headroom is now a priority before adding more interrupt-resident code.
+- The final linked image is `retrohandheld.bin`, measured at 1,158,688 bytes against the 16,711,680-byte `retro-core` app partition (93% free). The build's ESP-IDF memory summary separates a small dedicated IRAM region (16,383 / 16,384 bytes, one byte free) from the combined DIRAM region (154,104 / 341,760 bytes used, 187,656 bytes free). The 1-byte figure is not total instruction-accessible RAM: DIRAM still has substantial headroom. Preserve the distinction when reviewing linker placement; inspect the map file before any memory-layout change.
 - The dispatcher, input adapter, and ILI9488 transport are retained in the linked image. CI verifies compilation and image/partition size, not physical boot or gameplay.
 - All GPIOs remain unassigned and `RH_HARDWARE_WIRING_CONFIRMED=0`. Do not flash this compile-only image to the handheld.
 
@@ -45,7 +45,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - The dispatcher, input adapter and display transport are explicitly retained at link time even while physical runtime remains gated. CI confirms the complete image links, but on-device reboot, ROM launch, and return-to-launcher still require hardware validation.
 
 ## Memory headroom
-- Workflow #520 reports IRAM usage of 16,383 / 16,384 bytes (99.99%, one byte remaining). Although the build passes, this is effectively no spare IRAM for future additions. Audit `IRAM_ATTR` functions, interrupt handlers, and linker placement before adding more IRAM-resident code; do not blindly move ISR-critical code to flash.
+- Workflow #520 reports a dedicated IRAM subsection at 16,383 / 16,384 bytes (one byte free), while the combined DIRAM region is 154,104 / 341,760 bytes used with 187,656 bytes free. These are separate linker memory regions; do not interpret the tiny dedicated IRAM subsection as total instruction RAM exhaustion. Review the linker map and placement before changing IRAM attributes; never move ISR-critical routines to flash blindly.
 
 ## Driver progress
 - Added a host-tested ILI9488 protocol core and an ESP-IDF SPI adapter. The RGB565 conversion now correctly consumes Retro-Go's high-byte-first framebuffer byte stream (Retro-Go byte-swaps RGB565 words upstream); black/red/green/blue/white assertions and the full custom-target build passed in workflow #520.

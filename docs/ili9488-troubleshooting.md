@@ -40,3 +40,21 @@ The discussion reports an ESP32-S3 + ILI9488 TFT_eSPI crash that was resolved fo
 This repository's PlatformIO Arduino dashboard uses TFT_eSPI, so its PlatformIO build flags now enable `USE_HSPI_PORT`. This is a software configuration choice for that TFT_eSPI path only; it does not assign GPIOs, prove physical wiring, or alter the separate ESP-IDF ILI9488 driver. The discussion's sample CS/DC/RESET/backlight pins are not copied because they belong to a different board setup.
 
 Keep the actual pin map disabled until the exact ESP32-S3 carrier and display wiring are confirmed. If the TFT_eSPI path still fails on hardware, capture the serial boot log and verify the installed TFT_eSPI version and selected SPI host before changing pins.
+
+## ILI9488 shared-MISO warning — Discussion #2309
+
+Reference:
+https://github.com/Bodmer/TFT_eSPI/discussions/2309
+
+The discussion's TFT_eSPI setup explicitly warns: do not connect the ILI9488 TFT SDO pin to the shared SPI MISO line when other devices share the bus, because that display SDO output may not tri-state when TFT CS is inactive. This can cause bus contention with an SD card or touch controller.
+
+Project wiring rule:
+- Share SCK and MOSI only after confirming the module pin labels and electrical compatibility.
+- The separate microSD module's MISO output and the XPT2046 T_DO output may share the ESP32 MISO input if each device's CS correctly isolates its output.
+- Do not connect the TFT controller's SDO/TFT_MISO output to that shared MISO net. Leave the TFT SDO pin disconnected unless a verified module schematic proves it is isolated or tri-stated.
+- Keep independent TFT_CS, SD_CS and TOUCH_CS signals. Never tie chip-select pins together.
+- The red TFT PCB also has labels for its onboard SD interface; those are not proof that the TFT controller SDO can safely share MISO. The onboard SD socket remains unused in this project's selected separate-SD-module plan.
+
+The discussion also recommends running TFT_eSPI's `Read_User_Setup` example and checking its serial output to verify the compiler is using the intended setup. It describes one user's display that ultimately appeared faulty/possibly misidentified; therefore, try configuration and wiring checks before assuming this project's panel is defective. Do not copy the discussion's ESP32 DevKit GPIO numbers to the ESP32-S3 N16R8.
+
+No hardware GPIO assignments are enabled by this note. Verify the actual module pin labels and continuity before wiring or powering the board.

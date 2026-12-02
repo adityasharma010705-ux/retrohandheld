@@ -9,7 +9,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - The Retro-Go input API is a 14-key bitmask (`RG_KEY_UP/DOWN/LEFT/RIGHT/SELECT/START/MENU/OPTION/A/B/X/Y/L/R`). The project's dual-stick plus 4x4 matrix pipeline is now attached through a target-specific `rg_input.c` hook and maps its logical buttons into the 14-key mask; physical polling remains disabled until the wiring flag and pin/channel map are verified.
 - Retro-Go's display API uses a driver callback table and RGB565 frame buffers. The custom ILI9488 bridge converts transfers to RGB666 for the panel.
 - Upstream storage exposes a filesystem abstraction through `rg_storage_init`, file and directory operations, and ROM paths. The custom target now delegates SD mounting to this native storage owner; the local SDSPI mount is retained only for the standalone scaffold to prevent a double mount.
-- Upstream audio and input are initialized through the Retro-Go system lifecycle; the local MAX98357 and controller adapters are not yet connected to those lifecycle calls.
+- Upstream audio and input are initialized through the Retro-Go system lifecycle. MAX98357 is electrically an I2S external DAC and the pinned Retro-Go `rg_audio_driver_i2s` already implements the external-DAC path using `RG_GPIO_SND_I2S_BCK/WS/DATA`; the target enables `RG_AUDIO_USE_EXT_DAC=1` and supplies those macros. It will become active when the real Retro-Go runtime starts, but remains physically disabled while the GPIOs are `-1`.
 
 ## Port decisions
 1. Keep the diagnostic PlatformIO build separate from the ESP-IDF target build.
@@ -20,7 +20,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 6. The Retro-Go input hook and matrix/joystick adapter are implemented; keep `RH_HARDWARE_WIRING_CONFIRMED=0` until all matrix GPIOs, ADC1 channels, stick centers, and axis polarity are verified.
 7. Use Retro-Go `rg_storage_init()` as the sole SD/SPI mount owner in firmware builds; the local SDSPI mount must never be called in parallel. Verify SPI host and GPIO assignments before enabling the storage runtime.
 8. Integrate the real launcher component and only the emulator cores supported by the target build; do not treat the stub `main_launcher.c` as a usable launcher.
-9. Integrate MAX98357 I2S with the upstream audio lifecycle after its pins are confirmed.
+9. Audio software path is already provided by upstream I2S external-DAC support for MAX98357; confirm the three I2S pins, then validate speaker output during hardware bring-up.
 10. Hardware bring-up and flashing remain blocked on a verified wiring map and physical validation.
 
 ## ROM catalog integration
@@ -32,8 +32,8 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 - Runtime activation remains intentionally blocked while the target GPIO macros are `-1`.
 
 ## CI status
-- Workflow run #340 on commit `f324dd4a77638b8d146adb1d1663eb8eb9e725f4` passed all three jobs: all 25 host-test steps, the ESP-IDF scaffold build, and the pinned Retro-Go custom-target build.
-- Run #340 uploaded three artifacts: `esp32s3-diagnostic-build`, `retrohandheld-custom-target-ci`, and `retrohandheld-idf-scaffold`. These are CI build outputs/manifests and compile-only artifacts; none is a verified playable release image.
+- Latest verified workflow run #428 on commit `efd2712dd94fc2e34b3d0b250cbf360e1bb5ab0d` passed all three jobs: host tests, the ESP-IDF scaffold build, and the pinned Retro-Go custom-target build.
+- Run #428 uploaded three artifacts: `esp32s3-diagnostic-build`, `retrohandheld-custom-target-ci`, and `retrohandheld-idf-scaffold`. These are CI build outputs/manifests and compile-only artifacts; none is a verified playable release image.
 - The custom Retro-Go target compiled with all GPIOs disabled. Physical display, touch, SD, controls, and audio have not been tested.
 
 ## Driver progress

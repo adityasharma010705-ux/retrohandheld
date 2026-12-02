@@ -12,10 +12,10 @@
   },
   "peripherals": {
     "display_driver": "experimental ILI9488 protocol core and ESP-IDF SPI adapter scaffold; not initialized or connected to Retro-Go runtime",
-    "touch": "XPT2046 identified; protocol/calibration scaffold exists; hardware GPIOs not assigned",
+    "touch": "XPT2046 identified; SPI protocol, calibration and launcher-selection scaffolds compile-tested; runtime GPIOs and calibration values unassigned; hardware untested",
     "microSD": "Configurable ESP-IDF SDSPI/FAT mount, ROM-folder creation and catalog scan service compile-verified; not yet called from app_main or physically tested",
-    "joysticks": "ADC1 oneshot adapter for four axes and normalized dual-stick/controller pipeline added; ADC adapter compile-verified, latest dual-runtime host tests pending, channels unassigned and hardware calibration/testing pending",
-    "buttons": "Direct 4x4 matrix scanner, diode-aware mapping and ESP-IDF GPIO adapter compile-verified; GPIOs unassigned and hardware untested",
+    "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host test committed; ADC channels unassigned and hardware calibration/testing pending",
+    "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
     "audio": "MAX98357A standard-I2S transmit adapter compile-verified; GPIOs unassigned and hardware untested"
   },
   "gpio_assigned": false,
@@ -23,9 +23,9 @@
   "release_blockers": [
     "verified board-specific GPIO map",
     "ILI9488 SPI display driver integration",
-    "touch controller identification and driver",
+    "XPT2046 SPI GPIO assignment, calibration and physical validation",
     "microSD mount and ROM/save integration",
-    "verified direct 4x4 matrix wiring/diode orientation and joystick ADC calibration",
+    "verified direct button-matrix wiring/diode orientation and separate joystick ADC channel calibration",
     "MAX98357A I2S integration",
     "Retro-Go emulator runtime integration",
     "physical hardware validation"

@@ -43,18 +43,34 @@ int rh_touch_launcher_update(rh_touch_launcher_state_t *state,
                        &x, &y) != RH_XPT2046_OK)
         return 0;
 
+    const uint16_t content_top = RH_TOUCH_HEADER_HEIGHT;
+    const uint16_t content_height =
+        screen_height - RH_TOUCH_HEADER_HEIGHT - RH_TOUCH_FOOTER_HEIGHT;
+
     if (launcher->active != RH_LAUNCHER_HOME) {
         if (y >= screen_height - RH_TOUCH_FOOTER_HEIGHT) {
             rh_launcher_input(launcher, RH_LAUNCHER_INPUT_BACK);
+            return 1;
+        }
+        if (launcher->active == RH_LAUNCHER_GAMES &&
+            y >= content_top && y < content_top + content_height) {
+            rh_launcher_view_t view;
+            rh_launcher_get_view(launcher, &view);
+            if (view.item_count == 0) return 0;
+
+            const size_t row = ((size_t)(y - content_top) *
+                                view.item_count) / content_height;
+            if (row >= view.item_count) return 0;
+            const size_t start = launcher->selected_rom - view.selected_index;
+            const size_t target = start + row;
+            if (!rh_launcher_select_rom(launcher, target)) return 0;
+            rh_launcher_input(launcher, RH_LAUNCHER_INPUT_SELECT);
             return 1;
         }
         return 0;
     }
 
     (void)x; /* Home rows span the screen width. */
-    const uint16_t content_top = RH_TOUCH_HEADER_HEIGHT;
-    const uint16_t content_height =
-        screen_height - RH_TOUCH_HEADER_HEIGHT - RH_TOUCH_FOOTER_HEIGHT;
     if (y < content_top || y >= content_top + content_height)
         return 0;
 

@@ -50,7 +50,7 @@ static void lcd_init(void)
     }
 
     rh_ili9488_ready = true;
-    return true;
+    return;
 #else
     RG_LOGW("RetroHandheld wiring is unconfirmed; ILI9488 hardware initialization is disabled");
     return; /* Keep the diagnostic target bootable without touching GPIOs. */
@@ -93,10 +93,9 @@ static void lcd_set_window(int left, int top, int width, int height)
         width > RG_SCREEN_WIDTH - left || height > RG_SCREEN_HEIGHT - top)
         return;
 
-    return rh_ili9488_set_window(&rh_ili9488_display,
+    rh_ili9488_set_window(&rh_ili9488_display,
                                  (uint16_t)left, (uint16_t)top,
                                  (uint16_t)width, (uint16_t)height);
-    return;
 }
 
 static inline uint16_t *lcd_get_buffer(size_t length)
@@ -118,7 +117,7 @@ static inline void lcd_send_buffer(uint16_t *buffer, size_t length)
     const int result = rh_ili9488_write_pixels(&rh_ili9488_display, buffer, length);
     if (result != RH_ILI9488_OK) {
         RG_LOGE("ILI9488 pixel transfer failed: %d", result);
-        return false;
+        return;
     }
     return;
 }

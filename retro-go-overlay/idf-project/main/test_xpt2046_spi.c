@@ -42,6 +42,14 @@ int main(void)
     assert(s.raw_x == 2000 && s.raw_y == 3000 && s.touched);
 
     f.calls = 0;
+    f.fail_at = 2; /* Fail during the first sample's Z1 conversion. */
+    s.raw_x = 1234;
+    s.raw_y = 2345;
+    assert(rh_xpt2046_read(&t, &s) == RH_XPT2046_ERR_IO);
+    assert(s.raw_x == 1234 && s.raw_y == 2345); /* No partial output update. */
+
+    f.calls = 0;
+    f.fail_at = -1;
     assert(rh_xpt2046_read_filtered(&t, &s, 3) == RH_XPT2046_OK);
     assert(s.raw_x == 2050 && s.raw_y == 3050);
     assert(s.z1 == 110 && s.z2 == 190);

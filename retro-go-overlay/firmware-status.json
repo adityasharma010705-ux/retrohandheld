@@ -41,12 +41,21 @@
     "retro_go_custom_target": "Unified Retro-Go target passed in #504 and now produces retrohandheld.bin. Dispatcher, input adapter and ILI9488 transport remain linked while physical initialization is gated. Image size 1,158,688 bytes against 16,711,680-byte retro-core partition. Compile-only; no physical board validation.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 504,
-      "commit": "76b65bed3a7d3aa7e3c3791e75838a22998d2c02",
+      "workflow_run": 508,
+      "commit": "aa2cb3903dc427bbdaffe6304f98dcf73630c57d",
       "result": "passed",
-      "scope": "renamed retrohandheld.bin unified Retro-Go image; retained dispatcher, input adapter and ILI9488 transport; nested ROM archive regression tests; full host suite; ESP-IDF scaffold and diagnostic firmware; linked image size check"
+      "scope": "full CI plus exhaustive controller input-map tests; ILI9488 native RGB565 conversion correction is in subsequent runs #513/#514 and pending"
     },
     "linked_app_image_size_bytes": 1158688,
-    "retro_core_partition_size_bytes": 16711680
+    "retro_core_partition_size_bytes": 16711680,
+    "controller_mapping": {
+      "workflow_run": 508,
+      "result": "passed",
+      "scope": "all 16 logical matrix controls and all 16 Retro-Go key mappings, including L2/L3 to MENU and R2/R3 to OPTION"
+    },
+    "display_rgb565_conversion": {
+      "status": "updated_pending_ci",
+      "detail": "Changed ILI9488 conversion to consume native uint16_t RGB565 framebuffer words rather than incorrectly interpreting ESP32 little-endian memory as a big-endian byte stream. Added black/red/green/blue/white conversion assertions. Awaiting full CI validation."
+    }
   }
 }

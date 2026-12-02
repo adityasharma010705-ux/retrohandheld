@@ -63,6 +63,10 @@ app_main_source = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_t
 assert "static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;" in app_main_source
 assert "s_retrohandheld_boot_entry != NULL" in app_main_source
 assert "s_retrohandheld_boot_entry();" in app_main_source
+assert '#include "retrohandheld_input_adapter.h"' in app_main_source
+assert "s_input_init_entry)(void) = rh_retrohandheld_input_init" in app_main_source
+assert "s_input_deinit_entry)(void) = rh_retrohandheld_input_deinit" in app_main_source
+assert "s_input_read_entry)(void) = rh_retrohandheld_input_read" in app_main_source
 
 # SD storage is owned by Retro-Go in the unified firmware; never mount it twice.
 target_config = (ROOT / "retro-go-overlay/target/retrohandheld/config.h").read_text()

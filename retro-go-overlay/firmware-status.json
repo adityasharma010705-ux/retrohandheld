@@ -13,9 +13,9 @@
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
     "microSD": "Firmware storage service delegates mounting to Retro-Go rg_storage_init to avoid duplicate SPI/FAT mounts; creates ROM/save/system folders and scans nested ROMs; not yet called from app_main or physically tested",
-    "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host test committed; ADC channels unassigned and hardware calibration/testing pending",
+    "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host tests committed; either stick can drive Retro-Go digital directions (left-priority fallback); ADC channels unassigned and hardware calibration/testing pending",
     "buttons": "Separate direct 4x4 matrix scanner and ESP-IDF GPIO adapter; host tests committed; GPIOs unassigned and hardware untested",
-    "audio": "Retro-Go external I2S DAC path is enabled for MAX98357A and the local ESP-IDF standard-I2S adapter compiles; GPIOs unassigned and hardware untested",
+    "audio": "MAX98357A uses Retro-Go's built-in external I2S DAC driver (RG_AUDIO_USE_EXT_DAC=1) with target BCLK/WS/DATA macros; GPIOs remain unassigned and speaker output untested",
     "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Retro-Go display callback table wired and RG_SCREEN_DRIVER=2 selected by overlay; GPIOs unassigned, runtime hardware initialization disabled, physical panel untested"
   },
   "gpio_assigned": false,
@@ -26,7 +26,7 @@
     "XPT2046 SPI GPIO assignment, calibration and physical validation",
     "microSD runtime activation and physical ROM/save validation",
     "verified direct button-matrix wiring/diode orientation, joystick ADC channels, and stick-center/deadzone calibration",
-    "MAX98357A I2S integration",
+    "verify MAX98357A BCLK/WS/DATA GPIO assignments and test speaker output in the initialized Retro-Go runtime",
     "integrate the upstream launcher application and connect rg_system_init, selected emulator dispatch, storage/input/audio/display services into app_main",
     "physical hardware validation"
   ],

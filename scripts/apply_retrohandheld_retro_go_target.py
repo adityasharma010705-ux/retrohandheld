@@ -49,9 +49,27 @@ def main() -> None:
     system_c = component / "rg_system.c"
     handy_system_h = upstream / "retro-core" / "components" / "handy" / "system.h"
     launcher_main = upstream / "launcher" / "main" / "main.c"
+    applications_c = upstream / "launcher" / "main" / "applications.c"
     snes9x_h = upstream / "retro-core" / "components" / "snes9x" / "src" / "snes9x.h"
-    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main)):
+    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main, applications_c)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
+
+    # Every launcher entry that targets the unified retro-core partition must
+    # have a matching boot namespace route. Other partition labels are skipped
+    # by rg_system_have_app() because this image intentionally has one app slot.
+    import re
+
+    registrations = re.findall(
+        r'application\([^\n]*?,\s*"([^"]+)"\s*,[^\n]*?,\s*"([^"]+)"\s*,',
+        applications_c.read_text(encoding="utf-8"),
+    )
+    core_names = {name for name, partition in registrations if partition == "retro-core"}
+    expected_core_names = {"nes", "snes", "gb", "gbc", "gw", "sms", "gg", "col", "pce", "lnx"}
+    if core_names != expected_core_names:
+        raise SystemExit(
+            f"Unexpected Retro-Go retro-core registrations: {sorted(core_names)}; "
+            f"expected {sorted(expected_core_names)}"
+        )
 
     target_dir = component / "targets" / "retrohandheld"
     display_dir = component / "drivers" / "display"

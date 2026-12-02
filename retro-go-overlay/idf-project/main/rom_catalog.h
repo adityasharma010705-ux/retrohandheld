@@ -13,8 +13,23 @@ typedef enum {
     RH_ROM_SYSTEM_PCE
 } rh_rom_system_t;
 
+#define RH_ROM_NAME_MAX 128
+
+typedef struct {
+    char filename[RH_ROM_NAME_MAX];
+    rh_rom_system_t system;
+} rh_rom_entry_t;
+
 /* Classify a ROM by its final filename extension, case-insensitively. */
 rh_rom_system_t rh_rom_classify_path(const char *path);
 const char *rh_rom_system_name(rh_rom_system_t system);
 /* Accept only a non-empty leaf filename with a supported ROM extension. */
 int rh_rom_is_supported_filename(const char *filename);
+/*
+ * Scan one already-mounted ROM directory. Returns entries written, capped at
+ * capacity. A zero capacity is valid. Filesystem mounting is intentionally
+ * handled by the platform adapter, not this portable catalog module.
+ */
+size_t rh_rom_catalog_scan(const char *directory,
+                           rh_rom_entry_t *entries,
+                           size_t capacity);

@@ -10,7 +10,7 @@ static const char *const page_titles[RH_LAUNCHER_MENU_COUNT] = {
 
 static const char *const page_messages[RH_LAUNCHER_MENU_COUNT] = {
     "",
-    "No games found. Add supported ROMs to /sdcard/roms on your microSD card.",
+    "No games found. Add supported ROMs to /sd/roms on your microSD card.",
     "Settings will be available here.",
     "ESP32-S3 retro gaming console"
 };

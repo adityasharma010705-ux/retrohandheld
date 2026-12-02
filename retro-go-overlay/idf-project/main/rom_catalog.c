@@ -48,6 +48,20 @@ const char *rh_rom_system_name(rh_rom_system_t system)
     }
 }
 
+const char *rh_rom_system_partition(rh_rom_system_t system)
+{
+    switch (system) {
+    case RH_ROM_SYSTEM_GB: return "gb";
+    case RH_ROM_SYSTEM_GBC: return "gbc";
+    case RH_ROM_SYSTEM_NES: return "nes";
+    case RH_ROM_SYSTEM_SMS: return "sms";
+    case RH_ROM_SYSTEM_GG: return "gg";
+    case RH_ROM_SYSTEM_LYNX: return "lnx";
+    case RH_ROM_SYSTEM_PCE: return "pce";
+    default: return NULL;
+    }
+}
+
 int rh_rom_is_supported_filename(const char *filename)
 {
     if (!filename || !*filename) return 0;

@@ -21,3 +21,10 @@ typedef struct {
  * This pure function does not read ADC or assume a particular ESP GPIO. */
 uint32_t rh_joystick_raw_directions(int raw_x, int raw_y,
                                     const rh_joystick_calibration_t *cal);
+
+/* Prefer the left stick; use the right stick as a secondary D-pad when the
+ * left stick is neutral. Retro-Go's input API exposes digital keys only.
+ */
+uint32_t rh_dual_joystick_directions(int left_x, int left_y,
+                                     int right_x, int right_y,
+                                     int deadzone);

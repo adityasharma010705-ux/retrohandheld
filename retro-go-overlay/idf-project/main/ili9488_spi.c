@@ -32,7 +32,7 @@ int rh_ili9488_init(rh_ili9488_t *display, const rh_ili9488_transport_t *transpo
         send(display, 0x11, NULL, 0) != RH_ILI9488_OK || delay_ms(display, 120) != RH_ILI9488_OK)
         return RH_ILI9488_ERR_IO;
 
-    const uint8_t pixel_format = 0x55; /* RGB565 */
+    const uint8_t pixel_format = 0x66; /* RGB666 is the documented serial-SPI pixel format */
     if (send(display, 0x3A, &pixel_format, 1) != RH_ILI9488_OK ||
         send(display, 0x36, &display->madctl, 1) != RH_ILI9488_OK ||
         send(display, 0x29, NULL, 0) != RH_ILI9488_OK || delay_ms(display, 20) != RH_ILI9488_OK)
@@ -74,10 +74,11 @@ int rh_ili9488_write_pixels(rh_ili9488_t *display, const uint16_t *pixels, size_
 {
     if (!display || !display->initialized)
         return RH_ILI9488_ERR_STATE;
-    if (!pixels || display->active_window_pixels == 0 || count != display->active_window_pixels)
+    if (!pixels || count == 0 || display->active_window_pixels == 0 ||
+        count > display->active_window_pixels)
         return RH_ILI9488_ERR_ARGUMENT;
     if (display->transport.write_pixels(display->transport.context, pixels, count) != 0)
         return RH_ILI9488_ERR_IO;
-    display->active_window_pixels = 0;
+    display->active_window_pixels -= (uint32_t)count;
     return RH_ILI9488_OK;
 }

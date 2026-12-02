@@ -109,6 +109,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/pcf8574_button_map.c retro-go-overlay/idf-project/main/test_pcf8574_mapping.c -Iretro-go-overlay/idf-project/main -o /tmp/pcf8574_mapping_test
           /tmp/pcf8574_mapping_test
+      - name: Host-test production PCF8574 ESP-IDF I2C adapter
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/pcf8574_espidf.c retro-go-overlay/idf-project/main/test_pcf8574_espidf.c -Iretro-go-overlay/idf-project/tests/espidf_stubs -Iretro-go-overlay/idf-project/main -o /tmp/pcf8574_espidf_test
+          /tmp/pcf8574_espidf_test
       - name: Host-test direct 4x4 button matrix scanner
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/button_matrix.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/test_button_matrix.c -Iretro-go-overlay/idf-project/main -o /tmp/button_matrix_test

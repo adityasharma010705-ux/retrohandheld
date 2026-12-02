@@ -34,6 +34,7 @@ void rh_launcher_input(rh_launcher_state_t *state, rh_launcher_input_t input)
         if (input == RH_LAUNCHER_INPUT_BACK) {
             state->active = RH_LAUNCHER_HOME;
             state->selected = RH_LAUNCHER_HOME;
+            state->launch_requested = 0;
         } else if (state->rom_count > 0 && input == RH_LAUNCHER_INPUT_UP) {
             state->selected_rom = state->selected_rom == 0 ? state->rom_count - 1 : state->selected_rom - 1;
         } else if (state->rom_count > 0 && input == RH_LAUNCHER_INPUT_DOWN) {

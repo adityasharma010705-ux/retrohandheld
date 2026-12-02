@@ -98,7 +98,11 @@ int rh_button_matrix_espidf_scan(rh_button_matrix_espidf_t *adapter,
                                  uint16_t *pressed)
 {
     if (!adapter || !adapter->initialized) return -1;
-    return rh_button_matrix_scan(&adapter->io, pressed);
+    const int result = rh_button_matrix_scan(&adapter->io, pressed);
+    for (size_t i = 0; i < 4; ++i) {
+        if (gpio_set_level(adapter->row_pins[i], 1) != ESP_OK) return -1;
+    }
+    return result;
 }
 
 void rh_button_matrix_espidf_deinit(rh_button_matrix_espidf_t *adapter)

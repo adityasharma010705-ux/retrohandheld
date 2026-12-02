@@ -43,4 +43,4 @@ macro(rg_setup_compile_options)
 endmacro()
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
-project(retrohandheld_idf_scaffold)
+project(retrohandheld)

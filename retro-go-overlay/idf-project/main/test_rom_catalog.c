@@ -82,7 +82,7 @@ int main(void)
     assert(mkdir(nested, 0775) == 0);
     make_file(nested, "Contra.nes");
     make_file(nested, "Contra.zip");
-    char homebrew[256];
+    char homebrew[512];
     snprintf(homebrew, sizeof(homebrew), "%s/homebrew", nested);
     assert(mkdir(homebrew, 0775) == 0);
     make_file(homebrew, "ContraHomebrew.zip");

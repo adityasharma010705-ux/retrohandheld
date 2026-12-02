@@ -33,6 +33,7 @@ int main(void)
     assert(rh_rom_is_supported_filename("ZELDA.GBC"));
     assert(!rh_rom_is_supported_filename(".hidden.gb"));
     assert(!rh_rom_is_supported_filename("folder/Mario.gb"));
+    assert(!rh_rom_is_supported_filename("folder\\\\Mario.gb"));
     assert(!rh_rom_is_supported_filename("../Mario.gb"));
     assert(!rh_rom_is_supported_filename("readme.txt"));
     assert(!rh_rom_is_supported_filename(NULL));
@@ -53,18 +54,24 @@ int main(void)
     make_file(dir, "Zelda.GBC");
     make_file(dir, "notes.txt");
     make_file(dir, ".hidden.nes");
+    char nested[256];
+    snprintf(nested, sizeof(nested), "%s/nes", dir);
+    assert(mkdir(nested, 0775) == 0);
+    make_file(nested, "Contra.nes");
 
     rh_rom_entry_t entries[4];
     const size_t found = rh_rom_catalog_scan(dir, entries, 4);
-    assert(found == 2);
-    int saw_gb = 0, saw_gbc = 0;
+    assert(found == 3);
+    int saw_gb = 0, saw_gbc = 0, saw_nested_nes = 0;
     for (size_t i = 0; i < found; ++i) {
         if (strcmp(entries[i].filename, "Mario.gb") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_GB) saw_gb = 1;
         if (strcmp(entries[i].filename, "Zelda.GBC") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_GBC) saw_gbc = 1;
+        if (strcmp(entries[i].filename, "nes/Contra.nes") == 0 &&
+            entries[i].system == RH_ROM_SYSTEM_NES) saw_nested_nes = 1;
     }
-    assert(saw_gb && saw_gbc);
+    assert(saw_gb && saw_gbc && saw_nested_nes);
     assert(rh_rom_catalog_scan(dir, entries, 1) == 1);
     assert(rh_rom_catalog_scan(dir, entries, 0) == 0);
 
@@ -74,6 +81,9 @@ int main(void)
         snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
         unlink(path);
     }
+    snprintf(path, sizeof(path), "%s/Contra.nes", nested);
+    unlink(path);
+    rmdir(nested);
     rmdir(dir);
     puts("ROM catalog tests passed");
     return 0;

@@ -90,14 +90,14 @@ int rh_ili9488_write_pixels(rh_ili9488_t *display, const uint16_t *pixels, size_
     return RH_ILI9488_OK;
 }
 
-void rh_ili9488_rgb565_to_rgb666(const uint16_t *source, uint8_t *destination, size_t count)
+void rh_ili9488_rgb565_be_to_rgb666(const uint8_t *source, uint8_t *destination, size_t count)
 {
     if (!source || !destination)
         return;
 
     for (size_t i = 0; i < count; ++i) {
-        /* Pixels arrive as native uint16_t values from Retro-Go's framebuffer. */
-        const uint16_t pixel = source[i];
+        /* Retro-Go swaps each RGB565 word before passing its byte stream here. */
+        const uint16_t pixel = (uint16_t)(((uint16_t)source[i * 2] << 8) | source[i * 2 + 1]);
         const uint8_t red5 = (uint8_t)((pixel >> 11) & 0x1F);
         const uint8_t green6 = (uint8_t)((pixel >> 5) & 0x3F);
         const uint8_t blue5 = (uint8_t)(pixel & 0x1F);

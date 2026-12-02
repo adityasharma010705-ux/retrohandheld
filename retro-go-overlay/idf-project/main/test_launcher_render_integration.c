@@ -59,7 +59,7 @@ int main(void)
     rh_launcher_get_view(&launcher, &view);
     assert(!view.is_home && strcmp(view.title, "Games Library") == 0);
     assert(rh_ui_render(&view, &ops, 480, 320) == 0);
-    assert(strstr(display.last_text, "/sdcard/roms") != NULL);
+    assert(strstr(display.last_text, "/sd/roms") != NULL);
 
     rh_rom_entry_t roms[2] = {0};
     strcpy(roms[0].filename, "mario.nes");

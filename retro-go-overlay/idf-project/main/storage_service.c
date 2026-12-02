@@ -4,15 +4,24 @@
 #include <stdio.h>
 #include <sys/stat.h>
 
+#if defined(RETRO_GO)
+#include "config.h"
+#include "rg_storage.h"
+#else
 #include "sd_card_spi_espidf.h"
+#endif
 
 static esp_err_t ensure_directory(const char *path)
 {
+#if defined(RETRO_GO)
+    return rg_storage_mkdir(path) ? ESP_OK : ESP_FAIL;
+#else
     if (mkdir(path, 0775) != 0 && errno != EEXIST) return ESP_FAIL;
 
     struct stat info;
     if (stat(path, &info) != 0 || !S_ISDIR(info.st_mode)) return ESP_FAIL;
     return ESP_OK;
+#endif
 }
 
 static esp_err_t make_card_directory(const char *mount_point,
@@ -32,34 +41,41 @@ esp_err_t rh_storage_mount_and_scan(const rh_sd_config_t *config,
     if (!config || !launcher) return ESP_ERR_INVALID_ARG;
     if (rom_count) *rom_count = 0;
 
+#if defined(RETRO_GO)
+    /*
+     * Retro-Go owns the SD/SPI mount in this build. Calling the local
+     * rh_sd_card_mount() as well would initialize/mount the same card twice.
+     * rg_storage_init() also applies Retro-Go's probing-speed retry logic.
+     */
+    rg_storage_init();
+    if (!rg_storage_ready()) return ESP_FAIL;
+#else
     esp_err_t err = rh_sd_card_mount(config);
     if (err != ESP_OK) return err;
+#endif
 
     /*
-     * Keep the card layout predictable for the launcher and emulator
-     * backends. Never format the card here: a missing directory is created,
-     * while existing user files are left untouched.
+     * Keep the card layout predictable. Never format the card here:
+     * missing directories are created and existing user files are untouched.
      */
     static const char *const directories[] = {
-        "roms", "saves", "savestates", "screenshots", "system"
+        "roms", "saves", "savestates", "screenshots", "system",
+        "retro-go", "retro-go/bios", "retro-go/cache",
+        "retro-go/config", "retro-go/saves"
     };
-    char path[128];
+    char path[160];
 
     for (size_t i = 0; i < sizeof(directories) / sizeof(directories[0]); ++i) {
-        err = make_card_directory(config->mount_point, directories[i],
-                                  path, sizeof(path));
-        if (err != ESP_OK) {
-            (void)rh_sd_card_unmount();
-            return err;
-        }
+        const int written = snprintf(path, sizeof(path), "%s/%s",
+                                     config->mount_point, directories[i]);
+        if (written < 0 || (size_t)written >= sizeof(path)) return ESP_ERR_INVALID_ARG;
+        esp_err_t err = ensure_directory(path);
+        if (err != ESP_OK) return err;
     }
 
-    err = make_card_directory(config->mount_point, "roms",
-                              path, sizeof(path));
-    if (err != ESP_OK) {
-        (void)rh_sd_card_unmount();
-        return err;
-    }
+    const int written = snprintf(path, sizeof(path), "%s/roms",
+                                 config->mount_point);
+    if (written < 0 || (size_t)written >= sizeof(path)) return ESP_ERR_INVALID_ARG;
 
     const size_t found = rh_launcher_scan_rom_directory(launcher, path);
     if (rom_count) *rom_count = found;

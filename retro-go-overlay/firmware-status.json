@@ -8,7 +8,7 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear, PC Engine, Atari Lynx, and Game & Watch frontends; ILI9488 callback bridge, target-specific matrix/dual-stick input hook, native Retro-Go SD storage adapter, and external I2S audio configuration are present; the upstream launcher, rg_system_init runtime, and selected-game dispatch are not yet wired into app_main"
+    "integration": "custom target is configured for GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, and Game & Watch frontends; their expanded compile check is pending; ILI9488 callback bridge, target-specific matrix/dual-stick input hook, native Retro-Go SD storage adapter, and external I2S audio configuration are present; the upstream launcher, rg_system_init runtime, and selected-game dispatch are not yet wired into app_main"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",

@@ -9,7 +9,7 @@ This repository begins with a **hardware test scaffold**, not a finished Retro-G
 - ESP32-S3 N16R8 (16 MB flash / 8 MB PSRAM; exact module/board pinout must be verified)
 - 480×320 SPI TFT, ILI9488
 - Touch controller: XPT2046 identified; SPI driver scaffold added, runtime disabled until wiring is confirmed
-- microSD SPI
+- Separate SPI microSD module (reference design with 74LVC125A level-shifter/buffer and onboard regulator; exact module VCC and board revision must be verified)
 - Direct 4×4 button matrix (no I/O expander required; one diode per switch)
 - Two independent analog joystick modules (4 ADC signals)
 - MAX98357 I2S amplifier
@@ -25,7 +25,7 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 ## Current scaffold features
 - PlatformIO ESP32-S3 Arduino build configuration
 - RetroHandheld 480×320 display dashboard preview (once TFT SPI pin mapping is safely configured)
-- microSD initialization placeholder (socket wiring still needs confirmation)
+- Separate microSD SPI module planned; SD initialization remains a placeholder until its actual board revision, VCC rating and wiring are verified
 - Serial analog joystick readings when ADC pins are assigned
 - Board-neutral 4×4 button matrix scanner, logical button mapper, and shared debounce/edge runtime
 

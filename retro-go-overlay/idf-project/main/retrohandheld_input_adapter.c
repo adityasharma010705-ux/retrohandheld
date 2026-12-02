@@ -113,7 +113,6 @@ void rh_retrohandheld_input_init(void)
     };
 
     s_ready = 0;
-    s_touch_ready = 0;
     s_volume_candidate = 0;
     s_volume_stable = 0;
     s_volume_candidate_samples = 0;
@@ -182,8 +181,10 @@ void rh_retrohandheld_input_deinit(void)
     if (s_volume_pins[1] >= 0 && s_volume_pins[1] < GPIO_NUM_MAX)
         (void)gpio_reset_pin(s_volume_pins[1]);
     if (s_touch_ready) {
-        (void)rh_xpt2046_espidf_detach(&s_touch_device);
-        s_touch_ready = 0;
+        /* Keep the attached state if the SPI device cannot be removed; a
+         * later init can continue using it instead of losing its handle. */
+        if (rh_xpt2046_espidf_detach(&s_touch_device) == ESP_OK)
+            s_touch_ready = 0;
     }
     s_ready = 0;
     s_volume_candidate = 0;

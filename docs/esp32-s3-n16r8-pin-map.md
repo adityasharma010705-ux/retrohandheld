@@ -41,6 +41,10 @@ The 18 independent button signals plus the display, touch, separate SD bus, I2S 
 
 The existing 4×4 matrix scanner remains in the repository for software tests or a future alternative harness only. It is not the selected wiring plan and is not enabled by the firmware.
 
+## Built-in display microSD socket (not used)
+
+The user has confirmed that storage will use the separate external microSD SPI module, not the microSD socket fitted to the back of the TFT PCB. Leave the four exposed SD pads beside the display's socket unconnected; do not route them to the ESP32 or mount the display-board socket in firmware. The external microSD module remains the sole planned storage device on SPI3, with its own SCK/MOSI/MISO/CS assignments still awaiting verification.
+
 ## Separate microSD SPI module
 
 The selected module reference image shows a 74LVC125A buffer/level-shifter IC and a voltage-regulator IC, with pins labelled CS, SCK, MOSI, MISO, VCC and GND. The supplied product image appears to match this design; the actual physical board and its markings still need to be checked before wiring.

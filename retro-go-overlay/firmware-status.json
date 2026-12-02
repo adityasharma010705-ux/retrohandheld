@@ -8,7 +8,7 @@
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "compile-only; upstream component is not wired into the launcher/runtime"
+    "integration": "custom target and ILI9488 callback bridge compile successfully; retro-core launcher/emulator runtime is not yet included in the target application"
   },
   "peripherals": {
     "touch": "XPT2046 identified; SPI protocol/calibration and launcher-selection scaffolds host-testable; ESP-IDF adapter validates host/CS and supports attach/detach on shared SPI bus; runtime GPIOs/calibration unassigned; hardware untested",
@@ -27,13 +27,16 @@
     "microSD mount and ROM/save integration",
     "verified direct button-matrix wiring/diode orientation and separate joystick ADC channel calibration",
     "MAX98357A I2S integration",
-    "Retro-Go emulator runtime integration",
+    "integrate upstream retro-core launcher and selected emulator cores into the ESP-IDF target",
     "physical hardware validation"
   ],
   "build_validation": {
-    "host_tests": "passing on workflow run 332 through all host-test steps",
-    "diagnostic_firmware": "building in GitHub Actions",
-    "retro_go_custom_target": "building in GitHub Actions",
+    "workflow_run": 340,
+    "commit": "f324dd4a77638b8d146adb1d1663eb8eb9e725f4",
+    "host_tests": "all 25 host-test steps passed",
+    "diagnostic_firmware": "ESP32-S3 diagnostic firmware build completed successfully; CI artifact is not a playable firmware image",
+    "idf_scaffold": "ESP-IDF scaffold build completed successfully; compile-only artifact",
+    "retro_go_custom_target": "pinned Retro-Go custom target compiled successfully with GPIOs disabled; compile-only artifact",
     "hardware_validation": "not performed"
   }
 }

@@ -54,3 +54,12 @@ Do not connect VCC/LED or assign GPIOs based only on this image. Confirm the ESP
 ## ESP-IDF shared-bus adapter lifecycle
 
 The ESP-IDF adapter attaches the XPT2046 as a separate SPI device on an already initialized bus, so it can share SCLK/MOSI/MISO with the ILI9488 and the separate microSD module. Give it a dedicated, verified TOUCH_CS GPIO. The adapter now validates the SPI host and chip-select GPIO and exposes a detach function; detach the touch device before releasing the shared SPI bus. The touch clock should remain conservative (the board-specific setting is still unassigned) until the actual module has been tested.
+
+
+## Retro-Go runtime input integration
+
+The custom target now attaches the XPT2046 as a second SPI2 device from the input polling adapter. Retro-Go calls input initialization before display initialization, so the touch adapter deliberately retries attachment during later input polls; it only succeeds once the ILI9488 driver has initialized SPI2. This allows the touch controller to share SCLK/MOSI/MISO while using its own T_CS. For touch reads, set the target's LCD_MISO pin to the verified GPIO carrying XPT2046 T_DO, even if the TFT itself does not use readback. Keep TFT CS and T_CS separate.
+
+Touchscreen input is exposed as virtual controls: the left two-thirds of the screen acts as a four-way virtual stick, and the right third acts as A (upper half) and B (lower half). A three-sample median read is used before coordinate mapping. Calibration bounds, axis swap and inversion are target macros; the checked-in full-range defaults are placeholders, not calibrated values. The touch CS remains -1 and all runtime hardware remains gated off until the complete board wiring is confirmed.
+
+CI now host-tests the touch virtual-control mapping and compiles it into both ESP-IDF target configurations. These tests validate the software mapping only; they do not validate panel pressure thresholds, calibration, SPI signal integrity, or physical touch response.

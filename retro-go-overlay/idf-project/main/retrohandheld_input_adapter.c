@@ -13,13 +13,29 @@
 static rh_direct_buttons_t s_buttons;
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
 static int s_ready;
-static uint32_t s_previous_volume_buttons;
+static uint32_t s_volume_candidate;
+static uint32_t s_volume_stable;
+static uint8_t s_volume_candidate_samples;
 
 static void handle_volume_button_edges(uint32_t buttons)
 {
     const uint32_t volume_mask = RH_BUTTON_VOLUME_DOWN | RH_BUTTON_VOLUME_UP;
-    const uint32_t pressed_edges = (buttons & volume_mask) & ~s_previous_volume_buttons;
-    s_previous_volume_buttons = buttons & volume_mask;
+    const uint32_t sampled = buttons & volume_mask;
+
+    /* Require three matching 10 ms polls before accepting a volume transition.
+     * The other controller keys use Retro-Go's normal input debounce loop. */
+    if (sampled != s_volume_candidate) {
+        s_volume_candidate = sampled;
+        s_volume_candidate_samples = 1;
+        return;
+    }
+    if (s_volume_candidate_samples < 3)
+        ++s_volume_candidate_samples;
+    if (s_volume_candidate_samples < 3 || sampled == s_volume_stable)
+        return;
+
+    const uint32_t pressed_edges = sampled & ~s_volume_stable;
+    s_volume_stable = sampled;
 
     /* rg_input's standard key enum has only 14 entries. Handle the two
      * extra volume controls here, after direct-button polling and before
@@ -56,7 +72,9 @@ void rh_retrohandheld_input_init(void)
     };
 
     s_ready = 0;
-    s_previous_volume_buttons = 0;
+    s_volume_candidate = 0;
+    s_volume_stable = 0;
+    s_volume_candidate_samples = 0;
     if (rh_direct_buttons_init(&s_buttons, pins) != 0)
         return;
     if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK)

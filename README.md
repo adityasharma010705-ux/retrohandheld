@@ -10,7 +10,7 @@ This repository begins with a **hardware test scaffold**, not a finished Retro-G
 - 480×320 SPI TFT, ILI9488
 - Touch controller: XPT2046 identified; SPI driver scaffold added, runtime disabled until wiring is confirmed
 - microSD SPI
-- PCF8574 I/O expander (chip marking/address must be confirmed)
+- Direct 4×4 button matrix (no I/O expander required; one diode per switch)
 - Two independent analog joystick modules (4 ADC signals)
 - MAX98357 I2S amplifier
 
@@ -25,8 +25,8 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 ## Current scaffold features
 - PlatformIO ESP32-S3 Arduino build configuration
 - RetroHandheld 480×320 display dashboard preview (once TFT SPI pin mapping is safely configured)
-- PCF8574 and SD initialization placeholders
-- Serial analog joystick readings when ADC pins are assigned
+- microSD initialization placeholder (socket wiring still needs confirmation)
+- Serial analog joystick readings when ADC pins are assigned\n- Board-neutral 4×4 button matrix scanner, logical button mapper, and shared debounce/edge runtime
 
 ## Firmware direction: Retro-Go port
 The planned emulator firmware will be based on the open-source Retro-Go project, with a custom `retrohandheld` target/overlay. The initial port scaffold and hardware profile are in `retro-go-overlay/`. Current CI checks the target profile and still builds the original hardware diagnostic scaffold; a Retro-Go firmware image is not yet produced.

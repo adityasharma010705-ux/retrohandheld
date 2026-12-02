@@ -41,6 +41,13 @@
 #define RG_GPIO_SDSPI_CLK (-1)
 #define RG_GPIO_SDSPI_CS (-1)
 /* Individual active-low button signals; all switch grounds join common GND. */
+/* PCF8574T I2C bus and addresses; GPIOs stay unassigned until wiring is verified. */
+#define RG_GPIO_PCF8574_SDA (-1)
+#define RG_GPIO_PCF8574_SCL (-1)
+#define RG_PCF8574_I2C_PORT I2C_NUM_0
+#define RG_PCF8574_CLOCK_HZ 100000
+#define RG_PCF8574_ADDR_1 0x20
+#define RG_PCF8574_ADDR_2 0x21
 #define RG_GPIO_BTN_UP (-1)
 #define RG_GPIO_BTN_DOWN (-1)
 #define RG_GPIO_BTN_LEFT (-1)

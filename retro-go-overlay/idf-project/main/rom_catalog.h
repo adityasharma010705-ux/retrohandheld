@@ -10,7 +10,9 @@ typedef enum {
     RH_ROM_SYSTEM_SMS,
     RH_ROM_SYSTEM_GG,
     RH_ROM_SYSTEM_LYNX,
-    RH_ROM_SYSTEM_PCE
+    RH_ROM_SYSTEM_PCE,
+    RH_ROM_SYSTEM_GW,
+    RH_ROM_SYSTEM_COLECO
 } rh_rom_system_t;
 
 #define RH_ROM_NAME_MAX 128

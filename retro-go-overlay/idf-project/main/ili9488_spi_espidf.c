@@ -188,8 +188,8 @@ int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t co
         !adapter->pixel_buffer || adapter->pixel_buffer_bytes < 3)
         return ESP_ERR_INVALID_ARG;
 
-    /* ILI9488 4-wire SPI uses RGB666: three transmitted bytes per pixel.
-       Retro-Go's display pipeline supplies RGB565 bytes high-byte first. */
+    /* ILI9488 4-wire SPI uses RGB666: expand each native RGB565 word to
+       three wire-order bytes before sending it to the panel. */
     const size_t max_pixels = adapter->pixel_buffer_bytes / 3;
     size_t offset = 0;
     while (offset < count) {

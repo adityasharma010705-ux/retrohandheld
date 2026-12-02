@@ -39,7 +39,10 @@ int main(void)
     assert(rh_rom_classify_path("/roms/sms/Sonic.zip") == RH_ROM_SYSTEM_SMS);
     assert(rh_rom_classify_path("/roms/gg/Sonic.zip") == RH_ROM_SYSTEM_GG);
     assert(rh_rom_classify_path("/roms/pce/Bonk.zip") == RH_ROM_SYSTEM_PCE);
-    assert(rh_rom_classify_path("/roms/gw/Watch.zip") == RH_ROM_SYSTEM_UNKNOWN);
+    assert(rh_rom_classify_path("/roms/gw/Watch.zip") == RH_ROM_SYSTEM_GW);
+    assert(rh_rom_classify_path("/roms/gw/Watch.rom") == RH_ROM_SYSTEM_GW);
+    assert(rh_rom_classify_path("/roms/nes/homebrew/Contra.zip") == RH_ROM_SYSTEM_NES);
+    assert(rh_rom_classify_path("/roms/gb/favorites/Pokemon.rom") == RH_ROM_SYSTEM_GB);
     assert(rh_rom_classify_path("/roms/col/Box.rom") == RH_ROM_SYSTEM_COLECO);
     assert(rh_rom_classify_path("/roms/Pokemon.zip") == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_classify_path("game.zip") == RH_ROM_SYSTEM_UNKNOWN);
@@ -79,6 +82,10 @@ int main(void)
     assert(mkdir(nested, 0775) == 0);
     make_file(nested, "Contra.nes");
     make_file(nested, "Contra.zip");
+    char homebrew[256];
+    snprintf(homebrew, sizeof(homebrew), "%s/homebrew", nested);
+    assert(mkdir(homebrew, 0775) == 0);
+    make_file(homebrew, "ContraHomebrew.zip");
     char col_dir[256];
     snprintf(col_dir, sizeof(col_dir), "%s/col", dir);
     assert(mkdir(col_dir, 0775) == 0);
@@ -87,12 +94,13 @@ int main(void)
     snprintf(gw_dir, sizeof(gw_dir), "%s/gw", dir);
     assert(mkdir(gw_dir, 0775) == 0);
     make_file(gw_dir, "Watch.gw");
+    make_file(gw_dir, "Watch.zip");
 
-    rh_rom_entry_t entries[8];
+    rh_rom_entry_t entries[10];
     const size_t found = rh_rom_catalog_scan(dir, entries, 8);
-    assert(found == 6);
+    assert(found == 8);
     int saw_gb = 0, saw_gbc = 0, saw_nested_nes = 0, saw_zip_nes = 0;
-    int saw_coleco_rom = 0, saw_gw_rom = 0;
+    int saw_coleco_rom = 0, saw_gw_rom = 0, saw_nested_zip = 0, saw_gw_zip = 0;
     for (size_t i = 0; i < found; ++i) {
         if (strcmp(entries[i].filename, "Mario.gb") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_GB) saw_gb = 1;
@@ -102,13 +110,17 @@ int main(void)
             entries[i].system == RH_ROM_SYSTEM_NES) saw_nested_nes = 1;
         if (strcmp(entries[i].filename, "nes/Contra.zip") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_NES) saw_zip_nes = 1;
+        if (strcmp(entries[i].filename, "nes/homebrew/ContraHomebrew.zip") == 0 &&
+            entries[i].system == RH_ROM_SYSTEM_NES) saw_nested_zip = 1;
+        if (strcmp(entries[i].filename, "gw/Watch.zip") == 0 &&
+            entries[i].system == RH_ROM_SYSTEM_GW) saw_gw_zip = 1;
         if (strcmp(entries[i].filename, "col/Box.rom") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_COLECO) saw_coleco_rom = 1;
         if (strcmp(entries[i].filename, "gw/Watch.gw") == 0 &&
             entries[i].system == RH_ROM_SYSTEM_GW) saw_gw_rom = 1;
     }
     assert(saw_gb && saw_gbc && saw_nested_nes && saw_zip_nes &&
-           saw_coleco_rom && saw_gw_rom);
+           saw_coleco_rom && saw_gw_rom && saw_nested_zip && saw_gw_zip);
 
     rh_rom_entry_t nested_entry = {0};
     strcpy(nested_entry.filename, "nes/Contra.nes");
@@ -139,6 +151,9 @@ int main(void)
         snprintf(path, sizeof(path), "%s/%s", dir, files[i]);
         unlink(path);
     }
+    snprintf(path, sizeof(path), "%s/ContraHomebrew.zip", homebrew);
+    unlink(path);
+    rmdir(homebrew);
     snprintf(path, sizeof(path), "%s/Contra.nes", nested);
     unlink(path);
     snprintf(path, sizeof(path), "%s/Contra.zip", nested);
@@ -148,6 +163,8 @@ int main(void)
     unlink(path);
     rmdir(col_dir);
     snprintf(path, sizeof(path), "%s/Watch.gw", gw_dir);
+    unlink(path);
+    snprintf(path, sizeof(path), "%s/Watch.zip", gw_dir);
     unlink(path);
     rmdir(gw_dir);
     rmdir(dir);

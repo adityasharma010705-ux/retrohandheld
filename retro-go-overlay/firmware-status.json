@@ -12,12 +12,11 @@
   },
   "peripherals": {
     "display_driver": "experimental ILI9488 protocol core and ESP-IDF SPI adapter scaffold; not initialized or connected to Retro-Go runtime",
-    "touch": "controller unknown; disabled",
-    "microSD": "not integrated",
+    "touch": "XPT2046 identified; protocol/calibration scaffold exists; hardware GPIOs not assigned",
+    "microSD": "configurable ESP-IDF SDSPI/FAT mount and ROM-folder scan service added; pending CI and physical validation",
     "joysticks": "portable mapping logic only; ADC GPIOs unassigned",
-    "buttons": "portable input logic only; GPIOs unassigned",
-    "io_expander": "part number unconfirmed; disabled",
-    "audio": "MAX98357A I2S driver not integrated"
+    "buttons": "4x4 direct GPIO matrix, diode-aware scanner and ESP-IDF adapter added; GPIOs unassigned and hardware untested",
+    "audio": "MAX98357A standard-I2S transmit adapter added; GPIOs unassigned and hardware untested"
   },
   "gpio_assigned": false,
   "hardware_flash_allowed": false,
@@ -26,8 +25,7 @@
     "ILI9488 SPI display driver integration",
     "touch controller identification and driver",
     "microSD mount and ROM/save integration",
-    "physical button/joystick wiring and ADC calibration",
-    "I/O expander identification and driver",
+    "verified direct 4x4 matrix wiring/diode orientation and joystick ADC calibration",
     "MAX98357A I2S integration",
     "Retro-Go emulator runtime integration",
     "physical hardware validation"

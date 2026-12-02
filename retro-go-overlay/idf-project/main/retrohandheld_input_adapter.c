@@ -18,7 +18,8 @@ static int s_touch_ready;
 
 static void touch_try_attach(void)
 {
-    if (s_touch_ready || RG_GPIO_TOUCH_CS < 0)
+    if (s_touch_ready || RG_GPIO_TOUCH_CS < 0 || RG_GPIO_LCD_MISO < 0 ||
+        RG_GPIO_TOUCH_CS == RG_GPIO_LCD_CS)
         return;
 
     /* rg_input_init runs before rg_display_init in Retro-Go. Therefore this

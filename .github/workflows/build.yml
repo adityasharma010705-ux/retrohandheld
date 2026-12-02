@@ -185,6 +185,16 @@ jobs:
           . /opt/esp/idf/export.sh
           idf.py set-target esp32s3
           idf.py build
+      - name: Verify linked Retro-Go image size against 16MB partition
+        working-directory: retro-go-overlay/idf-project
+        run: |
+          . /opt/esp/idf/export.sh
+          idf.py size
+          image_size=$(stat -c%s build/retrohandheld_idf_scaffold.bin)
+          partition_size=$((0xFF0000))
+          echo "Linked application image: ${image_size} bytes"
+          echo "retro-core partition capacity: ${partition_size} bytes"
+          test "${image_size}" -le "${partition_size}"
       - name: Create compile-only custom target manifest
         working-directory: retro-go-overlay/idf-project
         run: |

@@ -23,7 +23,9 @@ static int read_channel(void *context, uint8_t command, uint16_t *sample)
 int rh_xpt2046_espidf_attach(rh_xpt2046_espidf_t *adapter, spi_host_device_t host,
                              int cs_gpio, int clock_hz)
 {
-    if (!adapter || cs_gpio < 0 || clock_hz <= 0) return ESP_ERR_INVALID_ARG;
+    if (!adapter || (host != SPI2_HOST && host != SPI3_HOST) ||
+        cs_gpio < 0 || cs_gpio >= GPIO_NUM_MAX || clock_hz <= 0)
+        return ESP_ERR_INVALID_ARG;
     memset(adapter, 0, sizeof(*adapter));
     spi_device_interface_config_t config;
     memset(&config, 0, sizeof(config));
@@ -31,7 +33,18 @@ int rh_xpt2046_espidf_attach(rh_xpt2046_espidf_t *adapter, spi_host_device_t hos
     config.mode = 0;
     config.spics_io_num = cs_gpio;
     config.queue_size = 1;
-    return spi_bus_add_device(host, &config, &adapter->device);
+    esp_err_t result = spi_bus_add_device(host, &config, &adapter->device);
+    if (result != ESP_OK) adapter->device = NULL;
+    return result;
+}
+
+esp_err_t rh_xpt2046_espidf_detach(rh_xpt2046_espidf_t *adapter)
+{
+    if (!adapter) return ESP_ERR_INVALID_ARG;
+    if (!adapter->device) return ESP_ERR_INVALID_STATE;
+    esp_err_t result = spi_bus_remove_device(adapter->device);
+    if (result == ESP_OK) adapter->device = NULL;
+    return result;
 }
 
 rh_xpt2046_transport_t rh_xpt2046_espidf_transport(rh_xpt2046_espidf_t *adapter)

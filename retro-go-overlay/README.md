@@ -15,8 +15,8 @@ This is the first integration layer for adapting upstream [Retro-Go](https://git
 1. Keep the existing safe PlatformIO hardware-check build.
 2. Pin upstream source revision/license (recorded in `upstream.json`); CI fetches and compile-checks it, but it is not vendored into the launcher.
 3. Create a Retro-Go custom target/config with **all GPIOs unset** until wiring is verified.
-4. Add a host-tested ILI9488 command/window core and configurable ESP-IDF SPI transport scaffold; not yet initialized or connected to Retro-Go rendering.
-5. Integrate display callbacks and verify panel init/orientation only after the exact breakout and wiring are confirmed.
+4. Add a host-tested ILI9488 command/window core and configurable ESP-IDF SPI transport scaffold. The Retro-Go display-driver bridge now supplies the full upstream callback table (init/deinit/sync/backlight/window/buffer/send), and the overlay selects it for RG_SCREEN_DRIVER=2.
+5. Compile the callback bridge in the pinned upstream target; verify panel init/orientation only after the exact breakout and wiring are confirmed.
 6. Implement button/joystick mapping and PCF8574 scan, with ADC calibration.
 7. Enable MAX98357 I2S output and SD mounting, including shared-SPI coordination.
 8. Integrate launcher and supported cores, then produce CI artifacts.

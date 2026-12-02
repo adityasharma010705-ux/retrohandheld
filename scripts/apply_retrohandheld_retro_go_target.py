@@ -127,6 +127,13 @@ def main() -> None:
 
     replace_once(
         system_c,
+        'rg_system_switch_app(RG_APP_LAUNCHER, 0, 0, 0);',
+        'rg_system_switch_app(NULL, RG_APP_LAUNCHER, NULL, 0);',
+        "return to launcher namespace without selecting a nonexistent launcher partition",
+    )
+
+    replace_once(
+        system_c,
         'update_boot_config(RG_APP_LAUNCHER, NULL, NULL, 0);',
         'update_boot_config(NULL, RG_APP_LAUNCHER, NULL, 0);',
         "keep startup-once return within the unified retro-core partition",

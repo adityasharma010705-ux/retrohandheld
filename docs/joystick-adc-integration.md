@@ -16,3 +16,15 @@ The separate `joystick_axes.c/.h` module converts the four raw 12-bit samples in
 The current Retro-Go `rg_input` interface consumes a 14-key bitmask, not analog axis values. The target adapter therefore converts stick movement into digital D-pad directions using `rh_dual_joystick_directions()` (left-stick priority when both sticks are moved) and maps those directions into the Retro-Go key mask. The normalized four-axis values are not passed through as analog gamepad axes. `controller_runtime_scan_dual()` is a separate portable pipeline/test path and should not be mistaken for proof of analog-axis delivery to emulator cores.
 
 Next software step: add configurable, independently calibrated left/right stick settings and tests for the target adapter's direction-selection behavior. True analog-axis support would require extending or replacing the upstream input API and updating each supported emulator frontend; it is not currently implemented.
+
+## Independent per-stick calibration
+
+The target profile now exposes separate left/right X and Y center values,
+dead-zones, and axis inversion flags:
+`RH_JOYSTICK_L_*` and `RH_JOYSTICK_R_*`. These are compile-time starting
+values only (currently 2048 center, 600 raw-count dead-zone, no inversion);
+they are not measured calibration results. The digital direction threshold
+is separately named `RH_JOYSTICK_DIGITAL_THRESHOLD` and is applied after
+normalization. Calibrate each stick independently after the GPIO/ADC map and
+hardware are verified. Do not set `RH_HARDWARE_WIRING_CONFIRMED` merely to
+test these defaults.

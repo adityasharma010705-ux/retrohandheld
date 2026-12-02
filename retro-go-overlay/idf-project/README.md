@@ -19,8 +19,8 @@ The standalone CI job builds this application without cloning upstream. A second
 - Display: ILI9488 SPI, 480x320, RGB666 transfer path from Retro-Go's RGB565 line buffer
 - Storage: SDSPI compile path enabled on a candidate SPI3 host
 - Audio: external I2S DAC compile path enabled for MAX98357
-- Input: existing controller/joystick pipeline is host-tested but not yet connected to Retro-Go input polling
-- Touch: disabled; controller IC unknown
+- Input: direct matrix plus four ADC-axis dual-stick pipeline is host-tested but not yet connected to Retro-Go input polling
+- Touch: XPT2046 identified; shared-SPI attach/detach scaffold exists, but runtime remains disabled pending verified GPIOs and calibration
 
 ## Safety gate
 `RH_HARDWARE_WIRING_CONFIRMED=0` and every display, SD and I2S GPIO macro is -1. The target compiles the callback/driver code but does not initialize the physical peripherals. `app_main` remains a diagnostic entry point and does not launch Retro-Go. CI artifacts are compile-only and **must not be treated as flash-ready firmware**. No hardware is flashed.

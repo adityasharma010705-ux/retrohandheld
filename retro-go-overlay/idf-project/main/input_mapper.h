@@ -12,7 +12,15 @@ enum {
     RH_BUTTON_A     = 1u << 4,
     RH_BUTTON_B     = 1u << 5,
     RH_BUTTON_START = 1u << 6,
-    RH_BUTTON_SELECT= 1u << 7,\n    RH_BUTTON_X      = 1u << 8,\n    RH_BUTTON_Y      = 1u << 9,\n    RH_BUTTON_L1     = 1u << 10,\n    RH_BUTTON_L2     = 1u << 11,\n    RH_BUTTON_R1     = 1u << 12,\n    RH_BUTTON_R2     = 1u << 13,\n    RH_BUTTON_L3     = 1u << 14,\n    RH_BUTTON_R3     = 1u << 15
+    RH_BUTTON_SELECT= 1u << 7,
+    RH_BUTTON_X      = 1u << 8,
+    RH_BUTTON_Y      = 1u << 9,
+    RH_BUTTON_L1     = 1u << 10,
+    RH_BUTTON_L2     = 1u << 11,
+    RH_BUTTON_R1     = 1u << 12,
+    RH_BUTTON_R2     = 1u << 13,
+    RH_BUTTON_L3     = 1u << 14,
+    RH_BUTTON_R3     = 1u << 15
 };
 
 /* Converts newly pressed button edges into launcher actions.

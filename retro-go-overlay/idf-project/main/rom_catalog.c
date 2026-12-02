@@ -48,7 +48,7 @@ const char *rh_rom_system_name(rh_rom_system_t system)
     }
 }
 
-const char *rh_rom_system_partition(rh_rom_system_t system)
+const char *rh_rom_system_app_name(rh_rom_system_t system)
 {
     switch (system) {
     case RH_ROM_SYSTEM_GB: return "gb";

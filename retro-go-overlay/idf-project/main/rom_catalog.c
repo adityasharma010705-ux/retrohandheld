@@ -165,19 +165,19 @@ int rh_rom_build_full_path(const char *rom_root,
     if (!rom_root || rom_root[0] != '/' || !entry || !out || out_size == 0)
         return -1;
     if (!entry->filename[0] || entry->filename[0] == '/' ||
-        strchr(entry->filename, '\\\\') ||
+        strchr(entry->filename, 92) ||
         rh_rom_classify_path(entry->filename) != entry->system ||
         entry->system == RH_ROM_SYSTEM_UNKNOWN)
         return -1;
 
     const char *segment = entry->filename;
     for (const char *p = entry->filename; ; ++p) {
-        if (*p == '/' || *p == '\\0') {
+        if (*p == '/' || *p == 0) {
             const size_t length = (size_t)(p - segment);
             if (length == 0 || (length == 1 && segment[0] == '.') ||
                 (length == 2 && segment[0] == '.' && segment[1] == '.'))
                 return -1;
-            if (*p == '\\0') break;
+            if (*p == 0) break;
             segment = p + 1;
         } else if ((unsigned char)*p < 32) {
             return -1;
@@ -189,7 +189,7 @@ int rh_rom_build_full_path(const char *rom_root,
     const int written = snprintf(out, out_size, "%s%s%s",
                                  rom_root, separator, entry->filename);
     if (written < 0 || (size_t)written >= out_size) {
-        out[0] = '\\0';
+        out[0] = 0;
         return -1;
     }
     return 0;

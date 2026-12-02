@@ -27,6 +27,20 @@ static int ends_with_ci(const char *value, const char *suffix)
 rh_rom_system_t rh_rom_classify_path(const char *path)
 {
     if (!path || !*path) return RH_ROM_SYSTEM_UNKNOWN;
+    if (ends_with_ci(path, ".zip")) {
+        const slash = strrchr(path, '/');
+        if (slash) {
+            const size_t parent_len = (size_t)(slash - path);
+            const char *parent = slash;
+            while (parent > path && parent[-1] != '/') --parent;
+            const size_t name_len = (size_t)(slash - parent);
+            if (name_len == 2 && strncasecmp(parent, "gb", 2) == 0) return RH_ROM_SYSTEM_GB;
+            if (name_len == 3 && strncasecmp(parent, "gbc", 3) == 0) return RH_ROM_SYSTEM_GBC;
+            if (name_len == 3 && strncasecmp(parent, "nes", 3) == 0) return RH_ROM_SYSTEM_NES;
+            (void)parent_len;
+        }
+        return RH_ROM_SYSTEM_UNKNOWN;
+    }
     if (ends_with_ci(path, ".gb")) return RH_ROM_SYSTEM_GB;
     if (ends_with_ci(path, ".gbc")) return RH_ROM_SYSTEM_GBC;
     if (ends_with_ci(path, ".nes")) return RH_ROM_SYSTEM_NES;
@@ -70,7 +84,7 @@ int rh_rom_is_supported_filename(const char *filename)
     if (!filename || !*filename) return 0;
     if (strchr(filename, '/') || strchr(filename, '\\')) return 0;
     if (filename[0] == '.') return 0;
-    return rh_rom_classify_path(filename) != RH_ROM_SYSTEM_UNKNOWN;
+    return rh_rom_classify_path(filename) != RH_ROM_SYSTEM_UNKNOWN || ends_with_ci(filename, ".zip");
 }
 
 static void scan_directory(const char *root, const char *relative,
@@ -111,10 +125,11 @@ static void scan_directory(const char *root, const char *relative,
             scan_directory(root, child_relative, depth + 1,
                            entries, capacity, count);
         } else if (S_ISREG(info.st_mode) &&
-                   rh_rom_is_supported_filename(item->d_name)) {
+                   rh_rom_is_supported_filename(item->d_name) &&
+                   rh_rom_classify_path(child_relative) != RH_ROM_SYSTEM_UNKNOWN) {
             const size_t len = strlen(child_relative);
             memcpy(entries[*count].filename, child_relative, len + 1);
-            entries[*count].system = rh_rom_classify_path(item->d_name);
+            entries[*count].system = rh_rom_classify_path(child_relative);
             ++(*count);
         }
     }

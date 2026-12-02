@@ -24,7 +24,7 @@ Reviewed at upstream commit `4ced120669750ca7228fd0414211430c1d923166`.
 10. Hardware bring-up and flashing remain blocked on a verified wiring map and physical validation.
 
 ## ROM catalog integration
-- ROM catalog scans supported files through four directory levels; ZIP archives are classified for GB/GBC/NES when placed in a matching system folder (`gb`, `gbc`, or `nes`). The emulator frontends contain ZIP-loading paths for these systems.
+- ROM catalog scans supported files through four directory levels; ZIP archives are classified for GB/GBC/NES/SMS/Game Gear/PC Engine when placed in a matching system folder (`gb`, `gbc`, `nes`, `sms`, `gg`, or `pce`). The corresponding upstream emulator frontends contain ZIP-loading paths.
 
 ## SD storage integration
 - `storage_service.c` now selects the native Retro-Go storage API when compiled with `RETRO_GO`; it checks `rg_storage_ready()`, requires the configured mount point to match `RG_STORAGE_ROOT`, creates the ROM/save/system and Retro-Go BIOS/cache/config/save directories without formatting, and scans `/sd/roms`.

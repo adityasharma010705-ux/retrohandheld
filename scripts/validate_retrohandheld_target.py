@@ -74,6 +74,41 @@ assert "s_display_init_entry" in app_main_source
 # SD storage is owned by Retro-Go in the unified firmware; never mount it twice.
 target_config = (ROOT / "retro-go-overlay/target/retrohandheld/config.h").read_text()
 storage_service = (ROOT / "retro-go-overlay/idf-project/main/storage_service.c").read_text()
+
+# The target must remain electrically inert until the exact carrier and
+# peripheral wiring are reviewed. Check every hardware GPIO macro, not just
+# the legacy PlatformIO pinmap, so a future edit cannot accidentally enable
+# a guessed pin in the Retro-Go target profile.
+assert "#define RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
+hardware_gpio_macros = (
+    "RG_GPIO_LCD_MISO", "RG_GPIO_LCD_MOSI", "RG_GPIO_LCD_CLK",
+    "RG_GPIO_LCD_CS", "RG_GPIO_LCD_DC", "RG_GPIO_LCD_RST",
+    "RG_GPIO_TOUCH_CS", "RG_GPIO_LCD_BCKL",
+    "RG_GPIO_SDSPI_MISO", "RG_GPIO_SDSPI_MOSI",
+    "RG_GPIO_SDSPI_CLK", "RG_GPIO_SDSPI_CS",
+    "RG_GPIO_PCF8574_SDA", "RG_GPIO_PCF8574_SCL",
+    "RG_GPIO_BTN_VOLUME_DOWN", "RG_GPIO_BTN_VOLUME_UP",
+    "RG_ADC_JOYSTICK_LX", "RG_ADC_JOYSTICK_LY",
+    "RG_ADC_JOYSTICK_RX", "RG_ADC_JOYSTICK_RY",
+    "RG_GPIO_SND_I2S_BCK", "RG_GPIO_SND_I2S_WS",
+    "RG_GPIO_SND_I2S_DATA",
+)
+for macro in hardware_gpio_macros:
+    assert re.search(rf"^#define\\s+{macro}\\s+\\(-1\\)", target_config, re.MULTILINE), (
+        f"Unsafe/unreviewed hardware GPIO assignment: {macro}"
+    )
+
+assert "#define RG_PCF8574_ADDR_1 0x20" in target_config
+assert "#define RG_PCF8574_ADDR_2 0x21" in target_config
+assert "#define RG_PCF8574_CLOCK_HZ 100000" in target_config
+assert "#define RG_SCREEN_HOST SPI2_HOST" in target_config
+assert "#define RG_STORAGE_SDSPI_HOST SPI3_HOST" in target_config
+
+input_adapter = (ROOT / "retro-go-overlay/idf-project/main/retrohandheld_input_adapter.c").read_text()
+assert "rh_pcf8574_samples_to_buttons(" in input_adapter
+assert "const int expander1_ok =" in input_adapter
+assert "const int expander2_ok =" in input_adapter
+assert "if (s_ready)" in input_adapter
 assert '#define RG_STORAGE_ROOT "/sd"' in target_config
 assert "#define RG_STORAGE_SDSPI_HOST SPI3_HOST" in target_config
 assert "#define RG_SCREEN_HOST SPI2_HOST" in target_config

@@ -51,10 +51,11 @@ if assigned:
 
 # Unified Retro-Go image must keep launcher and emulator namespaces in one app partition.
 boot_dispatch = ROOT / "retro-go-overlay/idf-project/main/retrohandheld_boot.c"
+dispatch_map = ROOT / "retro-go-overlay/idf-project/main/retrohandheld_core_dispatch.c"
 partition_table = (ROOT / "retro-go-overlay/idf-project/partitions.csv").read_text()
-assert boot_dispatch.exists()
+assert boot_dispatch.exists() and dispatch_map.exists()
 for namespace in ('"gb"', '"gbc"', '"nes"', '"sms"', '"gg"', '"col"', '"pce"', '"gw"', '"snes"', '"lnx"'):
-    assert namespace in boot_dispatch.read_text()
+    assert namespace in dispatch_map.read_text()
 assert re.search(r"^retro-core\s*,\s*app\s*,\s*factory\s*,\s*0x10000\s*,\s*0xFF0000", partition_table, re.MULTILINE)
 
 # The display transport scaffold must exist, but must remain uninitialized at boot.

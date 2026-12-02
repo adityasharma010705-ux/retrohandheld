@@ -41,6 +41,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/joystick_mapper.c retro-go-overlay/idf-project/main/test_joystick_mapper.c -Iretro-go-overlay/idf-project/main -o /tmp/joystick_mapper_test
           /tmp/joystick_mapper_test
+      - name: Host-test normalized dual joystick axes
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/joystick_axes.c retro-go-overlay/idf-project/main/test_joystick_axes.c -Iretro-go-overlay/idf-project/main -o /tmp/joystick_axes_test
+          /tmp/joystick_axes_test
       - name: Host-test combined digital and joystick controller state
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/controller_state.c retro-go-overlay/idf-project/main/test_controller_state.c -Iretro-go-overlay/idf-project/main -o /tmp/controller_state_test

@@ -59,7 +59,7 @@ jobs:
           /tmp/controller_input_test
       - name: Host-test integrated controller runtime pipeline
         run: |
-          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/controller_runtime.c retro-go-overlay/idf-project/main/controller_input.c retro-go-overlay/idf-project/main/controller_state.c retro-go-overlay/idf-project/main/joystick_mapper.c retro-go-overlay/idf-project/main/controller_debounce.c retro-go-overlay/idf-project/main/controller_polling.c retro-go-overlay/idf-project/main/controller_repeat.c retro-go-overlay/idf-project/main/test_controller_runtime.c -Iretro-go-overlay/idf-project/main -o /tmp/controller_runtime_test
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/controller_runtime.c retro-go-overlay/idf-project/main/controller_input.c retro-go-overlay/idf-project/main/controller_state.c retro-go-overlay/idf-project/main/joystick_mapper.c retro-go-overlay/idf-project/main/controller_debounce.c retro-go-overlay/idf-project/main/controller_polling.c retro-go-overlay/idf-project/main/controller_repeat.c retro-go-overlay/idf-project/main/button_matrix.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/test_controller_runtime.c -Iretro-go-overlay/idf-project/main -o /tmp/controller_runtime_test
           /tmp/controller_runtime_test
       - name: Host-test controller to launcher navigation integration
         run: |
@@ -83,7 +83,7 @@ jobs:
           /tmp/touch_launcher_test
       - name: Host-test direct 4x4 button matrix scanner
         run: |
-          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/button_matrix.c retro-go-overlay/idf-project/main/test_button_matrix.c -Iretro-go-overlay/idf-project/main -o /tmp/button_matrix_test
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/button_matrix.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/test_button_matrix.c -Iretro-go-overlay/idf-project/main -o /tmp/button_matrix_test
           /tmp/button_matrix_test
       - name: Verify pinned Retro-Go source and license
         run: |

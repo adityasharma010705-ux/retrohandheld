@@ -17,6 +17,10 @@ jobs:
         run: pip install platformio
       - name: Validate RetroHandheld target profile
         run: python scripts/validate_retrohandheld_target.py
+      - name: Host-test SD-card configuration validation
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/sd_card_config.c retro-go-overlay/idf-project/main/test_sd_card_config.c -Iretro-go-overlay/idf-project/main -o /tmp/sd_card_config_test
+          /tmp/sd_card_config_test
       - name: Host-test ROM filename and system catalog
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/rom_catalog.c retro-go-overlay/idf-project/main/test_rom_catalog.c -Iretro-go-overlay/idf-project/main -o /tmp/rom_catalog_test

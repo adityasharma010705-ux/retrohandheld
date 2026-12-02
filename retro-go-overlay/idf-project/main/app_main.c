@@ -3,12 +3,19 @@
 #include "config.h"
 
 #if defined(RETRO_GO)
+#include "retrohandheld_input_adapter.h"
 extern void rh_retrohandheld_boot(void);
 /* Keep the dispatcher and every referenced emulator/launcher entry point in
  * the linked image while the physical-hardware runtime gate remains closed.
  * The volatile read below prevents link-time garbage collection from dropping
  * this otherwise-unreachable function graph. */
 static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;
+/* The Retro-Go component references these hooks from a separate static
+ * archive. Direct anchors here make the adapter object available regardless
+ * of static-library scan order, while all hardware functions remain no-ops. */
+static void (* volatile s_input_init_entry)(void) = rh_retrohandheld_input_init;
+static void (* volatile s_input_deinit_entry)(void) = rh_retrohandheld_input_deinit;
+static uint32_t (* volatile s_input_read_entry)(void) = rh_retrohandheld_input_read;
 #endif
 #include "esp_chip_info.h"
 #include "esp_flash.h"
@@ -69,8 +76,13 @@ void app_main(void)
     /* This volatile pointer check deliberately retains the dispatcher and its
      * launcher/core call graph in the final ELF without starting hardware. */
     const int dispatcher_linked = (s_retrohandheld_boot_entry != NULL);
+    const int input_adapter_linked = s_input_init_entry != NULL &&
+                                     s_input_deinit_entry != NULL &&
+                                     s_input_read_entry != NULL;
     ESP_LOGI(TAG, "Retro-Go dispatcher link check: %s",
              dispatcher_linked ? "present" : "missing");
+    ESP_LOGI(TAG, "Retro-Go input adapter link check: %s",
+             input_adapter_linked ? "present" : "missing");
 #endif
 
 #if defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED

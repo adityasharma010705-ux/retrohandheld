@@ -190,7 +190,7 @@ jobs:
         run: |
           . /opt/esp/idf/export.sh
           idf.py size
-          image_size=$(stat -c%s build/retrohandheld_idf_scaffold.bin)
+          image_size=$(stat -c%s build/retrohandheld.bin)
           partition_size=$((0xFF0000))
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"

@@ -125,9 +125,9 @@ def main() -> None:
     replace_once(
         handy_system_h,
         '#include <rg_system.h>',
-        '#include <rg_system.h>\\n'
-        '#ifdef PS\\n'
-        '#undef PS\\n'
+        '#include <rg_system.h>\n'
+        '#ifdef PS\n'
+        '#undef PS\n'
         '#endif',
         "Xtensa PS register macro conflict with Handy Lynx CPU class",
     )

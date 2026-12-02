@@ -3,7 +3,7 @@
 Hardware bring-up project for the planned ESP32-S3 N16R8 handheld.
 
 ## Current stage
-This repository begins with a **hardware test scaffold**, not a finished Retro-Go emulator build. It is designed to build in GitHub Actions and will grow into the console firmware after the exact board and wiring are confirmed.
+This repository now contains a **compile-tested unified Retro-Go firmware target** plus hardware-driver scaffolding. The launcher and selected emulator cores are linked into one `retro-core` ESP32-S3 app image. It is not yet a flash-ready or hardware-tested release.
 
 ## Target hardware
 - ESP32-S3 N16R8 (16 MB flash / 8 MB PSRAM; exact module/board pinout must be verified)
@@ -18,9 +18,7 @@ This repository begins with a **hardware test scaffold**, not a finished Retro-G
 All GPIO values in `include/pinmap.h` are deliberately set to `-1`. Confirm your exact board pinout and display breakout before assigning GPIOs. Some ESP32-S3 GPIOs are reserved or have board-specific constraints. The TFT dimensions/rotation may also need adjustment.
 
 ## Build
-GitHub Actions builds the PlatformIO project on pushes and manual runs. To build locally:
-1. Install PlatformIO.
-2. Run `pio run` from the repository root.
+GitHub Actions validates the PlatformIO diagnostic build, standalone ESP-IDF scaffold, host tests, and pinned Retro-Go custom target. The Retro-Go target uses ESP-IDF 5.3.2 and the pinned upstream commit in `retro-go-overlay/upstream.json`. A successful CI build proves compilation only; it does not prove the board boots or runs games.
 
 ## Current scaffold features
 - PlatformIO ESP32-S3 Arduino build configuration
@@ -29,8 +27,8 @@ GitHub Actions builds the PlatformIO project on pushes and manual runs. To build
 - Configurable ESP-IDF ADC1 adapter for both joysticks (four axes); channels and calibration remain unassigned
 - Direct 4×4 button matrix scanner and configurable ESP-IDF GPIO adapter (no I/O expander), logical mapper, and shared debounce/edge runtime
 
-## Firmware direction: Retro-Go port
-The planned emulator firmware will be based on the open-source Retro-Go project, with a custom `retrohandheld` target/overlay. The initial port scaffold and hardware profile are in `retro-go-overlay/`. Current CI checks the target profile and still builds the original hardware diagnostic scaffold; a Retro-Go firmware image is not yet produced.
+## Firmware integration: Retro-Go
+The custom `retrohandheld` target integrates the upstream Retro-Go launcher and GB/GBC, NES, SMS/Game Gear, PC Engine, Game & Watch, Lynx, and SNES frontends into one `retro-core` app image. A boot dispatcher selects the launcher or emulator using Retro-Go’s saved application namespace. The single 16 MB factory app partition avoids relying on unavailable second app partitions. CI also host-tests the namespace routing and launcher registration consistency. This architecture is compile-tested, but boot-to-launcher/game switching still needs physical validation.
 
 
 ## First display wiring
@@ -54,8 +52,9 @@ The planned emulator firmware will be based on the open-source Retro-Go project,
 - Button mapping/debounce
 - MAX98357 I2S audio test
 - ROM browser and storage layout
-- Integrate Retro-Go-compatible emulator cores and launcher
-- Save states and game-specific input mapping
+- Confirm board, display, touch, SD and controller wiring before enabling peripheral runtime
+- Validate unified Retro-Go launcher-to-game and game-to-launcher restart flow on hardware
+- Verify SD ROM loading, saves, save states, and MAX98357 audio on the physical device
 
 ## ROMs
 No game ROM files are included. Use ROMs you legally own and are permitted to use.
@@ -63,7 +62,7 @@ No game ROM files are included. Use ROMs you legally own and are permitted to us
 ## ROM folder
 Place legally obtained ROM files in the `roms/` folder at the root of the microSD card (mounted by firmware at `/sd/roms`). The catalog scans subfolders up to four levels deep and keeps their relative paths.
 
-Supported extensions include `.gb`, `.gbc`, `.nes`, `.fc`, `.fds`, `.nsf`, `.sms`, `.sg`, `.gg`, `.lnx`, `.pce`, `.gw`, `.col`, and `.rom` (Coleco `.rom` files must be inside `roms/col/`). ZIP archives are detected in system-named folders, for example `roms/gb/Pokemon.zip`, `roms/gbc/Zelda.zip`, `roms/nes/Contra.zip`, `roms/sms/Sonic.zip`, `roms/gg/Sonic.zip`, `roms/pce/Bonk.zip`. No ROMs are bundled with this project.
+Supported extensions include `.gb`, `.gbc`, `.nes`, `.fc`, `.fds`, `.nsf`, `.sms`, `.sg`, `.gg`, `.lnx`, `.pce`, `.gw`, `.col`, and `.rom` (Coleco `.rom` files must be inside `roms/col/`). ZIP and `.rom` archives are identified by a system-named directory anywhere in their relative path, so nested folders work too. Examples: `roms/gb/Pokemon.zip`, `roms/gb/favorites/Pokemon.zip`, `roms/gbc/Zelda.zip`, `roms/nes/homebrew/Contra.zip`, `roms/sms/Sonic.zip`, `roms/gg/Sonic.zip`, `roms/pce/Bonk.zip`, and `roms/gw/Watch.zip`. No ROMs are bundled with this project.
 
 ### ILI9488 troubleshooting reference
 See [docs/ili9488-troubleshooting.md](docs/ili9488-troubleshooting.md) for the TFT_eSPI discussion supplied as a display-debugging reference. Its FT6236 touch controller and LilyGo pin assignments do not apply to this project's XPT2046 module and ESP32-S3 N16R8 board.

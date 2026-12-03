@@ -8,6 +8,7 @@
 typedef struct {
     adc_oneshot_unit_handle_t unit;
     adc_channel_t channels[4];
+    int unit_created;
     int initialized;
 } rh_joystick_adc_t;
 

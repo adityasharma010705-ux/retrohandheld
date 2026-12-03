@@ -213,12 +213,7 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
-          idf.py merge-bin -o retrohandheld-display-stage2-touch-flash.bin
-          test -s build/retrohandheld-display-stage2-touch-flash.bin
-          merged_size=$(stat -c%s build/retrohandheld-display-stage2-touch-flash.bin)
-          test "${merged_size}" -le $((0x1000000))
-          echo "Merged bootloader + partition table + app image: ${merged_size} bytes"
-      - name: Create touch-only flash package manifest
+      - name: Create hardware-disabled compile manifest
         working-directory: retro-go-overlay/idf-project
         run: |
           {
@@ -226,26 +221,23 @@ jobs:
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
             echo "hardware_wiring_confirmed=false"
             echo "display_test_only=false"
-            echo "touch_only_test=true"
-            echo "touch_test_only=true"
-            echo "display_gpio_assignments=ILI9488_SPI2_SCK_GPIO12_MOSI_GPIO11_MISO_GPIO13_CS_GPIO10_DC_GPIO9_RESET_GPIO8"
+            echo "touch_only_test=false"
+            echo "touch_test_only=false"
+            echo "all_peripheral_gpio_assignments=unassigned"
+            echo "display_controller=ILI9488; compile-only; no GPIO configured"
+            echo "touch_controller=disabled_pending_module_identification"
             echo "other_peripherals_enabled=false"
-            echo "touch_controller=XPT2046; standalone_SPI2; SCK_GPIO12; MOSI_GPIO11; MISO_GPIO13; CS_GPIO7; clock_hz=1000000"
-            echo "flash_policy=flash only after matching the actual module labels and verifying supply/logic voltage"
-            echo "artifact_status=touch-only diagnostic package; physical touch not yet tested"
+            echo "flash_policy=NOT_FLASH_READY; compile validation artifact only; do not flash"
+            echo "artifact_status=compile-only custom target; no hardware initialization or validation"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
-            echo "merged_flash_image_bytes=$(stat -c%s build/retrohandheld-display-stage2-touch-flash.bin)"
             echo "application_sha256:"
             sha256sum build/retrohandheld.bin
-            echo "merged_flash_sha256:"
-            sha256sum build/retrohandheld-display-stage2-touch-flash.bin
           } > build/retrohandheld-custom-target-manifest.txt
       - name: Upload custom target compile artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: retrohandheld-touch-only-test
+          name: retrohandheld-custom-target-compile-only
           path: |
-            retro-go-overlay/idf-project/build/retrohandheld-display-stage2-touch-flash.bin
             retro-go-overlay/idf-project/build/retrohandheld.bin
             retro-go-overlay/idf-project/build/retrohandheld-custom-target-manifest.txt
           if-no-files-found: error

@@ -43,6 +43,6 @@
     "codec": "MAX98357A",
     "interface": "I2S"
   },
-  "gpio": "UNASSIGNED",
+  "gpio": "DISPLAY_ONLY",
   "hardware_flash_allowed": false
 }

@@ -17,14 +17,19 @@
 #define RG_AUDIO_USE_INT_DAC 0
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
+
+/* Stage 1: bring up only the ILI9488 display. Other peripherals remain off. */
+#define RH_DISPLAY_TEST_ONLY 1
 #define RH_HARDWARE_WIRING_CONFIRMED 0
-#define RG_GPIO_LCD_MISO (-1)
-#define RG_GPIO_LCD_MOSI (-1)
-#define RG_GPIO_LCD_CLK (-1)
-#define RG_GPIO_LCD_CS (-1)
-#define RG_GPIO_LCD_DC (-1)
-#define RG_GPIO_LCD_RST (-1)
-/* XPT2046 shares the display's SPI2 bus. LCD_MISO must be wired to T_DO. */
+#define RH_DISPLAY_TEST_CLOCK_HZ 20000000
+#define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
+#define RG_GPIO_LCD_MISO 13
+#define RG_GPIO_LCD_MOSI 11
+#define RG_GPIO_LCD_CLK 12
+#define RG_GPIO_LCD_CS 10
+#define RG_GPIO_LCD_DC 9
+#define RG_GPIO_LCD_RST 8
+/* XPT2046 shares SPI2 later; touch remains disabled during display-only test. */
 #define RG_GPIO_TOUCH_CS (-1)
 #define RG_TOUCH_CLOCK_HZ 1000000
 /* Placeholder full-range calibration; tune these values from the real panel. */

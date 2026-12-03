@@ -82,6 +82,21 @@ int main(void)
     assert(!adc.initialized && delete_calls == deleted_before_failure + 1);
     fail_config_channel = -1;
 
+    /* If deleting a partially configured unit fails, retain its handle so a
+     * later explicit deinit can retry instead of leaking an unreachable unit. */
+    fail_config_channel = ADC_CHANNEL_3;
+    fail_delete = 1;
+    const int retained_delete_count = delete_calls;
+    assert(rh_joystick_adc_init(&adc, channels) == ESP_ERR_INVALID_ARG);
+    assert(adc.unit_created && !adc.initialized && adc.unit == &fake_unit);
+    assert(rh_joystick_adc_init(&adc, channels) == ESP_ERR_INVALID_STATE);
+    assert(rh_joystick_adc_deinit(&adc) == ESP_ERR_INVALID_STATE);
+    assert(adc.unit_created && delete_calls == retained_delete_count + 2);
+    fail_delete = 0;
+    assert(rh_joystick_adc_deinit(&adc) == ESP_OK);
+    assert(!adc.unit_created && !adc.initialized);
+    fail_config_channel = -1;
+
     assert(rh_joystick_adc_init(&adc, channels) == ESP_OK);
     fail_delete = 1;
     assert(rh_joystick_adc_deinit(&adc) == ESP_ERR_INVALID_STATE);

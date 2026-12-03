@@ -69,6 +69,21 @@ for namespace in ('"gb"', '"gbc"', '"nes"', '"sms"', '"gg"', '"col"', '"pce"', '
     assert namespace in dispatch_map.read_text()
 assert re.search(r"^retro-core\s*,\s*app\s*,\s*factory\s*,\s*0x10000\s*,\s*0xFF0000", partition_table, re.MULTILINE)
 
+# The launcher must reuse the system initialized by the unified boot dispatcher.
+# Guard the source transformation so launcher entry does not trip rg_system_init's
+# already-initialized assertion or lose its event/options/about handlers.
+overlay_script = (ROOT / "scripts/apply_retrohandheld_retro_go_target.py").read_text()
+assert 'app = rg_system_init(32000, &handlers, NULL);' in overlay_script
+assert 'app = rg_system_reinit(32000, &handlers, NULL);' in overlay_script
+assert 'reuse initialized Retro-Go system in unified launcher/emulator image' in overlay_script
+assert 'rg_system_switch_app(NULL, RG_APP_LAUNCHER, NULL, 0);' in overlay_script
+assert 'update_boot_config(NULL, RG_APP_LAUNCHER, NULL, 0);' in overlay_script
+cmake_main = (ROOT / "retro-go-overlay/idf-project/main/CMakeLists.txt").read_text()
+assert 'COMPILE_DEFINITIONS "app_main=rh_retro_go_launcher_app_main"' in cmake_main
+boot_source = (ROOT / "retro-go-overlay/idf-project/main/retrohandheld_boot.c").read_text()
+assert 'rg_system_init(AUDIO_SAMPLE_RATE, NULL, NULL)' in boot_source
+assert 'rh_retro_go_launcher_app_main();' in boot_source
+
 # Keep the real dispatcher call graph linked even while hardware startup is gated.
 app_main_source = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_text()
 assert "static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;" in app_main_source

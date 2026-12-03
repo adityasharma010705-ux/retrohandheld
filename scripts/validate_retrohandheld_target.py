@@ -17,7 +17,7 @@ assert profile["display"]["interface"] == "SPI"
 assert profile["display"]["width"] == 480 and profile["display"]["height"] == 320
 assert profile["touch"]["controller"] == "XPT2046"
 assert profile["touch"]["enabled"] is False
-assert profile["gpio"] == "UNASSIGNED"
+assert profile["gpio"] == "DISPLAY_ONLY"
 assert profile["hardware_flash_allowed"] is False
 assert profile["input"]["adc_axes"] == 4
 assert profile["audio"]["codec"] == "MAX98357A"
@@ -34,7 +34,7 @@ assert "A row/column matrix is not electrically equivalent" in pinmap_doc
 assert "uses two PCF8574T expanders" in pinmap_doc
 
 # Do not let metadata accidentally describe a scaffold as a playable release.
-assert status["status"] == "software-scaffold-only"
+assert status["status"] == "display-only-bringup"
 assert status["playable"] is False
 assert status["hardware_tested"] is False
 assert status["gpio_assigned"] is False
@@ -132,6 +132,7 @@ display_gpio_macros = {
     "RG_GPIO_LCD_RST": "8",
 }
 assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
+assert "idf.py merge-bin -o build/retrohandheld-display-stage1-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
 for macro, pin in display_gpio_macros.items():
     assert re.search(rf"^#define\s+{macro}\s+{pin}$", target_config, re.MULTILINE), (
         f"Display-only bring-up pin mismatch: {macro}"

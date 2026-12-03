@@ -4,9 +4,9 @@ Status: proposed wiring plan only. GPIOs are not enabled in firmware and no hard
 
 ## Board identification and visible header
 
-The supplied board photograph shows an ESP32-S3 N16R8 development board. Visible header labels include GPIO 1, 2, 4–13, 15–18, 20, 21, 35–42, 43/RX, 44/TX, 45–48, GPIO0, GPIO3, GPIO46, 3V3, 5V, GND and EN. GPIO14 is available on the carrier; GPIO19 is not visibly broken out.
+The supplied board photograph shows an ESP32-S3 N16R8 development board. Visible header labels in the supplied clear board photo include GPIO 1, 2, 4–18 (including GPIO14), 20, 21, 35–42, 43/RX, 44/TX, 45–48, GPIO0, GPIO3, GPIO46, 3V3, 5V, GND and RST/EN. GPIO19 is not visibly broken out. The photo confirms the candidate pins are present on this carrier header; it does not verify module wiring.
 
-The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these are occupied by octal PSRAM. Avoid GPIO0, GPIO3, GPIO45 and GPIO46 for attached peripherals because they are strapping pins. GPIO19/20 are native USB D-/D+; preserve them for USB. GPIO43/44 are UART0 TX/RX; preserve for programming/debug where possible. GPIO38–42 are JTAG-capable but usable as GPIO if JTAG is not required.
+The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these are occupied by octal PSRAM. Avoid GPIO0, GPIO3, GPIO45 and GPIO46 for attached peripherals because they are strapping pins. GPIO19/20 are native USB D-/D+; preserve them for USB. GPIO43/44 are UART0 TX/RX; preserve for programming/debug where possible. GPIO39/40 are JTAG MTCK/MTDO signals on the ESP32-S3; GPIO38 has an FSPIWP alternate function. GPIO39/40 may be repurposed as GPIO only if external JTAG debugging is not needed.
 
 ## Proposed allocation
 
@@ -70,12 +70,12 @@ The selected module reference image shows a 74LVC125A buffer/level-shifter IC an
 4. Do not connect TFT LED/backlight directly to a GPIO until its current and polarity are known. Use the module's specified supply/driver.
 5. Power the MAX98357 from the supply recommended for its breakout. Connect speaker only to the amplifier's differential speaker outputs, never to ESP32 GPIO or GND.
 6. The button matrix requires suitable per-switch diodes to avoid ghosting.
-7. Confirm the board's exact header pin labels against the physical board before wiring. The photograph is slightly blurred, and GPIO14 is not visible on the carrier header.
+7. The supplied board photo confirms the visible header labels used by this candidate map, including GPIO14 and GPIO38–GPIO40. Re-check the physical board silkscreen during wiring and verify module pin labels before applying power.
 8. This is a planning document, not a validated electrical schematic. No GPIO assignments are active in firmware, no hardware is tested, and no flash-ready hardware build is claimed.
 
 ## Next hardware evidence needed
 
-A clear photo of the actual separate microSD module is still needed to verify its ICs and pin labels. Confirm the MAX98357 breakout supply before powering it. Also confirm whether sacrificing GPIO38–GPIO40 (JTAG) is acceptable before using this provisional map.
+A clear photo of the actual separate microSD module is still needed to verify its ICs and pin labels. Confirm the MAX98357 breakout supply before powering it. The external-JTAG trade-off for the proposed GPIO39/40 SD signals has been accepted. The exact peripheral wiring and electrical requirements still need verification.
 
 ## Matrix-to-firmware mapping
 

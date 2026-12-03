@@ -18,22 +18,22 @@
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
 
-/* Stage 1: bring up only the ILI9488 display. Other peripherals remain off. */
-#define RH_DISPLAY_TEST_ONLY 1
+/* Hardware bring-up is blocked until the exact module and wiring are verified. */
+#define RH_DISPLAY_TEST_ONLY 0
 #define RH_HARDWARE_WIRING_CONFIRMED 0
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
-#define RG_GPIO_LCD_MISO 13
-#define RG_GPIO_LCD_MOSI 11
-#define RG_GPIO_LCD_CLK 12
-#define RG_GPIO_LCD_CS 10
-#define RG_GPIO_LCD_DC 9
-#define RG_GPIO_LCD_RST 8
-/* Stage 2: XPT2046 touch controller shares the confirmed display SPI2 bus. */
-#define RH_TOUCH_TEST_ONLY 1
-/* Build the independent XPT2046 test first; LCD control pins are not initialized. */
+#define RG_GPIO_LCD_MISO (-1)
+#define RG_GPIO_LCD_MOSI (-1)
+#define RG_GPIO_LCD_CLK (-1)
+#define RG_GPIO_LCD_CS (-1)
+#define RG_GPIO_LCD_DC (-1)
+#define RG_GPIO_LCD_RST (-1)
+#define RH_TOUCH_TEST_ONLY 0 /* controller intentionally disabled pending identification */
+#define RH_TOUCH_TEST_ONLY 0
 #define RH_TOUCH_ONLY_TEST 0
-#define RG_GPIO_TOUCH_CS 7
+#define RH_TOUCH_ONLY_TEST 0
+#define RG_GPIO_TOUCH_CS (-1)
 #define RG_TOUCH_CLOCK_HZ 1000000
 /* Placeholder full-range calibration; tune these values from the real panel. */
 #define RG_TOUCH_RAW_X_MIN 0

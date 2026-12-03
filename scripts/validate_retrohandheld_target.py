@@ -123,9 +123,24 @@ hardware_gpio_macros = (
     "RG_GPIO_SND_I2S_BCK", "RG_GPIO_SND_I2S_WS",
     "RG_GPIO_SND_I2S_DATA",
 )
+display_gpio_macros = {
+    "RG_GPIO_LCD_MISO": "13",
+    "RG_GPIO_LCD_MOSI": "11",
+    "RG_GPIO_LCD_CLK": "12",
+    "RG_GPIO_LCD_CS": "10",
+    "RG_GPIO_LCD_DC": "9",
+    "RG_GPIO_LCD_RST": "8",
+}
+assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
+for macro, pin in display_gpio_macros.items():
+    assert re.search(rf"^#define\s+{macro}\s+{pin}$", target_config, re.MULTILINE), (
+        f"Display-only bring-up pin mismatch: {macro}"
+    )
 for macro in hardware_gpio_macros:
+    if macro in display_gpio_macros:
+        continue
     assert re.search(rf"^#define\s+{macro}\s+\(-1\)", target_config, re.MULTILINE), (
-        f"Unsafe/unreviewed hardware GPIO assignment: {macro}"
+        f"Non-display peripheral must remain disabled: {macro}"
     )
 
 assert "#define RG_PCF8574_ADDR_1 0x20" in target_config
@@ -147,11 +162,15 @@ assert "rg_storage_init()" in retro_go_storage
 assert "esp_err_t err = rh_sd_card_mount(config);" not in retro_go_storage
 assert "format_if_mount_failed" not in storage_service
 
-# The display transport scaffold must exist, but must remain uninitialized at boot.
+# Stage 1 actively initializes only the ILI9488; all later modules stay disabled.
 display_core = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi.c"
 display_adapter = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi_espidf.c"
 app_main = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_text()
 assert display_core.exists() and display_adapter.exists()
-assert "rh_ili9488_spi_adapter_init(" not in app_main
+assert "run_display_colour_test()" in app_main
+assert "rh_ili9488_spi_adapter_init(&adapter, &config)" in app_main
+assert "rh_ili9488_set_window(&display" in app_main
+assert "rh_ili9488_write_pixels(&display" in app_main
+assert "RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
 
-print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Display, touch, storage, matrix and audio adapters are scaffolds; GPIOs and hardware flashing remain unassigned.")
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Stage 1 display-only GPIOs enabled; touch, storage, controls, joystick and audio remain disabled. Hardware validation and release flashing remain pending.")

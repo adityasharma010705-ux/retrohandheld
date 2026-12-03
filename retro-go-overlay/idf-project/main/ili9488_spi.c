@@ -28,14 +28,49 @@ int rh_ili9488_init(rh_ili9488_t *display, const rh_ili9488_transport_t *transpo
     display->height = height;
     display->madctl = madctl;
 
-    if (send(display, 0x01, NULL, 0) != RH_ILI9488_OK || delay_ms(display, 150) != RH_ILI9488_OK ||
-        send(display, 0x11, NULL, 0) != RH_ILI9488_OK || delay_ms(display, 120) != RH_ILI9488_OK)
+    /* Panel power/gamma setup follows the established ILI9488 SPI sequence
+       used by TFT_eSPI. Keep the panel in 18-bit RGB666 mode for 3-wire-byte
+       pixel transfers; MADCTL is target-configurable for rotation/BGR order. */
+    if (send(display, 0x01, NULL, 0) != RH_ILI9488_OK ||
+        delay_ms(display, 150) != RH_ILI9488_OK)
         return RH_ILI9488_ERR_IO;
 
-    const uint8_t pixel_format = 0x66; /* RGB666 is the documented serial-SPI pixel format */
-    if (send(display, 0x3A, &pixel_format, 1) != RH_ILI9488_OK ||
+    static const uint8_t positive_gamma[15] = {
+        0x00, 0x03, 0x09, 0x08, 0x16, 0x0A, 0x3F, 0x78,
+        0x4C, 0x09, 0x0A, 0x08, 0x16, 0x1A, 0x0F
+    };
+    static const uint8_t negative_gamma[15] = {
+        0x00, 0x16, 0x19, 0x03, 0x0F, 0x05, 0x32, 0x45,
+        0x46, 0x04, 0x0E, 0x0D, 0x35, 0x37, 0x0F
+    };
+    static const uint8_t power_control_1[2] = {0x17, 0x15};
+    static const uint8_t power_control_2 = 0x41;
+    static const uint8_t vcom_control[3] = {0x00, 0x12, 0x80};
+    static const uint8_t interface_mode = 0x00;
+    static const uint8_t frame_rate = 0xA0;
+    static const uint8_t inversion_control = 0x02;
+    static const uint8_t display_function[3] = {0x02, 0x02, 0x3B};
+    static const uint8_t entry_mode = 0xC6;
+    static const uint8_t adjust_control[4] = {0xA9, 0x51, 0x2C, 0x82};
+    const uint8_t pixel_format = 0x66; /* 18-bit RGB666 over serial SPI */
+
+    if (send(display, 0xE0, positive_gamma, sizeof(positive_gamma)) != RH_ILI9488_OK ||
+        send(display, 0xE1, negative_gamma, sizeof(negative_gamma)) != RH_ILI9488_OK ||
+        send(display, 0xC0, power_control_1, sizeof(power_control_1)) != RH_ILI9488_OK ||
+        send(display, 0xC1, &power_control_2, 1) != RH_ILI9488_OK ||
+        send(display, 0xC5, vcom_control, sizeof(vcom_control)) != RH_ILI9488_OK ||
         send(display, 0x36, &display->madctl, 1) != RH_ILI9488_OK ||
-        send(display, 0x29, NULL, 0) != RH_ILI9488_OK || delay_ms(display, 20) != RH_ILI9488_OK)
+        send(display, 0x3A, &pixel_format, 1) != RH_ILI9488_OK ||
+        send(display, 0xB0, &interface_mode, 1) != RH_ILI9488_OK ||
+        send(display, 0xB1, &frame_rate, 1) != RH_ILI9488_OK ||
+        send(display, 0xB4, &inversion_control, 1) != RH_ILI9488_OK ||
+        send(display, 0xB6, display_function, sizeof(display_function)) != RH_ILI9488_OK ||
+        send(display, 0xB7, &entry_mode, 1) != RH_ILI9488_OK ||
+        send(display, 0xF7, adjust_control, sizeof(adjust_control)) != RH_ILI9488_OK ||
+        send(display, 0x11, NULL, 0) != RH_ILI9488_OK ||
+        delay_ms(display, 120) != RH_ILI9488_OK ||
+        send(display, 0x29, NULL, 0) != RH_ILI9488_OK ||
+        delay_ms(display, 25) != RH_ILI9488_OK)
         return RH_ILI9488_ERR_IO;
 
     display->initialized = true;

@@ -195,7 +195,7 @@ jobs:
           PY
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Build RetroHandheld custom Retro-Go target (ILI9488 display-only bring-up)
+      - name: Build RetroHandheld custom Retro-Go target (ILI9488 + XPT2046 touch diagnostics)
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh
@@ -213,9 +213,9 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
-          idf.py merge-bin -o retrohandheld-display-stage1-flash.bin
-          test -s build/retrohandheld-display-stage1-flash.bin
-          merged_size=$(stat -c%s build/retrohandheld-display-stage1-flash.bin)
+          idf.py merge-bin -o retrohandheld-display-stage2-touch-flash.bin
+          test -s build/retrohandheld-display-stage2-touch-flash.bin
+          merged_size=$(stat -c%s build/retrohandheld-display-stage2-touch-flash.bin)
           test "${merged_size}" -le $((0x1000000))
           echo "Merged bootloader + partition table + app image: ${merged_size} bytes"
       - name: Create display-stage flash package manifest
@@ -226,11 +226,12 @@ jobs:
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
             echo "hardware_wiring_confirmed=false"
             echo "display_test_only=true"
+            echo "touch_test_only=true"
             echo "display_gpio_assignments=ILI9488_SPI2_SCK_GPIO12_MOSI_GPIO11_MISO_GPIO13_CS_GPIO10_DC_GPIO9_RESET_GPIO8"
             echo "other_peripherals_enabled=false"
-            echo "touch_controller=XPT2046; driver_compiled; runtime_disabled"
+            echo "touch_controller=XPT2046; runtime_enabled; shared_SPI2; CS_GPIO7; clock_hz=1000000"
             echo "flash_policy=flash only after matching the actual module labels and verifying supply/logic voltage"
-            echo "artifact_status=display-stage package; physical panel not yet tested"
+            echo "artifact_status=display-plus-touch diagnostic package; physical touch not yet tested"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
             echo "merged_flash_image_bytes=$(stat -c%s build/retrohandheld-display-stage1-flash.bin)"
             echo "application_sha256:"
@@ -241,7 +242,7 @@ jobs:
       - name: Upload custom target compile artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: retrohandheld-custom-target-ci
+          name: retrohandheld-stage2-touch-test
           path: |
             retro-go-overlay/idf-project/build/retrohandheld-display-stage1-flash.bin
             retro-go-overlay/idf-project/build/retrohandheld.bin

@@ -195,7 +195,7 @@ jobs:
           PY
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Build RetroHandheld custom Retro-Go target (XPT2046 touch-only diagnostic)
+      - name: Build RetroHandheld custom Retro-Go target (all GPIOs unassigned; hardware diagnostics disabled)
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh

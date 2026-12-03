@@ -1,10 +1,10 @@
 # First display wiring — YD-ESP32-S3 N16R8 + ILI9488
 
-Status: **proposed wiring reference only**. This is not a verified photograph of the user's individual boards, and it does not authorize flashing. Check the silkscreen labels and module revision before connecting power.
+Status: **display-only firmware build passed CI; physical wiring and panel output remain unverified**. This is a candidate connection reference, not a verified photograph of the user's individual boards. Check the silkscreen labels and module revision before connecting power.
 
 ## Display-only connection
 
-This mapping follows the YD-ESP32-S3 board's documented SPI2/HSPI example and the common 14-pin ILI9488 SPI module pinout.
+This is the candidate mapping used by the display-only firmware build. It follows the YD-ESP32-S3 board's documented SPI2/HSPI example and a common 14-pin ILI9488 SPI module pinout; your exact module revision still needs confirmation.
 
 | ILI9488 module pin | YD-ESP32-S3 connection | Notes |
 |---|---|---|
@@ -27,11 +27,11 @@ This mapping follows the YD-ESP32-S3 board's documented SPI2/HSPI example and th
 3. Check for shorts between 3V3 and GND.
 4. Do not connect any 5-V signal to an ESP32-S3 GPIO. ESP32-S3 GPIO is 3.3-V logic.
 5. Leave touch, SD, joysticks, audio and buttons disconnected for this first test.
-6. Only after wiring is inspected should the firmware pin map be changed and the display test flashed.
+6. The display-stage firmware uses the candidate pins above. Flash only after you confirm your module labels and voltage requirements match; if any label differs, stop and send a clear photo.
 
 ## Firmware safety
 
-`include/pinmap.h` intentionally remains all `-1` until the actual wiring is confirmed. This prevents TFT initialization with guessed pins. CI passing only proves the project compiles; it does not prove the physical display works.
+The current `retro-go-overlay/target/retrohandheld/config.h` enables only the six candidate ILI9488 SPI/control pins above for a display colour-bar test. Touch, SD, buttons, joysticks and audio remain disabled. The separate generic `include/pinmap.h` remains unassigned. The merged display-stage image includes the ESP-IDF bootloader, partition table and application image; it must only be flashed after you confirm that your actual display connector labels and supply requirements match this wiring table. CI proves the build/package process, not physical panel operation. Keep the display's MISO disconnected for this write-only test if it has an SDO pin; GPIO13 is reserved for later touch T_DO/readback support.
 
 ## References
 

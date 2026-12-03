@@ -123,31 +123,13 @@ hardware_gpio_macros = (
     "RG_GPIO_SND_I2S_BCK", "RG_GPIO_SND_I2S_WS",
     "RG_GPIO_SND_I2S_DATA",
 )
-display_gpio_macros = {
-    "RG_GPIO_LCD_MISO": "13",
-    "RG_GPIO_LCD_MOSI": "11",
-    "RG_GPIO_LCD_CLK": "12",
-    "RG_GPIO_LCD_CS": "10",
-    "RG_GPIO_LCD_DC": "9",
-    "RG_GPIO_LCD_RST": "8",
-}
-assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
-assert "#define RH_TOUCH_TEST_ONLY 1" in target_config
+assert "#define RH_DISPLAY_TEST_ONLY 0" in target_config
+assert "#define RH_TOUCH_TEST_ONLY 0" in target_config
 assert "#define RH_TOUCH_ONLY_TEST 0" in target_config
-assert "Stage 2 touch test active" in app_main_source
-assert "run_display_colour_test()" in app_main_source
-assert "rh_xpt2046_espidf_attach(&touch_adapter, RG_SCREEN_HOST" in app_main_source
-assert "spi_bus_initialize(RG_SCREEN_HOST, &bus, SPI_DMA_CH_AUTO)" in app_main_source
-assert "idf.py merge-bin -o retrohandheld-display-stage2-touch-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
-for macro, pin in display_gpio_macros.items():
-    assert re.search(rf"^#define\s+{macro}\s+{pin}$", target_config, re.MULTILINE), (
-        f"Display-only bring-up pin mismatch: {macro}"
-    )
-for macro in hardware_gpio_macros:
-    if macro in display_gpio_macros:
-        continue
-    assert re.search(rf"^#define\s+{macro}\s+\(-1\)", target_config, re.MULTILINE), (
-        f"Non-display peripheral must remain disabled: {macro}"
+assert "#define RG_GPIO_TOUCH_CS (-1)" in target_config
+for macro in hardware_gpio_macros + ("RG_GPIO_TOUCH_CS",):
+    assert re.search(rf"^#define\\s+{macro}\\s+\\(-1\\)", target_config, re.MULTILINE), (
+        f"All peripheral GPIOs must remain unassigned: {macro}"
     )
 
 assert "#define RG_PCF8574_ADDR_1 0x20" in target_config
@@ -183,4 +165,4 @@ assert "rh_xpt2046_espidf_attach(&touch_adapter, RG_SCREEN_HOST" in app_main
 assert "rh_xpt2046_read_filtered(&touch_transport, &sample, 3)" in app_main
 assert "RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
 
-print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Stage 2 ILI9488 + XPT2046 touch diagnostics enabled; storage, controls, joystick and audio remain disabled. Hardware validation and release flashing remain pending.")
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Compile-only profile; all GPIOs unassigned, display and touch diagnostics disabled, all peripherals electrically inactive. Hardware validation and release flashing remain pending.")

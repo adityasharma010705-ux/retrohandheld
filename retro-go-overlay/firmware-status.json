@@ -35,16 +35,16 @@
   "build_validation": {
     "workflow_run": 529,
     "commit": "5fa65c3af5a4b20c343ff80976439a63c19bee9a",
-    "host_tests": "All host tests passed in the latest successful CI checkpoint #529; earlier detailed test coverage includes controller, joystick, display protocol, XPT2046 protocol/calibration and touch-to-launcher integration tests.",
-    "diagnostic_firmware": "ESP-IDF diagnostic firmware build passed in the latest successful CI checkpoint #529; compile-only.",
-    "idf_scaffold": "ESP-IDF scaffold build passed in the latest successful CI checkpoint #529; compile-only.",
-    "retro_go_custom_target": "Unified Retro-Go target passed in #529. Linked image sizing and memory figures are from the detailed #525 artifact review; compile-only, no physical board validation.",
+    "host_tests": "All host tests passed in workflow run 47012230756 at commit 589a6b741fa5ea1d6a8c5deafc974ade9da96757.",
+    "diagnostic_firmware": "ESP-IDF diagnostic build passed in workflow run 47012230756; compile-only.",
+    "idf_scaffold": "ESP-IDF scaffold build passed in workflow run 47012230756; compile-only.",
+    "retro_go_custom_target": "Unified Retro-Go custom target passed in workflow run 47012230756; compile-only.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 529,
-      "commit": "5fa65c3af5a4b20c343ff80976439a63c19bee9a",
+      "workflow_run": 47012230756,
+      "commit": "589a6b741fa5ea1d6a8c5deafc974ade9da96757",
       "result": "passed",
-      "scope": "all three CI jobs (retro-go custom target, ESP-IDF scaffold, and compile) completed successfully; compile-only, no physical hardware validation"
+      "scope": "all three CI jobs passed: compile, ESP-IDF scaffold, and Retro-Go custom target; host tests and compile checks passed; compile-only, no physical hardware validation"
     },
     "linked_app_image_size_bytes": 1158688,
     "retro_core_partition_size_bytes": 16711680,
@@ -81,6 +81,14 @@
       "artifact": "retrohandheld-custom-target-ci",
       "findings": "Linker map output sections and IRAM/DRAM segment assertions passed. No immediate memory-placement fix indicated."
     },
-    "latest_code_change_after_checkpoint": "Commits after the last successful full CI checkpoint add safer input initialization and centralized GPIO cleanup, provisional full GPIO documentation, stricter GPIO safety validation, and XPT2046 median coordinate/pressure filtering, majority-contact filtering, and atomic output on read errors. The XPT2046 production source and regression test, plus the dual-PCF8574 decoder regression, were compiled locally with GCC -std=c11 -Wall -Wextra -Werror and passed. No fresh GitHub Actions run is available for the latest branch HEAD; the last successful full CI checkpoint remains workflow #529 at 5fa65c3."
+    "latest_code_change_after_checkpoint": "No code changes after the successful CI checkpoint at 589a6b741fa5ea1d6a8c5deafc974ade9da96757.",
+    "artifact": {
+      "workflow_run": 47012230756,
+      "name": "retrohandheld-custom-target-ci",
+      "binary": "retrohandheld.bin",
+      "sha256": "b732ea65eb36fd21e2971eee8bf6d0ad4c3839f36f5ed69017bb282572ba1",
+      "size_bytes": 1158688,
+      "status": "compile-only; hardware wiring unconfirmed; do not flash"
+    }
   }
 }

@@ -87,7 +87,7 @@ assert 'rh_retro_go_launcher_app_main();' in boot_source
 # Keep the real dispatcher call graph linked even while hardware startup is gated.
 app_main_source = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_text()
 assert "static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;" in app_main_source
-assert "s_retrohandheld_boot_entry != NULL" in app_main_source
+assert "s_retrohandheld_boot_entry ?" in app_main_source
 assert "s_retrohandheld_boot_entry();" in app_main_source
 assert '#include "retrohandheld_input_adapter.h"' in app_main_source
 assert "s_input_init_entry)(void) = rh_retrohandheld_input_init" in app_main_source

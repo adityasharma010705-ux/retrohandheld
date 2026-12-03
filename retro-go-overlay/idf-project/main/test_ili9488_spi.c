@@ -78,7 +78,7 @@ static void test_init_and_window(void)
     assert(mock.commands[4].command == 0xC1 && mock.commands[4].data[0] == 0x41);
     assert(mock.commands[5].command == 0xC5 && mock.commands[5].length == 3);
     assert(mock.commands[6].command == 0x36 && mock.commands[6].data[0] == 0x08);
-    assert(mock.commands[7].command == 0x3A && mock.commands[18].data[0] == 0x66);
+    assert(mock.commands[7].command == 0x3A && mock.commands[7].data[0] == 0x66);
     assert(mock.commands[8].command == 0xB0);
     assert(mock.commands[9].command == 0xB1);
     assert(mock.commands[10].command == 0xB4);
@@ -99,7 +99,7 @@ static void test_init_and_window(void)
     assert(mock.command_count == 21);
     assert(mock.commands[18].command == 0x2A);
     const uint8_t expected_columns[] = {0x00, 0x05, 0x00, 0x18};
-    assert(memcmp(mock.commands[7].data, expected_columns, sizeof(expected_columns)) == 0);
+    assert(memcmp(mock.commands[18].data, expected_columns, sizeof(expected_columns)) == 0);
     assert(mock.commands[19].command == 0x2B);
     const uint8_t expected_rows[] = {0x00, 0x0A, 0x00, 0x27};
     assert(memcmp(mock.commands[19].data, expected_rows, sizeof(expected_rows)) == 0);

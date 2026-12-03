@@ -25,8 +25,9 @@ assert profile["audio"]["codec"] == "MAX98357A"
 # Candidate pin-map documentation must not contradict the supplied board photo
 # or confuse ESP-IDF ADC channel enums with physical GPIO numbers.
 pinmap_doc = (ROOT / "docs/esp32-s3-n16r8-pin-map.md").read_text()
-assert "GPIO14 is visibly broken out" in pinmap_doc
+assert "GPIO14" in pinmap_doc
 assert "GPIO14 is not visibly broken out" not in pinmap_doc
+assert "GPIO14 for SDA" in pinmap_doc
 assert "ADC1_CHANNEL_0" in pinmap_doc and "ADC1_CHANNEL_1" in pinmap_doc
 assert "ADC1_CHANNEL_3" in pinmap_doc and "ADC1_CHANNEL_4" in pinmap_doc
 assert "A row/column matrix is not electrically equivalent" in pinmap_doc

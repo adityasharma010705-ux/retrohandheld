@@ -6,6 +6,7 @@
 #if defined(RETRO_GO)
 #include "retrohandheld_input_adapter.h"
 #include "ili9488_spi_espidf.h"
+#include "xpt2046_spi_espidf.h"
 extern void rh_retrohandheld_boot(void);
 /* Retain the dispatcher and adapters in the linked firmware image. */
 static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;
@@ -115,8 +116,47 @@ static esp_err_t run_display_colour_test(void)
         }
     }
 
-    ESP_LOGI(TAG, "ILI9488 display-only test completed: red/green/blue/white/black bands");
-    /* Keep the SPI device and DMA buffer alive while the test image is displayed. */
+    ESP_LOGI(TAG, "ILI9488 display test completed: red/green/blue/white/black bands");
+
+#if RH_TOUCH_TEST_ONLY
+    /* The ILI9488 adapter initialized SPI2; attach XPT2046 as a second device
+       on that same bus. GPIO13 is shared MISO and GPIO7 is touch chip-select. */
+    rh_xpt2046_espidf_t touch_adapter;
+    result = rh_xpt2046_espidf_attach(&touch_adapter, RG_SCREEN_HOST,
+                                      RG_GPIO_TOUCH_CS, RG_TOUCH_CLOCK_HZ);
+    if (result != ESP_OK) {
+        ESP_LOGE(TAG, "XPT2046 attach failed: %s", esp_err_to_name(result));
+        rh_ili9488_spi_adapter_deinit(&adapter);
+        return result;
+    }
+
+    rh_xpt2046_transport_t touch_transport =
+        rh_xpt2046_espidf_transport(&touch_adapter);
+    ESP_LOGI(TAG, "Stage 2 touch test active: tap the panel; raw X/Y and pressure will be logged");
+    bool previous_touch = false;
+    uint16_t previous_x = 0, previous_y = 0;
+    while (true) {
+        rh_xpt2046_sample_t sample;
+        if (rh_xpt2046_read_filtered(&touch_transport, &sample, 3) == RH_XPT2046_OK) {
+            if (sample.touched) {
+                if (!previous_touch || sample.raw_x != previous_x || sample.raw_y != previous_y) {
+                    ESP_LOGI(TAG, "Touch DOWN raw_x=%u raw_y=%u z1=%u z2=%u",
+                             sample.raw_x, sample.raw_y, sample.z1, sample.z2);
+                }
+                previous_x = sample.raw_x;
+                previous_y = sample.raw_y;
+            } else if (previous_touch) {
+                ESP_LOGI(TAG, "Touch UP");
+            }
+            previous_touch = sample.touched;
+        } else {
+            ESP_LOGW(TAG, "XPT2046 read failed");
+        }
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+#endif
+
+    /* Keep the display SPI bus alive for the touch controller. */
     return ESP_OK;
 }
 #endif
@@ -155,7 +195,7 @@ void app_main(void)
 #endif
 
 #if defined(RETRO_GO) && RH_DISPLAY_TEST_ONLY
-    ESP_LOGI(TAG, "Stage 1: initializing ILI9488 only; touch, SD, controls and audio stay disabled");
+    ESP_LOGI(TAG, "Stage 2: initializing ILI9488 and XPT2046 touch; SD, controls and audio stay disabled");
     if (run_display_colour_test() != ESP_OK)
         ESP_LOGE(TAG, "Display test failed; check panel power, backlight and SPI wiring");
 #elif defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED

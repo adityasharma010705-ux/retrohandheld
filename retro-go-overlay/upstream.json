@@ -4,5 +4,5 @@
   "branch_at_pin": "master",
   "license": "GPL-2.0",
   "source_reference": "https://github.com/ducalex/retro-go/tree/4ced120669750ca7228fd0414211430c1d923166",
-  "integration_status": "reference pin only; upstream source is not vendored yet"
+  "integration_status": "CI fetches exact pinned upstream source, applies local custom-target overlay, and builds it; upstream remains external and is not vendored"
 }

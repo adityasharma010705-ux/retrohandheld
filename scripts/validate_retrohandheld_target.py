@@ -128,7 +128,7 @@ assert "#define RH_TOUCH_TEST_ONLY 0" in target_config
 assert "#define RH_TOUCH_ONLY_TEST 0" in target_config
 assert "#define RG_GPIO_TOUCH_CS (-1)" in target_config
 for macro in hardware_gpio_macros + ("RG_GPIO_TOUCH_CS",):
-    assert re.search(rf"^#define\\s+{macro}\\s+\\(-1\\)", target_config, re.MULTILINE), (
+    assert re.search(rf"^#define\s+{macro}\s+\(-1\)", target_config, re.MULTILINE), (
         f"All peripheral GPIOs must remain unassigned: {macro}"
     )
 

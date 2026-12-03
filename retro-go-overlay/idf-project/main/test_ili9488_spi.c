@@ -6,12 +6,12 @@
 
 typedef struct {
     uint8_t command;
-    uint8_t data[4];
+    uint8_t data[16];
     size_t length;
 } mock_command_t;
 
 typedef struct {
-    mock_command_t commands[16];
+    mock_command_t commands[24];
     size_t command_count;
     uint32_t delays[8];
     size_t delay_count;
@@ -25,8 +25,8 @@ static int mock_write_command(void *context, uint8_t command, const uint8_t *dat
     mock_transport_t *mock = context;
     if (mock->fail_command == command)
         return -1;
-    assert(mock->command_count < 16);
-    assert(length <= 4);
+    assert(mock->command_count < 24);
+    assert(length <= 16);
     mock_command_t *record = &mock->commands[mock->command_count++];
     record->command = command;
     record->length = length;
@@ -70,28 +70,40 @@ static void test_init_and_window(void)
     rh_ili9488_t display;
     assert(rh_ili9488_init(&display, &transport, 480, 320, 0x08) == RH_ILI9488_OK);
     assert(display.initialized);
-    assert(mock.command_count == 5);
+    assert(mock.command_count == 16);
     assert(mock.commands[0].command == 0x01);
-    assert(mock.commands[1].command == 0x11);
-    assert(mock.commands[2].command == 0x3A && mock.commands[2].data[0] == 0x66);
-    assert(mock.commands[3].command == 0x36 && mock.commands[3].data[0] == 0x08);
-    assert(mock.commands[4].command == 0x29);
-    assert(mock.delay_count == 3 && mock.delays[0] == 150 && mock.delays[1] == 120 && mock.delays[2] == 20);
+    assert(mock.commands[1].command == 0xE0 && mock.commands[1].length == 15);
+    assert(mock.commands[2].command == 0xE1 && mock.commands[2].length == 15);
+    assert(mock.commands[3].command == 0xC0 && mock.commands[3].length == 2);
+    assert(mock.commands[4].command == 0xC1 && mock.commands[4].data[0] == 0x41);
+    assert(mock.commands[5].command == 0xC5 && mock.commands[5].length == 3);
+    assert(mock.commands[6].command == 0x36 && mock.commands[6].data[0] == 0x08);
+    assert(mock.commands[7].command == 0x3A && mock.commands[18].data[0] == 0x66);
+    assert(mock.commands[8].command == 0xB0);
+    assert(mock.commands[9].command == 0xB1);
+    assert(mock.commands[10].command == 0xB4);
+    assert(mock.commands[11].command == 0xB6 && mock.commands[11].length == 3);
+    assert(mock.commands[12].command == 0xB7);
+    assert(mock.commands[13].command == 0xF7 && mock.commands[13].length == 4);
+    assert(mock.commands[14].command == 0x11);
+    assert(mock.commands[15].command == 0x29);
+    assert(mock.delay_count == 3 && mock.delays[0] == 150 &&
+           mock.delays[1] == 120 && mock.delays[2] == 25);
 
     assert(rh_ili9488_set_inversion(&display, true) == RH_ILI9488_OK);
-    assert(mock.commands[5].command == 0x21);
+    assert(mock.commands[16].command == 0x21);
     assert(rh_ili9488_set_inversion(&display, false) == RH_ILI9488_OK);
-    assert(mock.commands[6].command == 0x20);
+    assert(mock.commands[17].command == 0x20);
 
     assert(rh_ili9488_set_window(&display, 5, 10, 20, 30) == RH_ILI9488_OK);
-    assert(mock.command_count == 10);
-    assert(mock.commands[7].command == 0x2A);
+    assert(mock.command_count == 21);
+    assert(mock.commands[18].command == 0x2A);
     const uint8_t expected_columns[] = {0x00, 0x05, 0x00, 0x18};
     assert(memcmp(mock.commands[7].data, expected_columns, sizeof(expected_columns)) == 0);
-    assert(mock.commands[8].command == 0x2B);
+    assert(mock.commands[19].command == 0x2B);
     const uint8_t expected_rows[] = {0x00, 0x0A, 0x00, 0x27};
-    assert(memcmp(mock.commands[8].data, expected_rows, sizeof(expected_rows)) == 0);
-    assert(mock.commands[9].command == 0x2C);
+    assert(memcmp(mock.commands[19].data, expected_rows, sizeof(expected_rows)) == 0);
+    assert(mock.commands[20].command == 0x2C);
 
     uint16_t pixels[600];
     for (size_t i = 0; i < 600; ++i)

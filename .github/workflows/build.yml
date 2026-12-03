@@ -117,6 +117,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/button_matrix.c retro-go-overlay/idf-project/main/input_mapper.c retro-go-overlay/idf-project/main/test_button_matrix.c -Iretro-go-overlay/idf-project/main -o /tmp/button_matrix_test
           /tmp/button_matrix_test
+      - name: Host-test ESP-IDF joystick ADC oneshot adapter
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/joystick_adc_espidf.c retro-go-overlay/idf-project/main/test_joystick_adc_espidf.c -Iretro-go-overlay/idf-project/tests/espidf_stubs -Iretro-go-overlay/idf-project/main -o /tmp/joystick_adc_espidf_test
+          /tmp/joystick_adc_espidf_test
       - name: Verify pinned Retro-Go source and license
         run: |
           python - <<'PY'

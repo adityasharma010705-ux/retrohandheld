@@ -213,7 +213,7 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
-          idf.py merge-bin -o build/retrohandheld-display-stage1-flash.bin
+          idf.py merge-bin -o retrohandheld-display-stage1-flash.bin
           test -s build/retrohandheld-display-stage1-flash.bin
           merged_size=$(stat -c%s build/retrohandheld-display-stage1-flash.bin)
           test "${merged_size}" -le $((0x1000000))

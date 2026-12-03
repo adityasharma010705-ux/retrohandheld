@@ -109,7 +109,7 @@ assert "#define RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
 hardware_gpio_macros = (
     "RG_GPIO_LCD_MISO", "RG_GPIO_LCD_MOSI", "RG_GPIO_LCD_CLK",
     "RG_GPIO_LCD_CS", "RG_GPIO_LCD_DC", "RG_GPIO_LCD_RST",
-    "RG_GPIO_TOUCH_CS", "RG_GPIO_LCD_BCKL",
+    "RG_GPIO_LCD_BCKL",
     "RG_GPIO_SDSPI_MISO", "RG_GPIO_SDSPI_MOSI",
     "RG_GPIO_SDSPI_CLK", "RG_GPIO_SDSPI_CS",
     "RG_GPIO_PCF8574_SDA", "RG_GPIO_PCF8574_SCL",
@@ -132,6 +132,7 @@ display_gpio_macros = {
     "RG_GPIO_LCD_RST": "8",
 }
 assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
+assert "#define RH_TOUCH_TEST_ONLY 1" in target_config
 assert "idf.py merge-bin -o retrohandheld-display-stage1-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
 for macro, pin in display_gpio_macros.items():
     assert re.search(rf"^#define\s+{macro}\s+{pin}$", target_config, re.MULTILINE), (
@@ -172,6 +173,9 @@ assert "run_display_colour_test()" in app_main
 assert "rh_ili9488_spi_adapter_init(&adapter, &config)" in app_main
 assert "rh_ili9488_set_window(&display" in app_main
 assert "rh_ili9488_write_pixels(&display" in app_main
+assert "#include \"xpt2046_spi_espidf.h\"" in app_main
+assert "rh_xpt2046_espidf_attach(&touch_adapter, RG_SCREEN_HOST" in app_main
+assert "rh_xpt2046_read_filtered(&touch_transport, &sample, 3)" in app_main
 assert "RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
 
 print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Stage 1 display-only GPIOs enabled; touch, storage, controls, joystick and audio remain disabled. Hardware validation and release flashing remain pending.")

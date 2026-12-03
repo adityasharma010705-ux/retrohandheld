@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stdio.h>
 
+static int fake_unit;
 static int new_calls, config_calls, read_calls, delete_calls;
 static int fail_config_channel = -1;
 static int fail_read_channel = -1;
@@ -15,7 +16,7 @@ esp_err_t adc_oneshot_new_unit(const adc_oneshot_unit_init_cfg_t *cfg,
     assert(cfg->ulp_mode == ADC_ULP_MODE_DISABLE);
     assert(unit);
     ++new_calls;
-    *unit = (void *)0x1;
+    *unit = &fake_unit;
     return ESP_OK;
 }
 
@@ -23,7 +24,7 @@ esp_err_t adc_oneshot_config_channel(adc_oneshot_unit_handle_t unit,
                                      adc_channel_t channel,
                                      const adc_oneshot_chan_cfg_t *cfg)
 {
-    assert(unit == (void *)0x1);
+    assert(unit == &fake_unit);
     assert(cfg && cfg->atten == ADC_ATTEN_DB_12 && cfg->bitwidth == ADC_BITWIDTH_12);
     if (config_calls < 4) configured[config_calls] = channel;
     ++config_calls;

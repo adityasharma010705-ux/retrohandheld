@@ -90,5 +90,44 @@
       "size_bytes": 1158688,
       "status": "compile-only; hardware wiring unconfirmed; do not flash"
     }
-  }
+  },
+  "board_photo_review": {
+    "status": "header_labels_confirmed_from_user_photo",
+    "board": "ESP32-S3 N16R8 development board",
+    "visible_candidate_gpio": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      20,
+      21,
+      38,
+      39,
+      40,
+      47
+    ],
+    "confirmed": "GPIO14 is visibly exposed on the supplied carrier header; candidate SD/JTAG pins GPIO38-40 are also visibly exposed.",
+    "not_confirmed": "No peripheral module wiring, voltage compatibility, GPIO routing under load, or physical runtime behavior has been verified."
+  },
+  "boot_flow_review": {
+    "status": "source_path_reviewed_static_only",
+    "upstream_commit": "4ced120669750ca7228fd0414211430c1d923166",
+    "details": "The pinned upstream launcher entry is transformed by scripts/apply_retrohandheld_retro_go_target.py from rg_system_init() to rg_system_reinit() so the unified boot dispatcher can initialize Retro-Go once and then enter the launcher without triggering the upstream already-initialized assertion. The dispatcher namespace routes match the pinned Retro-Go core entry points.",
+    "runtime_tested": false
+  },
+  "latest_repository_commit": "1b8cb3b25cc531ddda4702976b4bc00b4fb65802",
+  "latest_code_change_after_checkpoint": "No firmware code change; documentation corrected using the supplied board photo. Hardware GPIOs remain disabled."
 }

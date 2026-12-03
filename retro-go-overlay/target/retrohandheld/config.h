@@ -29,8 +29,9 @@
 #define RG_GPIO_LCD_CS 10
 #define RG_GPIO_LCD_DC 9
 #define RG_GPIO_LCD_RST 8
-/* XPT2046 shares SPI2 later; touch remains disabled during display-only test. */
-#define RG_GPIO_TOUCH_CS (-1)
+/* Stage 2: XPT2046 touch controller shares the confirmed display SPI2 bus. */
+#define RH_TOUCH_TEST_ONLY 1
+#define RG_GPIO_TOUCH_CS 7
 #define RG_TOUCH_CLOCK_HZ 1000000
 /* Placeholder full-range calibration; tune these values from the real panel. */
 #define RG_TOUCH_RAW_X_MIN 0

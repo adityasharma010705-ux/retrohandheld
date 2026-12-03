@@ -133,8 +133,10 @@ display_gpio_macros = {
 }
 assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
 assert "#define RH_TOUCH_TEST_ONLY 1" in target_config
-assert "#define RH_TOUCH_ONLY_TEST 1" in target_config
-assert "run_touch_only_test()" in app_main_source
+assert "#define RH_TOUCH_ONLY_TEST 0" in target_config
+assert "Stage 2 touch test active" in app_main_source
+assert "run_display_colour_test()" in app_main_source
+assert "rh_xpt2046_espidf_attach(&touch_adapter, RG_SCREEN_HOST" in app_main_source
 assert "spi_bus_initialize(RG_SCREEN_HOST, &bus, SPI_DMA_CH_AUTO)" in app_main_source
 assert "idf.py merge-bin -o retrohandheld-display-stage2-touch-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
 for macro, pin in display_gpio_macros.items():

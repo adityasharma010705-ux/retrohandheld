@@ -8,6 +8,12 @@ extern void rh_retro_go_launcher_app_main(void);
 void rh_retrohandheld_boot(void)
 {
     rg_app_t *app = rg_system_init(AUDIO_SAMPLE_RATE, NULL, NULL);
+    /* Do not dereference the application context if storage/config startup
+     * failed. Panic with a useful reason rather than jumping into a core with
+     * an invalid Retro-Go system state. */
+    if (!app)
+        RG_PANIC("Retro-Go system initialization failed");
+
     const char *ns = app->configNs ? app->configNs : "";
     const rh_core_id_t core = rh_core_from_namespace(ns);
 

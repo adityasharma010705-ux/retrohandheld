@@ -33,18 +33,18 @@
     "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated by the compile-only CI target"
   ],
   "build_validation": {
-    "workflow_run": 529,
-    "commit": "5fa65c3af5a4b20c343ff80976439a63c19bee9a",
-    "host_tests": "All host tests passed in workflow run 47012230756 at commit 589a6b741fa5ea1d6a8c5deafc974ade9da96757.",
-    "diagnostic_firmware": "ESP-IDF diagnostic build passed in workflow run 47012230756; compile-only.",
-    "idf_scaffold": "ESP-IDF scaffold build passed in workflow run 47012230756; compile-only.",
-    "retro_go_custom_target": "Unified Retro-Go custom target passed in workflow run 47012230756; compile-only.",
+    "workflow_run": 664,
+    "commit": "24be2488bcedb66b3650fe6d31c94a998d083498",
+    "host_tests": "All host tests passed in GitHub Actions workflow run 47018127259 at commit 24be2488bcedb66b3650fe6d31c94a998d083498.",
+    "diagnostic_firmware": "ESP-IDF diagnostic build passed in workflow run 47018127259; compile-only.",
+    "idf_scaffold": "ESP-IDF scaffold build passed in workflow run 47018127259; compile-only.",
+    "retro_go_custom_target": "Unified Retro-Go custom target passed in workflow run 47018127259; compile-only with GPIO hardware support disabled.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 47012230756,
-      "commit": "589a6b741fa5ea1d6a8c5deafc974ade9da96757",
+      "workflow_run": 47018127259,
+      "commit": "24be2488bcedb66b3650fe6d31c94a998d083498",
       "result": "passed",
-      "scope": "all three CI jobs passed: compile, ESP-IDF scaffold, and Retro-Go custom target; host tests and compile checks passed; compile-only, no physical hardware validation"
+      "scope": "All three CI jobs passed: compile, ESP-IDF scaffold, and Retro-Go custom target. Host tests and compile checks passed. Custom target remains compile-only with GPIOs disabled; no physical hardware validation."
     },
     "linked_app_image_size_bytes": 1158688,
     "retro_core_partition_size_bytes": 16711680,
@@ -81,9 +81,9 @@
       "artifact": "retrohandheld-custom-target-ci",
       "findings": "Linker map output sections and IRAM/DRAM segment assertions passed. No immediate memory-placement fix indicated."
     },
-    "latest_code_change_after_checkpoint": "No code changes after the successful CI checkpoint at 589a6b741fa5ea1d6a8c5deafc974ade9da96757.",
+    "latest_code_change_after_checkpoint": "Boot dispatcher now checks the return from rg_system_init() and panics with a clear diagnostic if initialization fails; change passed workflow run 47018127259.",
     "artifact": {
-      "workflow_run": 47012230756,
+      "workflow_run": 47018127259,
       "name": "retrohandheld-custom-target-ci",
       "binary": "retrohandheld.bin",
       "sha256": "b732ea65eb36fd21e2971eee8bf6d0ad4c3839f36f5ed69017bb282572ba1",
@@ -128,6 +128,6 @@
     "details": "The pinned upstream launcher entry is transformed by scripts/apply_retrohandheld_retro_go_target.py from rg_system_init() to rg_system_reinit() so the unified boot dispatcher can initialize Retro-Go once and then enter the launcher without triggering the upstream already-initialized assertion. The dispatcher namespace routes match the pinned Retro-Go core entry points.",
     "runtime_tested": false
   },
-  "latest_repository_commit": "1b8cb3b25cc531ddda4702976b4bc00b4fb65802",
-  "latest_code_change_after_checkpoint": "No firmware code change; documentation corrected using the supplied board photo. Hardware GPIOs remain disabled."
+  "latest_repository_commit": "24be2488bcedb66b3650fe6d31c94a998d083498",
+  "latest_code_change_after_checkpoint": "Boot dispatcher null-initialization guard committed and passed all CI jobs; hardware GPIOs remain disabled."
 }

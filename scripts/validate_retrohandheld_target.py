@@ -133,7 +133,7 @@ display_gpio_macros = {
 }
 assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
 assert "#define RH_TOUCH_TEST_ONLY 1" in target_config
-assert "idf.py merge-bin -o retrohandheld-display-stage1-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
+assert "idf.py merge-bin -o retrohandheld-display-stage2-touch-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
 for macro, pin in display_gpio_macros.items():
     assert re.search(rf"^#define\s+{macro}\s+{pin}$", target_config, re.MULTILINE), (
         f"Display-only bring-up pin mismatch: {macro}"
@@ -178,4 +178,4 @@ assert "rh_xpt2046_espidf_attach(&touch_adapter, RG_SCREEN_HOST" in app_main
 assert "rh_xpt2046_read_filtered(&touch_transport, &sample, 3)" in app_main
 assert "RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
 
-print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Stage 1 display-only GPIOs enabled; touch, storage, controls, joystick and audio remain disabled. Hardware validation and release flashing remain pending.")
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Stage 2 ILI9488 + XPT2046 touch diagnostics enabled; storage, controls, joystick and audio remain disabled. Hardware validation and release flashing remain pending.")

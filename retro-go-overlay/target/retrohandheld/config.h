@@ -66,6 +66,11 @@
 #define RG_GPIO_BTN_SELECT (-1)
 #define RG_GPIO_BTN_VOLUME_DOWN (-1)
 #define RG_GPIO_BTN_VOLUME_UP (-1)
+/* These are ESP-IDF adc_channel_t values, NOT GPIO numbers. Keep -1 until
+ * the physical joystick outputs and board wiring are verified. Proposed map:
+ * GPIO1=ADC1_CHANNEL_0, GPIO2=ADC1_CHANNEL_1,
+ * GPIO4=ADC1_CHANNEL_3, GPIO5=ADC1_CHANNEL_4.
+ */
 #define RG_ADC_JOYSTICK_LX (-1)
 #define RG_ADC_JOYSTICK_LY (-1)
 #define RG_ADC_JOYSTICK_RX (-1)

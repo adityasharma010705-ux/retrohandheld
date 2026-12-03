@@ -132,7 +132,7 @@ display_gpio_macros = {
     "RG_GPIO_LCD_RST": "8",
 }
 assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
-assert "idf.py merge-bin -o build/retrohandheld-display-stage1-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
+assert "idf.py merge-bin -o retrohandheld-display-stage1-flash.bin" in (ROOT / ".github/workflows/build.yml").read_text()
 for macro, pin in display_gpio_macros.items():
     assert re.search(rf"^#define\s+{macro}\s+{pin}$", target_config, re.MULTILINE), (
         f"Display-only bring-up pin mismatch: {macro}"

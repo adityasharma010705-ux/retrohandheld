@@ -10,7 +10,7 @@
 #define RG_SCREEN_ROTATE 0
 #define RG_SCREEN_VISIBLE_AREA {0,0,0,0}
 #define RG_SCREEN_SAFE_AREA {0,0,0,0}
-#define RG_SCREEN_MADCTL 0x00
+#define RG_SCREEN_MADCTL 0x28 /* landscape + BGR; verify colour/orientation on panel */
 #define RG_STORAGE_ROOT "/sd"
 #define RG_STORAGE_SDSPI_HOST SPI3_HOST
 #define RG_STORAGE_SDSPI_SPEED SDMMC_FREQ_DEFAULT

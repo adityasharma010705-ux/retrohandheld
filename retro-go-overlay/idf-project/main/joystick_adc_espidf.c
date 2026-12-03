@@ -18,7 +18,7 @@ esp_err_t rh_joystick_adc_init(rh_joystick_adc_t *adc,
                                const adc_channel_t channels[4])
 {
     if (!adc || !valid_channels(channels)) return ESP_ERR_INVALID_ARG;
-    if (adc->initialized) return ESP_ERR_INVALID_STATE;
+    if (adc->unit_created || adc->initialized) return ESP_ERR_INVALID_STATE;
     memset(adc, 0, sizeof(*adc));
 
     adc_oneshot_unit_init_cfg_t unit_config = {
@@ -27,6 +27,7 @@ esp_err_t rh_joystick_adc_init(rh_joystick_adc_t *adc,
     };
     esp_err_t err = adc_oneshot_new_unit(&unit_config, &adc->unit);
     if (err != ESP_OK) return err;
+    adc->unit_created = 1;
 
     adc_oneshot_chan_cfg_t channel_config = {
         .atten = ADC_ATTEN_DB_12,
@@ -36,8 +37,11 @@ esp_err_t rh_joystick_adc_init(rh_joystick_adc_t *adc,
         adc->channels[i] = channels[i];
         err = adc_oneshot_config_channel(adc->unit, channels[i], &channel_config);
         if (err != ESP_OK) {
-            (void)adc_oneshot_del_unit(adc->unit);
-            adc->unit = NULL;
+            /* Preserve the handle if cleanup itself fails so deinit can retry. */
+            if (adc_oneshot_del_unit(adc->unit) == ESP_OK) {
+                adc->unit = NULL;
+                adc->unit_created = 0;
+            }
             return err;
         }
     }
@@ -66,11 +70,12 @@ esp_err_t rh_joystick_adc_read(rh_joystick_adc_t *adc,
 esp_err_t rh_joystick_adc_deinit(rh_joystick_adc_t *adc)
 {
     if (!adc) return ESP_ERR_INVALID_ARG;
-    if (!adc->initialized) return ESP_ERR_INVALID_STATE;
+    if (!adc->unit_created) return ESP_ERR_INVALID_STATE;
 
     esp_err_t err = adc_oneshot_del_unit(adc->unit);
     if (err != ESP_OK) return err;
     adc->unit = NULL;
+    adc->unit_created = 0;
     adc->initialized = 0;
     return ESP_OK;
 }

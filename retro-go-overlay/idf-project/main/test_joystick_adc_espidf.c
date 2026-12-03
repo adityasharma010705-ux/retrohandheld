@@ -33,7 +33,7 @@ esp_err_t adc_oneshot_config_channel(adc_oneshot_unit_handle_t unit,
 
 esp_err_t adc_oneshot_read(adc_oneshot_unit_handle_t unit, adc_channel_t channel, int *value)
 {
-    assert(unit == (void *)0x1 && value);
+    assert(unit == &fake_unit && value);
     ++read_calls;
     if (channel == fail_read_channel) return ESP_ERR_INVALID_ARG;
     *value = channel * 100 + 7;
@@ -42,7 +42,7 @@ esp_err_t adc_oneshot_read(adc_oneshot_unit_handle_t unit, adc_channel_t channel
 
 esp_err_t adc_oneshot_del_unit(adc_oneshot_unit_handle_t unit)
 {
-    assert(unit == (void *)0x1);
+    assert(unit == &fake_unit);
     ++delete_calls;
     return fail_delete ? ESP_ERR_INVALID_STATE : ESP_OK;
 }

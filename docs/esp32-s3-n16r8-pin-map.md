@@ -10,16 +10,16 @@ The module is N16R8 (octal PSRAM). Do not use GPIO35, GPIO36 or GPIO37: these ar
 
 ## Proposed allocation
 
-The assignments below are a complete provisional map. Do not wire or enable firmware from this table until the physical board and module silkscreens are verified and the JTAG trade-off is accepted.
+The assignments below are a complete provisional map. Do not treat this table as an approved wiring diagram. The board photo confirms the candidate GPIO labels, and the user accepts losing external JTAG if needed; module pin labels, voltage requirements, and physical connections must still be checked before enabling firmware.
 
 | Function | ESP32 GPIO | Notes |
 |---|---:|---|
 | Display/touch SPI2 SCK | 12 | Candidate only: TFT SCK + XPT2046 T_CLK; display uses SPI2_HOST |
 | Display/touch SPI2 MOSI | 11 | Candidate only: TFT SDI + XPT2046 T_DIN |
 | Display/touch SPI2 MISO | 13 | Candidate only: XPT2046 T_DO; verify whether TFT SDO is routed |
-| Separate microSD SPI3 SCK | 38 | Provisional; JTAG-capable pin |
-| Separate microSD SPI3 MOSI | 40 | Provisional; JTAG-capable pin |
-| Separate microSD SPI3 MISO | 39 | Provisional; JTAG-capable pin |
+| Separate microSD SPI3 SCK | 38 | Provisional; verify carrier routing / FSPIWP alternate function |
+| Separate microSD SPI3 MOSI | 40 | Provisional; uses a JTAG-capable pin |
+| Separate microSD SPI3 MISO | 39 | Provisional; uses a JTAG-capable pin |
 
 | TFT CS | 10 | Display chip select; matches `docs/first-display-wiring.md` |
 | TFT RESET | 8 | Display reset; matches `docs/first-display-wiring.md` |

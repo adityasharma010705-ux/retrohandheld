@@ -30,8 +30,6 @@
 #define RG_GPIO_LCD_DC (-1)
 #define RG_GPIO_LCD_RST (-1)
 #define RH_TOUCH_TEST_ONLY 0 /* controller intentionally disabled pending identification */
-#define RH_TOUCH_TEST_ONLY 0
-#define RH_TOUCH_ONLY_TEST 0
 #define RH_TOUCH_ONLY_TEST 0
 #define RG_GPIO_TOUCH_CS (-1)
 #define RG_TOUCH_CLOCK_HZ 1000000
@@ -74,11 +72,7 @@
 #define RG_GPIO_BTN_SELECT (-1)
 #define RG_GPIO_BTN_VOLUME_DOWN (-1)
 #define RG_GPIO_BTN_VOLUME_UP (-1)
-/* These are ESP-IDF adc_channel_t values, NOT GPIO numbers. Keep -1 until
- * the physical joystick outputs and board wiring are verified. Proposed map:
- * GPIO1=ADC1_CHANNEL_0, GPIO2=ADC1_CHANNEL_1,
- * GPIO4=ADC1_CHANNEL_3, GPIO5=ADC1_CHANNEL_4.
- */
+/* ADC channel IDs are unassigned until physical joystick wiring is verified. */
 #define RG_ADC_JOYSTICK_LX (-1)
 #define RG_ADC_JOYSTICK_LY (-1)
 #define RG_ADC_JOYSTICK_RX (-1)

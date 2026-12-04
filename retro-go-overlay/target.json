@@ -14,7 +14,7 @@
     "separate microSD SPI module"
   ],
   "touch": {
-    "controller": "XPT2046",
+    "controller": "unidentified",
     "enabled": false
   },
   "input": {
@@ -43,6 +43,6 @@
     "codec": "MAX98357A",
     "interface": "I2S"
   },
-  "gpio": "DISPLAY_ONLY",
+  "gpio": "UNASSIGNED",
   "hardware_flash_allowed": false
 }

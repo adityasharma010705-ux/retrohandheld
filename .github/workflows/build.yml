@@ -97,6 +97,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/ili9488_spi.c retro-go-overlay/idf-project/main/ili9488_spi_espidf.c retro-go-overlay/idf-project/main/test_ili9488_spi_espidf.c -Iretro-go-overlay/idf-project/tests/espidf_stubs -Iretro-go-overlay/idf-project/main -o /tmp/ili9488_spi_espidf_test
           /tmp/ili9488_spi_espidf_test
+      - name: Host-test MAX98357 ESP-IDF I2S adapter lifecycle volume and PCM output
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/max98357_i2s_espidf.c retro-go-overlay/idf-project/main/test_max98357_i2s_espidf.c -Iretro-go-overlay/idf-project/tests/espidf_stubs -Iretro-go-overlay/idf-project/main -o /tmp/max98357_i2s_espidf_test
+          /tmp/max98357_i2s_espidf_test
       - name: Host-test XPT2046 touch protocol and calibration
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/xpt2046_spi.c retro-go-overlay/idf-project/main/test_xpt2046_spi.c -Iretro-go-overlay/idf-project/main -o /tmp/xpt2046_test

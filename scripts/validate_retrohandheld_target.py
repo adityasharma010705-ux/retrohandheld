@@ -15,9 +15,9 @@ assert profile["flash_mb"] == 16 and profile["psram_mb"] == 8
 assert profile["display"]["controller"] == "ILI9488"
 assert profile["display"]["interface"] == "SPI"
 assert profile["display"]["width"] == 480 and profile["display"]["height"] == 320
-assert profile["touch"]["controller"] == "XPT2046"
+assert profile["touch"]["controller"] == "unidentified"
 assert profile["touch"]["enabled"] is False
-assert profile["gpio"] == "DISPLAY_ONLY"
+assert profile["gpio"] == "UNASSIGNED"
 assert profile["hardware_flash_allowed"] is False
 assert profile["input"]["adc_axes"] == 4
 assert profile["audio"]["codec"] == "MAX98357A"
@@ -70,8 +70,6 @@ for namespace in ('"gb"', '"gbc"', '"nes"', '"sms"', '"gg"', '"col"', '"pce"', '
 assert re.search(r"^retro-core\s*,\s*app\s*,\s*factory\s*,\s*0x10000\s*,\s*0xFF0000", partition_table, re.MULTILINE)
 
 # The launcher must reuse the system initialized by the unified boot dispatcher.
-# Guard the source transformation so launcher entry does not trip rg_system_init's
-# already-initialized assertion or lose its event/options/about handlers.
 overlay_script = (ROOT / "scripts/apply_retrohandheld_retro_go_target.py").read_text()
 assert 'app = rg_system_init(32000, &handlers, NULL);' in overlay_script
 assert 'app = rg_system_reinit(32000, &handlers, NULL);' in overlay_script
@@ -151,18 +149,15 @@ assert "rg_storage_init()" in retro_go_storage
 assert "esp_err_t err = rh_sd_card_mount(config);" not in retro_go_storage
 assert "format_if_mount_failed" not in storage_service
 
-# Stage 1 actively initializes only the ILI9488; all later modules stay disabled.
-display_core = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi.c"
-display_adapter = ROOT / "retro-go-overlay/idf-project/main/ili9488_spi_espidf.c"
-app_main = (ROOT / "retro-go-overlay/idf-project/main/app_main.c").read_text()
-assert display_core.exists() and display_adapter.exists()
-assert "run_display_colour_test()" in app_main
-assert "rh_ili9488_spi_adapter_init(&adapter, &config)" in app_main
-assert "rh_ili9488_set_window(&display" in app_main
-assert "rh_ili9488_write_pixels(&display" in app_main
-assert "#include \"xpt2046_spi_espidf.h\"" in app_main
-assert "rh_xpt2046_espidf_attach(&touch_adapter, RG_SCREEN_HOST" in app_main
-assert "rh_xpt2046_read_filtered(&touch_transport, &sample, 3)" in app_main
+# No peripheral test mode is enabled in the checked-in profile. The adapter
+# sources are compile-tested, but they cannot touch GPIO until wiring is approved.
+assert "#define RH_DISPLAY_TEST_ONLY 0" in target_config
+assert "#define RH_TOUCH_TEST_ONLY 0" in target_config
+assert "#define RH_TOUCH_ONLY_TEST 0" in target_config
+assert "run_display_colour_test()" in app_main_source
+assert "rh_ili9488_spi_adapter_init(&adapter, &config)" in app_main_source
+assert "rh_ili9488_set_window(&display" in app_main_source
+assert "rh_ili9488_write_pixels(&display" in app_main_source
 assert "RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
 
-print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Compile-only profile; all GPIOs unassigned, display and touch diagnostics disabled, all peripherals electrically inactive. Hardware validation and release flashing remain pending.")
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Compile-only profile; all GPIOs unassigned, touch controller unidentified and disabled, hardware diagnostics disabled. Hardware validation and release flashing remain pending.")

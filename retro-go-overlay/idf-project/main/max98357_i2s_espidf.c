@@ -1,5 +1,6 @@
 #include "max98357_i2s_espidf.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include "input_mapper.h"

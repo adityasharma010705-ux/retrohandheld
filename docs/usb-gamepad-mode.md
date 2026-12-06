@@ -8,9 +8,10 @@ Allow the RetroHandheld ESP32-S3 to act as a standard wired USB HID gamepad for 
 
 ## Hardware constraints
 
-- Use the ESP32-S3 native USB device peripheral and a USB data-capable cable.
-- Preserve native USB D- (GPIO19) and D+ (GPIO20); never allocate these pins to buttons, display, storage, or audio.
-- Confirm which physical connector on the exact ESP32-S3 carrier is wired to native USB OTG. A USB-to-UART bridge connector cannot provide native HID device mode.
+- Use the **built-in USB connector on the ESP32-S3 N16R8 development board** with a USB data cable; do not add a separate USB socket or jumper wires for D+/D-.
+- The connector used for HID must be the board's native ESP32-S3 USB data port, routed to GPIO19 (D-) and GPIO20 (D+). Some carrier boards have both a native USB port and a USB-to-UART port; the latter is not the HID port. Confirm the connector against the exact carrier-board markings/schematic before relying on it.
+- Keep GPIO19 and GPIO20 reserved for USB; never allocate them to buttons, display, storage, or audio.
+- ESP32-S3 USB Serial/JTAG and USB-OTG/TinyUSB share the internal PHY. The firmware build must select a compatible USB configuration; do not assume the existing USB serial console can remain active unchanged while TinyUSB HID owns the port.
 - Host must support USB HID game controllers; Android additionally needs USB-OTG host capability.
 - Do not assume the console can be USB-host and USB-device simultaneously on one connector.
 

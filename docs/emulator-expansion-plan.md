@@ -1,0 +1,80 @@
+# Emulator Expansion Plan — RetroHandheld (ESP32-S3 N16R8)
+
+This document records the request to include the broadest practical set of emulator cores on the RetroHandheld. It is a compatibility roadmap, not a claim that every listed core is already integrated or tested.
+
+## Hardware limits and policy
+
+- Target: ESP32-S3, 16 MB flash, 8 MB PSRAM, 480x320 ILI9488 SPI display, microSD storage.
+- Prefer cores with a realistic chance of stable frame pacing and usable audio on this target.
+- Keep optional cores selectable at build time. Do not force every core into one firmware image if flash, RAM, or build dependencies make that unsafe.
+- Store ROMs and game data on microSD; firmware/core code remains in flash.
+- Do not advertise a system as supported until it builds for this exact target and representative games pass video, audio, controls, save/load, and long-run tests.
+- Do not overclock the ESP32-S3 as a substitute for optimization.
+
+## Tier 1 — Existing Retro-Go family to retain and validate
+
+| System | Status in this project | Notes |
+|---|---|---|
+| Nintendo Entertainment System (NES) | Existing core in project scaffold | Validate broad game compatibility and audio |
+| Game Boy (GB) | Existing core in project scaffold | Strong target |
+| Game Boy Color (GBC) | Existing core in project scaffold | Strong target |
+| Super Nintendo (SNES) | Existing core in project scaffold | Per-game performance testing; demanding games may slow down |
+| Game & Watch | Existing core in project scaffold | Lightweight |
+| Sega SG-1000 | Existing Retro-Go family | Validate port/build integration |
+| Sega Master System | Existing Retro-Go family | Validate port/build integration |
+| Sega Game Gear | Existing Retro-Go family | Validate port/build integration |
+| Sega Genesis / Mega Drive | Existing Retro-Go family | Performance varies; validate audio/video |
+| ColecoVision | Existing Retro-Go family | Validate port/build integration |
+| NEC PC Engine / TurboGrafx-16 | Existing Retro-Go family | Validate port/build integration |
+| Atari Lynx | Existing Retro-Go family | Validate port/build integration |
+
+## Tier 2 — Additional low/medium-complexity candidates to investigate
+
+These are candidates, not yet integrated or guaranteed to run well:
+
+- Atari 2600
+- Atari 7800
+- Atari 5200 (likely with compatibility/BIOS limitations)
+- Neo Geo Pocket and Neo Geo Pocket Color
+- WonderSwan and WonderSwan Color (color titles may be slower)
+- MSX / MSX2 (may require user-supplied BIOS files)
+- Commodore 64 (disk-drive and multi-load limitations may apply)
+- Additional Game Boy / NES core alternatives only if they improve compatibility or performance.
+
+## Tier 3 — Arcade and game-engine ports (not conventional console emulators)
+
+Investigate as separate optional apps/ports, with a small tested game list:
+
+- MAME 0.37-era 8-bit arcade subset; not full modern MAME.
+- DOOM engine (use legally obtained game data or free data such as Freedoom).
+- Wolfenstein 3D and similar lightweight ports, subject to memory and performance tests.
+- Other lightweight open-source game ports only after separate feasibility review.
+
+## Explicit exclusions for this hardware target
+
+Do not promise or add these as supported without a proven ESP32-S3 implementation and measured performance:
+
+- Nintendo DS (including Pokémon Platinum)
+- PlayStation / PS1
+- Nintendo 64
+- PSP
+- Sega Saturn / Dreamcast
+- GameCube / Wii
+- Modern arcade systems or full MAME catalog
+
+These systems generally exceed the practical CPU, memory, graphics, or software-port budget of this ESP32-S3 handheld.
+
+## Build and validation sequence
+
+1. Preserve the current known-good hardware tests: SD initialize/read/write, display, touch.
+2. Finish the exact target GPIO map and hardware bring-up before enabling the complete firmware.
+3. Build Tier 1 cores first; keep each optional app/core independently selectable where possible.
+4. Test one legally obtained homebrew or public-domain title per system first.
+5. Record per-game average/minimum frame rate, audio glitches, input latency, save-state behavior, and stability after 30 minutes.
+6. Add Tier 2 candidates one at a time only if they do not destabilize Tier 1.
+7. Add arcade/game ports as separate optional apps, not as promises of complete platform compatibility.
+8. Publish a tested compatibility list; label experimental systems clearly.
+
+## Current implementation status
+
+This file is a roadmap/specification only. It does not itself add emulator source code, change partition sizes, create binaries, or make the firmware flash-ready. The project's target configuration currently keeps hardware GPIO assignments unassigned and hardware flashing disabled until bring-up is complete.

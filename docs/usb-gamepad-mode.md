@@ -1,0 +1,61 @@
+# Wired USB HID gamepad mode
+
+**Status: planned specification — not yet implemented or hardware-tested.**
+
+## Goal
+
+Allow the RetroHandheld ESP32-S3 to act as a standard wired USB HID gamepad for a host PC or USB-OTG Android device. Bluetooth is out of scope.
+
+## Hardware constraints
+
+- Use the ESP32-S3 native USB device peripheral and a USB data-capable cable.
+- Preserve native USB D- (GPIO19) and D+ (GPIO20); never allocate these pins to buttons, display, storage, or audio.
+- Confirm which physical connector on the exact ESP32-S3 carrier is wired to native USB OTG. A USB-to-UART bridge connector cannot provide native HID device mode.
+- Host must support USB HID game controllers; Android additionally needs USB-OTG host capability.
+- Do not assume the console can be USB-host and USB-device simultaneously on one connector.
+
+## User flow
+
+1. Dashboard offers **USB Gamepad Mode**.
+2. User selects it; firmware exits any running emulator cleanly and switches to the USB HID application.
+3. Device enumerates as a USB HID gamepad.
+4. A local controller-test screen shows button and axis states.
+5. User exits the mode from the handheld UI, or safely disconnects and reboots to return to console mode.
+
+## HID report mapping
+
+| Handheld input | HID control |
+|---|---|
+| D-pad UP/DOWN/LEFT/RIGHT | Hat switch |
+| A, B, X, Y | Four face buttons |
+| L1, R1 | Buttons 5 and 6 |
+| L2, R2 | Analog triggers, 0–255 |
+| START, SELECT | Start and Back buttons |
+| L3, R3 | Stick-click buttons |
+| Left joystick X/Y | X/Y axes |
+| Right joystick X/Y | Rx/Ry axes |
+
+The exact HID report descriptor and button numbering must be fixed in code and documented for the host. Trigger type and hat-switch neutral encoding must be validated with Windows, Linux and Android.
+
+## Firmware architecture
+
+- Keep the console launcher/emulator runtime separate from the USB gamepad application.
+- Reuse the existing input abstraction so joystick inversion, ADC calibration, button debounce and dead-zone handling are consistent.
+- Add a USB-mode state machine: CONSOLE -> EXIT_EMULATOR -> USB_HID_INIT -> USB_HID_ACTIVE -> USB_HID_STOP -> CONSOLE_RESTART.
+- Do not start TinyUSB/HID until the USB device stack, ESP-IDF version, board USB configuration and existing console USB/serial use are inspected.
+- If the selected Retro-Go/ESP-IDF build does not expose a safe native USB device path, add a separately built ESP-IDF component/application rather than mixing Arduino-only USBHIDGamepad APIs into the current IDF target.
+- Provide an explicit exit/restart path; unplugging the cable must not leave the console in a half-initialised USB state.
+- Avoid advertising composite USB storage or serial functions until descriptor coexistence is deliberately implemented and tested.
+
+## Validation before release
+
+- [ ] Confirm exact ESP32-S3 board connector is native USB OTG, not USB-UART.
+- [ ] Confirm the project ESP-IDF version and TinyUSB configuration/dependency.
+- [ ] Compile the USB HID application in CI.
+- [ ] Verify enumeration and report descriptor on Windows and Linux.
+- [ ] Verify Android USB-OTG recognition on a compatible phone/tablet.
+- [ ] Verify every button, both sticks, trigger ranges, hat directions and neutral state.
+- [ ] Verify disconnect/reconnect, repeated mode entry/exit and no interference with normal console boot.
+- [ ] Confirm native USB D+/D- remain dedicated and no GPIO pin-map collision exists.
+
+A successful compile is not proof of physical USB enumeration. Do not call this feature ready or flash-ready until host-device testing is completed.

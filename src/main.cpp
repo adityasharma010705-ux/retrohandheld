@@ -6,7 +6,7 @@ TFT_eSPI tft;
 
 static bool displayPinMapConfigured() {
   return TFT_CS_PIN >= 0 && TFT_DC_PIN >= 0 && TFT_RST_PIN >= 0 &&
-         SD_SCK_PIN >= 0 && SD_MOSI_PIN >= 0;
+         TFT_SCK_PIN >= 0 && TFT_MOSI_PIN >= 0;
 }
 
 static void drawDashboard() {
@@ -62,7 +62,7 @@ static void drawDashboard() {
 
   tft.drawFastHLine(10, h - 25, w - 20, 0x39E7);
   tft.setTextColor(muted, bg);
-  tft.drawString("DISPLAY PREVIEW  |  INPUT NOT CONFIGURED", 12, h - 18, 1);
+  tft.drawString("DISPLAY PREVIEW | INPUT NOT CONFIGURED", 12, h - 18, 1);
 }
 
 void setup() {
@@ -70,17 +70,17 @@ void setup() {
   delay(250);
   Serial.println("\\nRetroHandheld display dashboard");
 
-  // Keep the display test isolated: no SD, touch, expander, ADC or audio
-  // peripherals are started in this display-only stage.
+  // Display-only stage: SD, touch, expanders, joysticks and audio are not
+  // initialized. TFT SDO stays disconnected.
   if (!displayPinMapConfigured()) {
-    Serial.println("Display GPIO map is unset. Review include/pinmap.h; TFT not initialized.");
+    Serial.println("Display GPIO map is unset; TFT not initialized.");
     return;
   }
 
   tft.init();
   tft.setRotation(1);
   drawDashboard();
-  Serial.println("Dashboard drawn. This is a display test, not the game firmware.");
+  Serial.println("Dashboard drawn. Display preview only; not game firmware.");
 }
 
 void loop() {

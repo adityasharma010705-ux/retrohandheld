@@ -18,7 +18,10 @@
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
 
-/* Hardware bring-up is blocked until the exact module and wiring are verified. */
+/* Hardware bring-up remains blocked until every module is physically verified. */
+/* User-selected external SD SPI wiring: SCK=38, MOSI=40, MISO=39, CS=21.
+ * Keep hardware activation disabled until the SD module and carrier pins are
+ * inspected together with the remaining peripherals. */
 #define RH_DISPLAY_TEST_ONLY 0
 #define RH_HARDWARE_WIRING_CONFIRMED 0
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
@@ -42,10 +45,10 @@
 #define RG_TOUCH_INVERT_X 0
 #define RG_TOUCH_INVERT_Y 0
 #define RG_GPIO_LCD_BCKL (-1)
-#define RG_GPIO_SDSPI_MISO (-1)
-#define RG_GPIO_SDSPI_MOSI (-1)
-#define RG_GPIO_SDSPI_CLK (-1)
-#define RG_GPIO_SDSPI_CS (-1)
+#define RG_GPIO_SDSPI_MISO 39
+#define RG_GPIO_SDSPI_MOSI 40
+#define RG_GPIO_SDSPI_CLK 38
+#define RG_GPIO_SDSPI_CS 21
 /* Individual active-low button signals; all switch grounds join common GND. */
 /* PCF8574T I2C bus and addresses; GPIOs stay unassigned until wiring is verified. */
 #define RG_GPIO_PCF8574_SDA (-1)

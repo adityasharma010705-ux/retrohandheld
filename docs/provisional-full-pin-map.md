@@ -2,6 +2,13 @@
 
 **Status: proposed only — not enabled in firmware.** This map consolidates the current project wiring plan against the published YD-ESP32-S3 header pinout. It is not confirmation of the user's individual board revision, display breakout wiring, or SD-module electrical design. Keep every target GPIO macro at `-1` and `RH_HARDWARE_WIRING_CONFIRMED=0` until the physical assembly is inspected and the JTAG trade-off is accepted.
 
+## Board photo review
+
+- [x] Board marking visibly identifies an ESP32-S3-N16R8 module on a dual-USB development board.
+- [x] Candidate GPIO labels used below (including 1, 2, 4–18, 21, and 38–40) are visible on the supplied board photo.
+- [ ] Confirm the board manufacturer/revision or schematic; the photo alone cannot establish internal routing or electrical characteristics.
+- [ ] Confirm GPIO38 is usable as a normal GPIO on this exact carrier and accept loss of external JTAG access on GPIO39/40 for SD SPI.
+
 ## Candidate signal map
 
 | Peripheral | Signal | Candidate ESP32-S3 pin | Notes |

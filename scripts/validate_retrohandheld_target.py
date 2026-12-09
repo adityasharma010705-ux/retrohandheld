@@ -121,14 +121,36 @@ hardware_gpio_macros = (
     "RG_GPIO_SND_I2S_BCK", "RG_GPIO_SND_I2S_WS",
     "RG_GPIO_SND_I2S_DATA",
 )
-assert "#define RH_DISPLAY_TEST_ONLY 0" in target_config
-assert "#define RH_TOUCH_TEST_ONLY 0" in target_config
+assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
+assert "#define RH_TOUCH_TEST_ONLY 1" in target_config
 assert "#define RH_TOUCH_ONLY_TEST 0" in target_config
-assert "#define RG_GPIO_TOUCH_CS (-1)" in target_config
-for macro in hardware_gpio_macros + ("RG_GPIO_TOUCH_CS",):
-    assert re.search(rf"^#define\s+{macro}\s+\(-1\)", target_config, re.MULTILINE), (
-        f"All peripheral GPIOs must remain unassigned: {macro}"
+assert "#define RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
+# Stage-1 diagnostic may initialize only the explicitly mapped TFT and touch
+# signals. SD pins are documented but remain unused because app_main enters
+# the diagnostic branch before the Retro-Go storage/runtime path.
+allowed_diagnostic_pins = {
+    "RG_GPIO_LCD_MISO": "13", "RG_GPIO_LCD_MOSI": "11",
+    "RG_GPIO_LCD_CLK": "12", "RG_GPIO_LCD_CS": "10",
+    "RG_GPIO_LCD_DC": "9", "RG_GPIO_LCD_RST": "8",
+    "RG_GPIO_TOUCH_CS": "7",
+}
+for macro, value in allowed_diagnostic_pins.items():
+    assert re.search(rf"^#define\s+{macro}\s+{re.escape(value)}(?:\s|$)", target_config, re.MULTILINE), (
+        f"Stage-1 diagnostic pin mismatch: {macro} must be {value}"
     )
+for macro in hardware_gpio_macros:
+    if macro in allowed_diagnostic_pins:
+        continue
+    if macro in ("RG_GPIO_SDSPI_MISO", "RG_GPIO_SDSPI_MOSI", "RG_GPIO_SDSPI_CLK", "RG_GPIO_SDSPI_CS"):
+        continue  # retained for the later SD bring-up stage; not initialized now
+    assert re.search(rf"^#define\s+{macro}\s+\(-1\)", target_config, re.MULTILINE), (
+        f"Non-diagnostic peripheral must remain disabled: {macro}"
+    )
+assert all(re.search(rf"^#define\s+{macro}\s+{value}(?:\s|$)", target_config, re.MULTILINE)
+           for macro, value in {
+               "RG_GPIO_SDSPI_MISO": "39", "RG_GPIO_SDSPI_MOSI": "40",
+               "RG_GPIO_SDSPI_CLK": "38", "RG_GPIO_SDSPI_CS": "21",
+           }.items())
 
 assert "#define RG_PCF8574_ADDR_1 0x20" in target_config
 assert "#define RG_PCF8574_ADDR_2 0x21" in target_config
@@ -149,15 +171,16 @@ assert "rg_storage_init()" in retro_go_storage
 assert "esp_err_t err = rh_sd_card_mount(config);" not in retro_go_storage
 assert "format_if_mount_failed" not in storage_service
 
-# No peripheral test mode is enabled in the checked-in profile. The adapter
-# sources are compile-tested, but they cannot touch GPIO until wiring is approved.
-assert "#define RH_DISPLAY_TEST_ONLY 0" in target_config
-assert "#define RH_TOUCH_TEST_ONLY 0" in target_config
+# Only the staged TFT + XPT2046 diagnostic is enabled. It must take precedence
+# over the full console runtime, leaving SD, controls, joysticks and audio idle.
+assert "#define RH_DISPLAY_TEST_ONLY 1" in target_config
+assert "#define RH_TOUCH_TEST_ONLY 1" in target_config
 assert "#define RH_TOUCH_ONLY_TEST 0" in target_config
+assert app_main_source.index("#elif defined(RETRO_GO) && RH_DISPLAY_TEST_ONLY") < app_main_source.index("#elif defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED")
 assert "run_display_colour_test()" in app_main_source
 assert "rh_ili9488_spi_adapter_init(&adapter, &config)" in app_main_source
 assert "rh_ili9488_set_window(&display" in app_main_source
 assert "rh_ili9488_write_pixels(&display" in app_main_source
 assert "RH_HARDWARE_WIRING_CONFIRMED 0" in target_config
 
-print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Compile-only profile; all GPIOs unassigned, touch controller unidentified and disabled, hardware diagnostics disabled. Hardware validation and release flashing remain pending.")
+print("Target validated: ESP32-S3 N16R8 / ILI9488 480x320. Stage-1 TFT + XPT2046 diagnostics only; SD, controls, joysticks, audio and full runtime remain disabled. Hardware validation and release flashing remain pending.")

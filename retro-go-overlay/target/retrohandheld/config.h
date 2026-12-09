@@ -18,25 +18,23 @@
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
 
-/* Hardware bring-up remains blocked until every module is physically verified. */
-/* User-selected external SD SPI wiring: SCK=38, MOSI=40, MISO=39, CS=21.
- * Keep hardware activation disabled until the SD module and carrier pins are
- * inspected together with the remaining peripherals. */
-#define RH_DISPLAY_TEST_ONLY 0
+/* Stage 1: display + XPT2046 touch diagnostic only.
+ * Full console runtime, SD, controls, joysticks and audio remain disabled. */
+#define RH_DISPLAY_TEST_ONLY 1
 #define RH_HARDWARE_WIRING_CONFIRMED 0
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
-#define RG_GPIO_LCD_MISO (-1)
-#define RG_GPIO_LCD_MOSI (-1)
-#define RG_GPIO_LCD_CLK (-1)
-#define RG_GPIO_LCD_CS (-1)
-#define RG_GPIO_LCD_DC (-1)
-#define RG_GPIO_LCD_RST (-1)
-#define RH_TOUCH_TEST_ONLY 0 /* controller intentionally disabled pending identification */
+#define RG_GPIO_LCD_MISO 13 /* XPT2046 T_DO; leave TFT SDO disconnected */
+#define RG_GPIO_LCD_MOSI 11
+#define RG_GPIO_LCD_CLK 12
+#define RG_GPIO_LCD_CS 10
+#define RG_GPIO_LCD_DC 9
+#define RG_GPIO_LCD_RST 8
+#define RH_TOUCH_TEST_ONLY 1
 #define RH_TOUCH_ONLY_TEST 0
-#define RG_GPIO_TOUCH_CS (-1)
+#define RG_GPIO_TOUCH_CS 7
 #define RG_TOUCH_CLOCK_HZ 1000000
-/* Placeholder full-range calibration; tune these values from the real panel. */
+/* Initial full-range calibration; raw readings will be used to tune later. */
 #define RG_TOUCH_RAW_X_MIN 0
 #define RG_TOUCH_RAW_X_MAX 4095
 #define RG_TOUCH_RAW_Y_MIN 0
@@ -45,12 +43,12 @@
 #define RG_TOUCH_INVERT_X 0
 #define RG_TOUCH_INVERT_Y 0
 #define RG_GPIO_LCD_BCKL (-1)
+
+/* SD wiring retained in config but not initialized during Stage 1. */
 #define RG_GPIO_SDSPI_MISO 39
 #define RG_GPIO_SDSPI_MOSI 40
 #define RG_GPIO_SDSPI_CLK 38
 #define RG_GPIO_SDSPI_CS 21
-/* Individual active-low button signals; all switch grounds join common GND. */
-/* PCF8574T I2C bus and addresses; GPIOs stay unassigned until wiring is verified. */
 #define RG_GPIO_PCF8574_SDA (-1)
 #define RG_GPIO_PCF8574_SCL (-1)
 #define RG_PCF8574_I2C_PORT I2C_NUM_0
@@ -75,7 +73,6 @@
 #define RG_GPIO_BTN_SELECT (-1)
 #define RG_GPIO_BTN_VOLUME_DOWN (-1)
 #define RG_GPIO_BTN_VOLUME_UP (-1)
-/* ADC channel IDs are unassigned until physical joystick wiring is verified. */
 #define RG_ADC_JOYSTICK_LX (-1)
 #define RG_ADC_JOYSTICK_LY (-1)
 #define RG_ADC_JOYSTICK_RX (-1)

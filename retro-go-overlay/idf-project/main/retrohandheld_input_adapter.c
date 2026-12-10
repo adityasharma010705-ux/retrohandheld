@@ -56,59 +56,9 @@ static uint32_t touch_read_buttons(void)
 }
 
 static rh_pcf8574_t s_expander1, s_expander2;
-static gpio_num_t s_volume_pins[2] = { (gpio_num_t)-1, (gpio_num_t)-1 };
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
 static int s_ready;
-static uint32_t s_volume_candidate;
-static uint32_t s_volume_stable;
-static uint8_t s_volume_candidate_samples;
 
-static void reset_volume_gpio(void)
-{
-    for (size_t i = 0; i < 2; ++i) {
-        if (s_volume_pins[i] >= 0 && s_volume_pins[i] < GPIO_NUM_MAX)
-            (void)gpio_reset_pin(s_volume_pins[i]);
-        s_volume_pins[i] = (gpio_num_t)-1;
-    }
-}
-
-static void handle_volume_button_edges(uint32_t buttons)
-{
-    const uint32_t volume_mask = RH_BUTTON_VOLUME_DOWN | RH_BUTTON_VOLUME_UP;
-    const uint32_t sampled = buttons & volume_mask;
-
-    /* Require three matching 10 ms polls before accepting a volume transition.
-     * The other controller keys use Retro-Go's normal input debounce loop. */
-    if (sampled != s_volume_candidate) {
-        s_volume_candidate = sampled;
-        s_volume_candidate_samples = 1;
-        return;
-    }
-    if (s_volume_candidate_samples < 3)
-        ++s_volume_candidate_samples;
-    if (s_volume_candidate_samples < 3 || sampled == s_volume_stable)
-        return;
-
-    const uint32_t pressed_edges = sampled & ~s_volume_stable;
-    s_volume_stable = sampled;
-
-    /* rg_input's standard key enum has only 14 entries. Handle the two
-     * extra volume controls here, after direct-button polling and before
-     * the regular Retro-Go input debounce path. */
-    if (!pressed_edges || !rg_audio_get_driver())
-        return;
-
-    if ((pressed_edges & volume_mask) == volume_mask)
-        return; /* Simultaneous volume presses cancel each other. */
-
-    int volume = rg_audio_get_volume();
-    if (pressed_edges & RH_BUTTON_VOLUME_UP)
-        volume += 5;
-    else if (pressed_edges & RH_BUTTON_VOLUME_DOWN)
-        volume -= 5;
-
-    rg_audio_set_volume(volume); /* Retro-Go clamps and persists 0..100%. */
-}
 #endif
 
 void rh_retrohandheld_input_init(void)
@@ -116,58 +66,31 @@ void rh_retrohandheld_input_init(void)
 #if RH_HARDWARE_WIRING_CONFIRMED
     if (s_ready)
         return; /* Prevent a second init from clobbering live driver handles. */
-    s_volume_pins[0] = RG_GPIO_BTN_VOLUME_DOWN;
-    s_volume_pins[1] = RG_GPIO_BTN_VOLUME_UP;
     const adc_channel_t channels[4] = {
         RG_ADC_JOYSTICK_LX, RG_ADC_JOYSTICK_LY,
         RG_ADC_JOYSTICK_RX, RG_ADC_JOYSTICK_RY
     };
 
     s_ready = 0;
-    s_volume_candidate = 0;
-    s_volume_stable = 0;
-    s_volume_candidate_samples = 0;
-    if (s_volume_pins[0] < 0 || s_volume_pins[1] < 0 ||
-        s_volume_pins[0] >= GPIO_NUM_MAX || s_volume_pins[1] >= GPIO_NUM_MAX ||
-        s_volume_pins[0] == s_volume_pins[1] ||
-        RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0 ||
+    if (RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0 ||
         RG_GPIO_PCF8574_SDA >= GPIO_NUM_MAX ||
         RG_GPIO_PCF8574_SCL >= GPIO_NUM_MAX ||
         RG_GPIO_PCF8574_SDA == RG_GPIO_PCF8574_SCL ||
-        s_volume_pins[0] == RG_GPIO_PCF8574_SDA ||
-        s_volume_pins[0] == RG_GPIO_PCF8574_SCL ||
-        s_volume_pins[1] == RG_GPIO_PCF8574_SDA ||
-        s_volume_pins[1] == RG_GPIO_PCF8574_SCL ||
         RG_PCF8574_ADDR_1 == RG_PCF8574_ADDR_2 ||
         RG_PCF8574_ADDR_1 < 0x20 || RG_PCF8574_ADDR_1 > 0x27 ||
         RG_PCF8574_ADDR_2 < 0x20 || RG_PCF8574_ADDR_2 > 0x27)
         return;
 
-    const gpio_config_t volume_cfg = {
-        .pin_bit_mask = (UINT64_C(1) << (unsigned)s_volume_pins[0]) |
-                        (UINT64_C(1) << (unsigned)s_volume_pins[1]),
-        .mode = GPIO_MODE_INPUT,
-        .pull_up_en = GPIO_PULLUP_ENABLE,
-        .pull_down_en = GPIO_PULLDOWN_DISABLE,
-        .intr_type = GPIO_INTR_DISABLE
-    };
-    if (gpio_config(&volume_cfg) != ESP_OK) {
-        reset_volume_gpio();
-        return;
-    }
-
     if (rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) != 0) {
-        reset_volume_gpio();
         return;
     }
     if (rh_pcf8574_init(&s_expander2, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) != 0) {
         rh_pcf8574_deinit(&s_expander1);
-        reset_volume_gpio();
-        return;
+            return;
     }
     if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK) {
         rh_pcf8574_deinit(&s_expander1);
@@ -194,9 +117,6 @@ void rh_retrohandheld_input_deinit(void)
             s_touch_ready = 0;
     }
     s_ready = 0;
-    s_volume_candidate = 0;
-    s_volume_stable = 0;
-    s_volume_candidate_samples = 0;
 #endif
 }
 
@@ -215,12 +135,6 @@ uint32_t rh_retrohandheld_input_read(void)
     const int expander2_ok = rh_pcf8574_read(&s_expander2, &levels2) == 0;
     buttons |= rh_pcf8574_samples_to_buttons(
         levels1, expander1_ok, levels2, expander2_ok);
-    if (gpio_get_level(s_volume_pins[0]) == 0)
-        buttons |= RH_BUTTON_VOLUME_DOWN;
-    if (gpio_get_level(s_volume_pins[1]) == 0)
-        buttons |= RH_BUTTON_VOLUME_UP;
-
-    handle_volume_button_edges(buttons);
     buttons |= touch_read_buttons();
 
     rh_joystick_adc_reading_t reading;

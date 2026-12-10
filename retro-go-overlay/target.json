@@ -15,7 +15,7 @@
   ],
   "touch": {
     "controller": "XPT2046",
-    "enabled": true
+    "enabled": false
   },
   "input": {
     "analog_joysticks": 2,
@@ -43,6 +43,7 @@
     "codec": "MAX98357A",
     "interface": "I2S"
   },
-  "gpio": "USER_SELECTED_PROFILE_ENABLED_UNVERIFIED",
-  "hardware_flash_allowed": false
+  "gpio": "UNASSIGNED",
+  "hardware_flash_allowed": false,
+  "hardware_status": "COMPILE_VALIDATION_ONLY"
 }

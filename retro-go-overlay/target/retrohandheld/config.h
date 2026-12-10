@@ -18,10 +18,10 @@
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
 
-/* Stage 1: display + XPT2046 touch diagnostic only.
- * Full console runtime, SD, controls, joysticks and audio remain disabled. */
-#define RH_DISPLAY_TEST_ONLY 1
-#define RH_HARDWARE_WIRING_CONFIRMED 0
+/* Full RetroHandheld runtime enabled for the user-selected wiring profile.
+ * First boot should still be observed for peripheral-init errors. */
+#define RH_DISPLAY_TEST_ONLY 0
+#define RH_HARDWARE_WIRING_CONFIRMED 1
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
 #define RG_GPIO_LCD_MISO 13 /* XPT2046 T_DO; leave TFT SDO disconnected */

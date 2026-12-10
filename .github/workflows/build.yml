@@ -203,7 +203,7 @@ jobs:
           PY
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Build RetroHandheld custom Retro-Go target (selected hardware profile enabled)
+      - name: Build RetroHandheld custom Retro-Go target (hardware disabled; GPIOs unassigned)
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh
@@ -227,16 +227,16 @@ jobs:
           {
             echo "target=RG_TARGET_RETROHANDHELD"
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
-            echo "hardware_wiring_confirmed=true"
+            echo "hardware_wiring_confirmed=false"
             echo "display_test_only=false"
             echo "touch_only_test=false"
             echo "touch_test_only=false"
-            echo "all_peripheral_gpio_assignments=selected-profile-enabled"
-            echo "display_controller=ILI9488; SPI2; GPIO12/11/13/10/9/8"
-            echo "touch_controller=XPT2046; SPI2; CS=GPIO7"
-            echo "other_peripherals_enabled=true; SD, dual-PCF8574T, dual-joystick ADC, MAX98357A I2S"
-            echo "flash_policy=firmware-image-built; physical first-boot validation still required"
-            echo "artifact_status=integrated-runtime firmware; physical hardware behavior not yet validated"
+            echo "all_peripheral_gpio_assignments=unassigned"
+            echo "display_controller=ILI9488; SPI2; GPIOs unassigned"
+            echo "touch_controller=identified in prior user report; runtime disabled; GPIOs unassigned"
+            echo "other_peripherals_enabled=false; SD, dual-PCF8574T, dual-joystick ADC, MAX98357A I2S remain gated"
+            echo "flash_policy=no hardware flashing; build is compile validation only"
+            echo "artifact_status=hardware-disabled compile-validation image; not flash-ready"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
             echo "application_sha256:"
             sha256sum build/retrohandheld.bin

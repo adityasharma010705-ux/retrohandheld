@@ -11,10 +11,10 @@
     "rotation": "unconfirmed"
   },
   "storage": [
-    "separate microSD SPI module"
+    "microSD card interface on display module, SPI"
   ],
   "touch": {
-    "controller": "unidentified",
+    "controller": "XPT2046",
     "enabled": false
   },
   "input": {
@@ -43,6 +43,6 @@
     "codec": "MAX98357A",
     "interface": "I2S"
   },
-  "gpio": "UNASSIGNED",
+  "gpio": "USER_SELECTED_PROFILE_GATED",
   "hardware_flash_allowed": false
 }

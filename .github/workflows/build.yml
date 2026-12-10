@@ -146,7 +146,7 @@ jobs:
                   raise SystemExit("Pinned Retro-Go checkout is missing GPL license file COPYING")
               print("Verified pinned Retro-Go source commit and COPYING license file.")
           PY
-      - name: Build diagnostic firmware
+      - name: Build PlatformIO diagnostic target
         run: pio run
       - name: Create build manifest
         run: |
@@ -158,10 +158,10 @@ jobs:
             echo "artifact_sha256:"
             sha256sum .pio/build/esp32s3/*.bin
           } > .pio/build/esp32s3/build-manifest.txt
-      - name: Upload diagnostic build output
+      - name: Upload PlatformIO diagnostic build output
         uses: actions/upload-artifact@v4
         with:
-          name: esp32s3-diagnostic-build
+          name: esp32s3-platformio-diagnostic
           path: |
             .pio/build/esp32s3/*.bin
             .pio/build/esp32s3/build-manifest.txt
@@ -203,7 +203,7 @@ jobs:
           PY
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Build RetroHandheld custom Retro-Go target (all GPIOs unassigned; hardware diagnostics disabled)
+      - name: Build RetroHandheld custom Retro-Go target (selected hardware profile enabled)
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh
@@ -221,22 +221,22 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
-      - name: Create hardware-disabled compile manifest
+      - name: Create enabled-runtime firmware manifest
         working-directory: retro-go-overlay/idf-project
         run: |
           {
             echo "target=RG_TARGET_RETROHANDHELD"
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
-            echo "hardware_wiring_confirmed=false"
+            echo "hardware_wiring_confirmed=true"
             echo "display_test_only=false"
             echo "touch_only_test=false"
             echo "touch_test_only=false"
-            echo "all_peripheral_gpio_assignments=unassigned"
-            echo "display_controller=ILI9488; compile-only; no GPIO configured"
-            echo "touch_controller=disabled_pending_module_identification"
-            echo "other_peripherals_enabled=false"
-            echo "flash_policy=NOT_FLASH_READY; compile validation artifact only; do not flash"
-            echo "artifact_status=compile-only custom target; no hardware initialization or validation"
+            echo "all_peripheral_gpio_assignments=selected-profile-enabled"
+            echo "display_controller=ILI9488; SPI2; GPIO12/11/13/10/9/8"
+            echo "touch_controller=XPT2046; SPI2; CS=GPIO7"
+            echo "other_peripherals_enabled=true; SD, dual-PCF8574T, dual-joystick ADC, MAX98357A I2S"
+            echo "flash_policy=firmware-image-built; physical first-boot validation still required"
+            echo "artifact_status=integrated-runtime firmware; physical hardware behavior not yet validated"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
             echo "application_sha256:"
             sha256sum build/retrohandheld.bin
@@ -244,7 +244,7 @@ jobs:
       - name: Upload custom target compile artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: retrohandheld-custom-target-compile-only
+          name: retrohandheld-enabled-runtime-firmware
           path: |
             retro-go-overlay/idf-project/build/retrohandheld.bin
             retro-go-overlay/idf-project/build/retrohandheld-custom-target-manifest.txt

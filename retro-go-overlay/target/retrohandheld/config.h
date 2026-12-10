@@ -1,7 +1,7 @@
 #pragma once
 #include "driver/spi_master.h"
 #include "driver/sdspi_host.h"
-#define RG_TARGET_NAME "RETROHANDHELD-ESP32-S3-CI"
+#define RG_TARGET_NAME "RETROHANDHELD-ESP32-S3-N16R8"
 #define RG_SCREEN_DRIVER 2
 #define RG_SCREEN_HOST SPI2_HOST
 #define RG_SCREEN_SPEED SPI_MASTER_FREQ_40M
@@ -44,13 +44,13 @@
 #define RG_TOUCH_INVERT_Y 0
 #define RG_GPIO_LCD_BCKL (-1)
 
-/* SD wiring retained in config but not initialized during Stage 1. */
+/* User-selected SD/I2C/joystick/audio pin profile. Runtime stays gated. */
 #define RG_GPIO_SDSPI_MISO 39
 #define RG_GPIO_SDSPI_MOSI 40
 #define RG_GPIO_SDSPI_CLK 38
-#define RG_GPIO_SDSPI_CS 21
-#define RG_GPIO_PCF8574_SDA (-1)
-#define RG_GPIO_PCF8574_SCL (-1)
+#define RG_GPIO_SDSPI_CS 41
+#define RG_GPIO_PCF8574_SDA 6
+#define RG_GPIO_PCF8574_SCL 21
 #define RG_PCF8574_I2C_PORT I2C_NUM_0
 #define RG_PCF8574_CLOCK_HZ 100000
 #define RG_PCF8574_ADDR_1 0x20
@@ -73,10 +73,10 @@
 #define RG_GPIO_BTN_SELECT (-1)
 #define RG_GPIO_BTN_VOLUME_DOWN (-1)
 #define RG_GPIO_BTN_VOLUME_UP (-1)
-#define RG_ADC_JOYSTICK_LX (-1)
-#define RG_ADC_JOYSTICK_LY (-1)
-#define RG_ADC_JOYSTICK_RX (-1)
-#define RG_ADC_JOYSTICK_RY (-1)
+#define RG_ADC_JOYSTICK_LX ADC_CHANNEL_0
+#define RG_ADC_JOYSTICK_LY ADC_CHANNEL_1
+#define RG_ADC_JOYSTICK_RX ADC_CHANNEL_3
+#define RG_ADC_JOYSTICK_RY ADC_CHANNEL_4
 #define RH_JOYSTICK_L_CENTER_X 2048
 #define RH_JOYSTICK_L_CENTER_Y 2048
 #define RH_JOYSTICK_L_DEADZONE 600
@@ -88,6 +88,6 @@
 #define RH_JOYSTICK_R_INVERT_X 0
 #define RH_JOYSTICK_R_INVERT_Y 0
 #define RH_JOYSTICK_DIGITAL_THRESHOLD 8000
-#define RG_GPIO_SND_I2S_BCK (-1)
-#define RG_GPIO_SND_I2S_WS (-1)
-#define RG_GPIO_SND_I2S_DATA (-1)
+#define RG_GPIO_SND_I2S_BCK 16
+#define RG_GPIO_SND_I2S_WS 17
+#define RG_GPIO_SND_I2S_DATA 18

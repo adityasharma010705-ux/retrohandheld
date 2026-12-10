@@ -15,9 +15,9 @@ assert profile["flash_mb"] == 16 and profile["psram_mb"] == 8
 assert profile["display"]["controller"] == "ILI9488"
 assert profile["display"]["interface"] == "SPI"
 assert profile["display"]["width"] == 480 and profile["display"]["height"] == 320
-assert profile["touch"]["controller"] == "unidentified"
+assert profile["touch"]["controller"] == "XPT2046"
 assert profile["touch"]["enabled"] is False
-assert profile["gpio"] == "UNASSIGNED"
+assert profile["gpio"] == "USER_SELECTED_PROFILE_GATED"
 assert profile["hardware_flash_allowed"] is False
 assert profile["input"]["adc_axes"] == 4
 assert profile["audio"]["codec"] == "MAX98357A"
@@ -138,19 +138,37 @@ for macro, value in allowed_diagnostic_pins.items():
     assert re.search(rf"^#define\s+{macro}\s+{re.escape(value)}(?:\s|$)", target_config, re.MULTILINE), (
         f"Stage-1 diagnostic pin mismatch: {macro} must be {value}"
     )
-for macro in hardware_gpio_macros:
-    if macro in allowed_diagnostic_pins:
-        continue
-    if macro in ("RG_GPIO_SDSPI_MISO", "RG_GPIO_SDSPI_MOSI", "RG_GPIO_SDSPI_CLK", "RG_GPIO_SDSPI_CS"):
-        continue  # retained for the later SD bring-up stage; not initialized now
-    assert re.search(rf"^#define\s+{macro}\s+\(-1\)", target_config, re.MULTILINE), (
-        f"Non-diagnostic peripheral must remain disabled: {macro}"
+# The user's selected profile is recorded, but RH_HARDWARE_WIRING_CONFIRMED=0
+# keeps every non-display runtime peripheral electrically inactive. Validate
+# the exact values rather than incorrectly requiring all selected pins to be -1.
+expected_profile_pins = {
+    "RG_GPIO_LCD_MISO": "13", "RG_GPIO_LCD_MOSI": "11",
+    "RG_GPIO_LCD_CLK": "12", "RG_GPIO_LCD_CS": "10",
+    "RG_GPIO_LCD_DC": "9", "RG_GPIO_LCD_RST": "8",
+    "RG_GPIO_LCD_BCKL": "(-1)",
+    "RG_GPIO_SDSPI_MISO": "39", "RG_GPIO_SDSPI_MOSI": "40",
+    "RG_GPIO_SDSPI_CLK": "38", "RG_GPIO_SDSPI_CS": "41",
+    "RG_GPIO_PCF8574_SDA": "6", "RG_GPIO_PCF8574_SCL": "21",
+    "RG_GPIO_BTN_UP": "(-1)", "RG_GPIO_BTN_DOWN": "(-1)",
+    "RG_GPIO_BTN_LEFT": "(-1)", "RG_GPIO_BTN_RIGHT": "(-1)",
+    "RG_GPIO_BTN_A": "(-1)", "RG_GPIO_BTN_B": "(-1)",
+    "RG_GPIO_BTN_X": "(-1)", "RG_GPIO_BTN_Y": "(-1)",
+    "RG_GPIO_BTN_L1": "(-1)", "RG_GPIO_BTN_L2": "(-1)",
+    "RG_GPIO_BTN_R1": "(-1)", "RG_GPIO_BTN_R2": "(-1)",
+    "RG_GPIO_BTN_L3": "(-1)", "RG_GPIO_BTN_R3": "(-1)",
+    "RG_GPIO_BTN_START": "(-1)", "RG_GPIO_BTN_SELECT": "(-1)",
+    "RG_GPIO_BTN_VOLUME_DOWN": "(-1)", "RG_GPIO_BTN_VOLUME_UP": "(-1)",
+    "RG_ADC_JOYSTICK_LX": "ADC_CHANNEL_0",
+    "RG_ADC_JOYSTICK_LY": "ADC_CHANNEL_1",
+    "RG_ADC_JOYSTICK_RX": "ADC_CHANNEL_3",
+    "RG_ADC_JOYSTICK_RY": "ADC_CHANNEL_4",
+    "RG_GPIO_SND_I2S_BCK": "16", "RG_GPIO_SND_I2S_WS": "17",
+    "RG_GPIO_SND_I2S_DATA": "18",
+}
+for macro, value in expected_profile_pins.items():
+    assert re.search(rf"^#define\\s+{macro}\\s+{re.escape(value)}(?:\\s|$)", target_config, re.MULTILINE), (
+        f"Selected pin profile mismatch: {macro} must be {value}"
     )
-assert all(re.search(rf"^#define\s+{macro}\s+{value}(?:\s|$)", target_config, re.MULTILINE)
-           for macro, value in {
-               "RG_GPIO_SDSPI_MISO": "39", "RG_GPIO_SDSPI_MOSI": "40",
-               "RG_GPIO_SDSPI_CLK": "38", "RG_GPIO_SDSPI_CS": "21",
-           }.items())
 
 assert "#define RG_PCF8574_ADDR_1 0x20" in target_config
 assert "#define RG_PCF8574_ADDR_2 0x21" in target_config

@@ -90,12 +90,11 @@ void rh_retrohandheld_input_init(void)
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) != 0) {
         rh_pcf8574_deinit(&s_expander1);
-            return;
+        return;
     }
     if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK) {
         rh_pcf8574_deinit(&s_expander1);
         rh_pcf8574_deinit(&s_expander2);
-        reset_volume_gpio();
         return;
     }
     s_ready = 1;
@@ -109,7 +108,6 @@ void rh_retrohandheld_input_deinit(void)
         (void)rh_joystick_adc_deinit(&s_adc);
     rh_pcf8574_deinit(&s_expander1);
     rh_pcf8574_deinit(&s_expander2);
-    reset_volume_gpio();
     if (s_touch_ready) {
         /* Keep the attached state if the SPI device cannot be removed; a
          * later init can continue using it instead of losing its handle. */

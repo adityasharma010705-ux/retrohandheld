@@ -2,35 +2,32 @@
   "project": "RetroHandheld",
   "target": "ESP32-S3 N16R8",
   "display": "ILI9488 SPI 480x320",
-  "status": "display-only-bringup",
+  "status": "integrated-runtime-enabled-unverified",
   "playable": false,
   "hardware_tested": false,
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; ILI9488 display-only test mode now enables candidate display pins; touch, SD, controls, joysticks and audio remain disabled; full launcher runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467; namespace dispatch host tests and active upstream launcher-registration checks passed in workflow #479; Game & Watch ZIP archives are now included in launcher browser extensions; nested ZIP and .rom system-folder classification supports nested subdirectories; SD guide corrected for SPI3 storage / SPI2 display; Game & Watch ZIP extension patch and unified image passed in workflow #490; dispatcher, input adapter and ILI9488 transport retained in the final linked image; 1,158,688-byte app image passed the 16,711,680-byte partition capacity check in #502; generated firmware image renamed to retrohandheld.bin and verified in workflow #504; full launcher/core graph retained in final linked image; corrected Retro-Go high-byte-first RGB565-to-ILI9488 RGB666 conversion passed full CI workflow #520"
+    "integration": "custom target compiles GB/GBC, NES, SMS/Game Gear/SG-1000, PC Engine, Atari Lynx, Game & Watch and SNES frontends plus upstream launcher; unified boot dispatcher added to select emulator namespace or launcher in one retro-core app image; custom 16MB partition table added; launcher reuses initialized Retro-Go system; ILI9488 display-only test mode now enables candidate display pins; touch, SD, controls, joysticks and audio remain disabled; full launcher runtime remains gated; unified boot dispatcher and 16MB retro-core partition passed ESP-IDF compile in workflow #467; namespace dispatch host tests and active upstream launcher-registration checks passed in workflow #479; Game & Watch ZIP archives are now included in launcher browser extensions; nested ZIP and .rom system-folder classification supports nested subdirectories; SD guide corrected for SPI3 storage / SPI2 display; Game & Watch ZIP extension patch and unified image passed in workflow #490; dispatcher, input adapter and ILI9488 transport retained in the final linked image; 1,158,688-byte app image passed the 16,711,680-byte partition capacity check in #502; generated firmware image renamed to retrohandheld.bin and verified in workflow #504; full launcher/core graph retained in final linked image; corrected Retro-Go high-byte-first RGB565-to-ILI9488 RGB666 conversion passed full CI workflow #520; full runtime startup gate enabled in commit b8a52f0; compile validation pending; physical integrated operation not yet tested"
   },
   "peripherals": {
-    "touch": "XPT2046 SPI protocol, median X/Y filtering, median pressure values, and majority-contact filtering are implemented and host-tested; ESP-IDF shared-SPI attach/detach adapter is present. Runtime GPIOs and calibration remain unassigned; physical touch panel and calibration untested.",
-    "microSD": "Retro-Go owns the single SD mount at /sd on SPI3_HOST; display remains on SPI2_HOST; CI validates mount ownership and no duplicate local mount; nested ROM catalog and archive tests pass; GPIOs remain unassigned and physical card/game/save operation untested",
-    "joysticks": "Separate ADC1 oneshot adapter reads four axes independently of the direct button-matrix GPIO scanner; normalized dual-stick/controller pipeline and host tests committed; either stick can drive Retro-Go digital directions (left-priority fallback); ADC channels unassigned and hardware calibration/testing pending",
-    "buttons": "Two PCF8574T expanders provide 16 active-low buttons at provisional I2C addresses 0x20/0x21; VOL+/VOL− are direct active-low GPIO inputs with three-poll debounce. Production I2C adapter and button decoder have host regression tests; one failed expander bank is treated as released while the other bank and remaining inputs continue sampling. I2C/GPIO assignments remain disabled and physical wiring is untested.",
-    "audio": "MAX98357A uses Retro-Go's built-in external I2S DAC driver (RG_AUDIO_USE_EXT_DAC=1) with target BCLK/WS/DATA macros; GPIOs remain unassigned and speaker output untested",
-    "display": "ILI9488 RGB666 SPI protocol core and ESP-IDF adapter; Stage 1 app_main initializes SPI2 and draws red/green/blue/white/black test bands at 20 MHz using candidate GPIO12/11/13/10/9/8; all other modules remain disabled. CI compile passed; physical panel and wiring remain untested.",
-    "launcher": "Upstream Retro-Go launcher main/UI/application/browser sources are included in the target build and link against the existing Retro-Go component APIs; app_main is renamed and gated behind RH_HARDWARE_WIRING_CONFIRMED; launcher runtime not yet hardware validated; runtime game launch/reboot dispatch remains a release blocker and has not been hardware validated"
+    "touch": "XPT2046 shared SPI input adapter enabled with provisional full-range calibration; physical touch coordinates and calibration remain unverified.",
+    "microSD": "Retro-Go-owned single SD mount at /sd on SPI3_HOST enabled in runtime profile; physical card read, ROM, save and hot-swap behavior remain unverified.",
+    "joysticks": "Four ADC1 axes configured for GPIO1/2/4/5 with 600-count deadzone and adjustable inversion; physical center calibration and axis direction remain unverified.",
+    "buttons": "Two PCF8574T devices configured at 0x20/0x21 on SDA6/SCL21, active-low. First bank D-pad+A/B/X/Y; second bank L1/L2/R1/R2/Start/Select/Back/Quick Menu. Physical I2C/button operation remains unverified.",
+    "audio": "MAX98357A I2S configured on BCLK16/WS17/DIN18; speaker output and gain remain unverified.",
+    "display": "ILI9488 480x320 SPI configured on SCK12/MOSI11/CS10/DC9/RESET8, touch MISO GPIO13; TFT SDO stays disconnected. Physical runtime output remains unverified.",
+    "launcher": "Full Retro-Go launcher/emulator dispatcher now enters from app_main with hardware startup gate enabled; build and physical game-launch behavior remain unverified."
   },
-  "gpio_assigned": false,
+  "gpio_assigned": true,
   "hardware_flash_allowed": false,
   "release_blockers": [
-    "verify the display-only colour-bar test on the physical ESP32-S3 and ILI9488 after matching module labels, voltage and wiring",
-    "verify display orientation, colour order, backlight and stable SPI operation on the actual panel",
-    "only after the display test passes, assign and validate XPT2046 touch pins and calibration",
-    "microSD runtime activation and physical ROM/save validation",
-    "verify both PCF8574T modules, 0x20/0x21 address straps, 3.3V pull-ups, common-ground button wiring, volume GPIOs, joystick ADC channels, and stick-center/deadzone calibration",
-    "verify MAX98357A BCLK/WS/DATA GPIO assignments and test speaker output in the initialized Retro-Go runtime",
-    "verify board-specific GPIOs and peripheral initialization, then enable the already-compiled upstream launcher runtime and connect/test selected-game dispatch",
-    "physical hardware validation",
-    "complete runtime boot dispatch between the launcher and emulator application namespaces has not yet been demonstrated on the physical board"
+    "run enabled-runtime CI builds and resolve compile/link issues",
+    "verify first boot and peripheral initialization on the physical ESP32-S3",
+    "verify SD card reads, ROM launch, saves and card swapping",
+    "verify PCF8574T buttons, joystick calibration and control mapping",
+    "verify MAX98357A audio output",
+    "verify launcher-to-emulator dispatch and USB gamepad mode"
   ],
   "build_validation": {
     "workflow_run": 664,
@@ -129,7 +126,7 @@
     "runtime_tested": false
   },
   "latest_repository_commit": "24be2488bcedb66b3650fe6d31c94a998d083498",
-  "latest_code_change_after_checkpoint": "Stage 1 display-only boot initializes the ILI9488 adapter and writes five RGB colour bands; six candidate display GPIOs enabled while all other peripheral GPIOs remain disabled.",
+  "latest_code_change_after_checkpoint": "Enabled integrated Retro-Go runtime using selected GPIO profile; standalone display/touch diagnostic boot disabled.",
   "display_gpio_assigned": true,
   "non_display_gpio_assigned": false
 }

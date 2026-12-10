@@ -166,7 +166,7 @@ expected_profile_pins = {
     "RG_GPIO_SND_I2S_DATA": "18",
 }
 for macro, value in expected_profile_pins.items():
-    assert re.search(rf"^#define\\s+{macro}\\s+{re.escape(value)}(?:\\s|$)", target_config, re.MULTILINE), (
+    assert re.search(rf"^#define\s+{macro}\s+{re.escape(value)}(?:\s|$)", target_config, re.MULTILINE), (
         f"Selected pin profile mismatch: {macro} must be {value}"
     )
 

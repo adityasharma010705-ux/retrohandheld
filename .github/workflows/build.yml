@@ -221,7 +221,7 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
-      - name: Create enabled-runtime firmware manifest
+      - name: Create hardware-disabled compile-validation manifest
         working-directory: retro-go-overlay/idf-project
         run: |
           {
@@ -244,7 +244,7 @@ jobs:
       - name: Upload custom target compile artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: retrohandheld-enabled-runtime-firmware
+          name: retrohandheld-hardware-disabled-compile-validation
           path: |
             retro-go-overlay/idf-project/build/retrohandheld.bin
             retro-go-overlay/idf-project/build/retrohandheld-custom-target-manifest.txt

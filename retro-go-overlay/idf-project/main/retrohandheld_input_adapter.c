@@ -9,7 +9,6 @@
 #include "joystick_adc_espidf.h"
 #include "joystick_axes.h"
 #include "joystick_mapper.h"
-#include "rg_audio.h"
 #include "xpt2046_spi_espidf.h"
 #include "touch_controls.h"
 

@@ -201,7 +201,7 @@ def main() -> None:
 
     print(f"Applied RetroHandheld target overlay to Retro-Go {actual_commit}")
     print("Target: RG_TARGET_RETROHANDHELD; display: ILI9488 SPI 480x320")
-    print("Safety: all GPIOs are -1; hardware initialization remains disabled.")
+    print("Runtime: selected RetroHandheld peripheral profile is enabled; physical bring-up remains unverified.")
 
 
 if __name__ == "__main__":

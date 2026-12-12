@@ -57,7 +57,7 @@ Both expanders: VCC=3V3, GND=GND, SDA=GPIO6, SCL=GPIO21. Set address straps for 
 | 0x21 | P6 | Back |
 | 0x21 | P7 | Quick Menu |
 
-The four extra buttons are Start, Select, Back and Quick Menu. Do not wire physical volume/brightness controls. Audio volume is intended to be controlled in software.
+The four extra buttons are Start, Select, Back and Quick Menu. Back and Quick Menu are separate logical controls (not aliases for joystick clicks). The joystick push-switches map to USB L3/R3 only. Do not wire physical volume/brightness controls. Audio volume is intended to be controlled in software.
 
 ## Power and electrical cautions
 

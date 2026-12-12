@@ -3,7 +3,7 @@
 #include "input_mapper.h"
 
 /* USB HID 1.11 Game Pad descriptor.
- * Button order: A, B, X, Y, L1, R1, L2, R2, L3, R3, Start, Select.
+ * Button order: A, B, X, Y, L1, R1, L2, R2, L3, R3, Start, Select, Back, Quick Menu.
  * Hat values: 0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SW, 6=W, 7=NW, 8=neutral.
  * Axes: X, Y, Rx, Ry as signed 16-bit values. */
 const uint8_t rh_usb_gamepad_report_descriptor[] = {
@@ -12,14 +12,14 @@ const uint8_t rh_usb_gamepad_report_descriptor[] = {
     0xA1, 0x01,       /* Collection (Application) */
       0x05, 0x09,     /* Usage Page (Button) */
       0x19, 0x01,     /* Usage Minimum (Button 1) */
-      0x29, 0x0C,     /* Usage Maximum (Button 12) */
+      0x29, 0x0E,     /* Usage Maximum (Button 14) */
       0x15, 0x00,     /* Logical Minimum (0) */
       0x25, 0x01,     /* Logical Maximum (1) */
       0x75, 0x01,     /* Report Size (1) */
-      0x95, 0x0C,     /* Report Count (12) */
+      0x95, 0x0E,     /* Report Count (14) */
       0x81, 0x02,     /* Input (Data, Variable, Absolute) */
       0x75, 0x01,
-      0x95, 0x04,
+      0x95, 0x02,
       0x81, 0x03,     /* Input (Constant padding) */
       0x05, 0x01,     /* Usage Page (Generic Desktop) */
       0x09, 0x39,     /* Usage (Hat Switch) */
@@ -92,6 +92,8 @@ void rh_usb_gamepad_build_report(uint8_t report[RH_USB_GAMEPAD_REPORT_SIZE],
     if (pressed & RH_BUTTON_R3)    buttons |= 1u << 9;
     if (pressed & RH_BUTTON_START) buttons |= 1u << 10;
     if (pressed & RH_BUTTON_SELECT)buttons |= 1u << 11;
+    if (pressed & RH_BUTTON_BACK) buttons |= 1u << 12;
+    if (pressed & RH_BUTTON_QUICK_MENU) buttons |= 1u << 13;
 
     report[0] = (uint8_t)(buttons & 0xFFu);
     report[1] = (uint8_t)(buttons >> 8);

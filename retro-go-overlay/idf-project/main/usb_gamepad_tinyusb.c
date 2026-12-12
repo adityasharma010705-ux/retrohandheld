@@ -31,7 +31,7 @@ static const uint8_t s_usb_configuration_descriptor[] = {
     TUD_CONFIG_DESCRIPTOR(1, 1, 0, RH_USB_CONFIG_DESC_LEN,
                           TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP, 100),
     TUD_HID_DESCRIPTOR(0, 4, false,
-                       sizeof(rh_usb_gamepad_report_descriptor),
+                       RH_USB_GAMEPAD_REPORT_DESCRIPTOR_SIZE,
                        RH_USB_HID_EP_IN, RH_USB_HID_EP_SIZE,
                        RH_USB_HID_POLL_INTERVAL_MS)
 };

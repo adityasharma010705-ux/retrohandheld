@@ -7,7 +7,7 @@
 #define RH_USB_GAMEPAD_REPORT_DESCRIPTOR_SIZE 78u
 
 /* One standard HID gamepad input report:
- * 12 buttons, 4-bit hat switch, four signed 16-bit axes.
+ * 14 buttons, 4-bit hat switch, four signed 16-bit axes.
  * Axes are already calibrated and normalized to [-32768, 32767]. */
 typedef struct {
     uint16_t buttons;

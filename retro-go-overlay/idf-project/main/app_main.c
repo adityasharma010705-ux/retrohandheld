@@ -271,3 +271,5 @@ void app_main(void)
         log_memory_snapshot();
     }
 }
+
+#endif /* defined(RETRO_GO) */

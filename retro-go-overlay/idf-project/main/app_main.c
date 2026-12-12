@@ -22,6 +22,16 @@ static int (* volatile s_display_init_entry)(
 #endif
 
 
+#include "esp_chip_info.h"
+#include "esp_flash.h"
+#include "esp_heap_caps.h"
+#include "esp_system.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static const char *TAG = "retrohandheld";
+
 #if defined(RETRO_GO)
 /* Production display objects live for the lifetime of the console. */
 static rh_ili9488_spi_adapter_t s_display_adapter;
@@ -69,16 +79,6 @@ static esp_err_t rh_display_start(void)
     return ESP_OK;
 }
 #endif
-
-#include "esp_chip_info.h"
-#include "esp_flash.h"
-#include "esp_heap_caps.h"
-#include "esp_system.h"
-#include "esp_log.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-
-static const char *TAG = "retrohandheld";
 
 static void log_memory_snapshot(void)
 {

@@ -36,7 +36,7 @@ Allow the RetroHandheld ESP32-S3 to act as a standard wired USB HID gamepad for 
 | Left joystick X/Y | X/Y axes |
 | Right joystick X/Y | Rx/Ry axes |
 
-The HID report descriptor and button numbering are now fixed in `usb_gamepad_report.c`: 12 digital buttons, a 4-bit hat switch (0–7 directions; `0xF` neutral/null), and four signed 16-bit axes (X/Y/Rx/Ry). The 11-byte input report is built by a host-testable pure-C encoder. L2/R2 are digital buttons because the handheld has no separate analog trigger sensors. Joystick push-switches on GPIO14/15 map to L3/R3. The encoder is compiled into the target and exercised by CI; TinyUSB transport, the USB-mode state machine, and host enumeration are still outstanding.
+The HID report descriptor and button numbering are now fixed in `usb_gamepad_report.c`: 12 digital buttons, a 4-bit hat switch (0–7 directions; `0xF` neutral/null), and four signed 16-bit axes (X/Y/Rx/Ry). The 11-byte input report is built by a host-testable pure-C encoder. L2/R2 are digital buttons because the handheld has no separate analog trigger sensors. Joystick push-switches on GPIO14/15 map to L3/R3. The encoder is compiled into the target and exercised by CI. GPIO14/15 are reserved for the stick-click inputs, which will feed L3/R3 once the USB input sampler is connected. TinyUSB transport, the USB-mode state machine, and host enumeration are still outstanding.
 
 ## Firmware architecture
 

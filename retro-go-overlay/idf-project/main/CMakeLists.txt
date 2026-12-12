@@ -16,6 +16,7 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
                          "${RG_CORE_MAIN}/main_gw.c" "${RG_CORE_MAIN}/main_snes.c" "${RG_CORE_MAIN}/main_lynx.cpp"
                          "${RG_LAUNCHER_MAIN}/main.c" "${RG_LAUNCHER_MAIN}/applications.c"
                          "${RG_LAUNCHER_MAIN}/bookmarks.c" "${RG_LAUNCHER_MAIN}/browser.c"
+                         "ili9488_spi.c" "ili9488_spi_espidf.c"
                          "${RG_LAUNCHER_MAIN}/gui.c" "${RG_LAUNCHER_MAIN}/images.c"
                          ${RH_INPUT_SOURCES}
                          INCLUDE_DIRS "." "${RG_CORE_MAIN}" "${RG_LAUNCHER_MAIN}" "${RH_TARGET_INCLUDE_DIR}"

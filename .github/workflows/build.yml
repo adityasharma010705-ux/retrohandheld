@@ -207,7 +207,7 @@ jobs:
           PY
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Build RetroHandheld custom Retro-Go target (candidate GPIO map; hardware activation disabled)
+      - name: Build RetroHandheld custom Retro-Go target (GPIO unassigned; hardware activation disabled)
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh
@@ -235,12 +235,12 @@ jobs:
             echo "display_test_only=false"
             echo "touch_only_test=false"
             echo "touch_test_only=false"
-            echo "candidate_gpio_map=assigned in retro-go-overlay/target/retrohandheld/config.h"
-            echo "display_controller=ILI9488; SPI2; SCK=12 MOSI=11 MISO=13 CS=10 DC=9 RESET=8"
-            echo "touch_controller=XPT2046; shared SPI2; T_CS=7; runtime disabled pending calibration/wiring validation"
-            echo "candidate_peripherals=SD SPI3 38/39/40/41; PCF8574T SDA=6 SCL=21 addresses=0x20,0x21; joysticks ADC GPIO=1,2,4,5 switches=14,15; MAX98357A I2S=16,17,18"
+            echo "gpio_assignments=unassigned; all peripheral GPIO macros are -1 pending physical verification"
+            echo "display_controller=ILI9488; SPI2; GPIO assignments unconfigured"
+            echo "touch_controller=XPT2046; SPI2; GPIO assignments unconfigured; runtime disabled pending wiring validation"
+            echo "peripherals=SD, dual PCF8574T, dual joysticks, MAX98357A; GPIO assignments unconfigured"
             echo "flash_policy=no hardware flashing; build is compile validation only"
-            echo "artifact_status=hardware-disabled compile-validation image; candidate GPIO map compiled; not flash-ready"
+            echo "artifact_status=hardware-disabled compile-validation image; GPIO unassigned; not flash-ready"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
             echo "application_sha256:"
             sha256sum build/retrohandheld.bin

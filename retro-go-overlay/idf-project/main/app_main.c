@@ -272,4 +272,12 @@ void app_main(void)
     }
 }
 
+#else /* !RETRO_GO: isolated ESP-IDF scaffold */
+void app_main(void)
+{
+    ESP_LOGI(TAG, "RetroHandheld ESP-IDF scaffold booted; Retro-Go runtime is not linked");
+    while (true) {
+        vTaskDelay(pdMS_TO_TICKS(10000));
+    }
+}
 #endif /* defined(RETRO_GO) */

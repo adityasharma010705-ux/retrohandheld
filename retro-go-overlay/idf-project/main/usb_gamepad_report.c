@@ -56,13 +56,13 @@ static uint8_t hat_from_dpad(uint32_t pressed)
     const int left = (pressed & RH_BUTTON_LEFT) != 0;
     const int right = (pressed & RH_BUTTON_RIGHT) != 0;
 
-    if (up && down) return 0x0F;
-    if (left && right) return 0x0F;
+    if (up && down) return 8;
+    if (left && right) return 8;
     if (up) return right ? 1 : (left ? 7 : 0);
     if (right) return down ? 3 : 2;
     if (down) return left ? 5 : 4;
     if (left) return 6;
-    return 0x0F;
+    return 8;
 }
 
 static void put_i16_le(uint8_t *dst, int16_t value)

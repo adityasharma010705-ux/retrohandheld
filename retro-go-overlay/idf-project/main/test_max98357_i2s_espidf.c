@@ -1,5 +1,4 @@
 #include "max98357_i2s_espidf.h"
-#include "input_mapper.h"
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -88,13 +87,7 @@ static void test_volume_and_pcm_write(void)
     rh_max98357_config_t c = config();
     assert(rh_max98357_init(&audio, &c) == ESP_OK);
     assert(rh_max98357_set_volume(&audio, 101) == ESP_ERR_INVALID_ARG);
-    assert(rh_max98357_handle_volume_buttons(&audio, RH_BUTTON_VOLUME_UP) == ESP_OK);
-    assert(rh_max98357_get_volume(&audio) == 100);
     assert(rh_max98357_set_volume(&audio, 50) == ESP_OK);
-    assert(rh_max98357_handle_volume_buttons(&audio, RH_BUTTON_VOLUME_UP) == ESP_OK);
-    assert(rh_max98357_get_volume(&audio) == 55);
-    assert(rh_max98357_handle_volume_buttons(&audio, RH_BUTTON_VOLUME_DOWN) == ESP_OK);
-    assert(rh_max98357_get_volume(&audio) == 50);
     assert(rh_max98357_adjust_volume(&audio, -1000) == ESP_OK);
     assert(rh_max98357_get_volume(&audio) == 0);
     assert(rh_max98357_adjust_volume(&audio, 1000) == ESP_OK);

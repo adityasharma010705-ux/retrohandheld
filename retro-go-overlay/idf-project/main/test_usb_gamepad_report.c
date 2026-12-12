@@ -19,9 +19,10 @@ int main(void)
     const uint32_t all_buttons = RH_BUTTON_A | RH_BUTTON_B | RH_BUTTON_X |
         RH_BUTTON_Y | RH_BUTTON_L1 | RH_BUTTON_R1 | RH_BUTTON_L2 |
         RH_BUTTON_R2 | RH_BUTTON_L3 | RH_BUTTON_R3 |
-        RH_BUTTON_START | RH_BUTTON_SELECT;
+        RH_BUTTON_START | RH_BUTTON_SELECT | RH_BUTTON_BACK |
+        RH_BUTTON_QUICK_MENU;
     rh_usb_gamepad_build_report(report, all_buttons, 0, 0, 0, 0);
-    assert(report[0] == 0xFF && report[1] == 0x0F);
+    assert(report[0] == 0xFF && report[1] == 0x3F);
     assert(report[2] == 8);
 
     rh_usb_gamepad_build_report(report, RH_BUTTON_UP, -32768, 32767, -1, 1);

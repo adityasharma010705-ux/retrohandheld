@@ -8,18 +8,23 @@
     "interface": "SPI",
     "width": 480,
     "height": 320,
-    "rotation": "unconfirmed"
+    "rotation": "landscape candidate; verify on panel"
   },
   "storage": [
-    "microSD card interface on display module, SPI"
+    "microSD SPI3 on display-module socket/header (physical routing must be verified)"
   ],
   "touch": {
     "controller": "XPT2046",
-    "enabled": false
+    "enabled": false,
+    "reason": "identified; runtime held off pending wiring continuity and calibration"
   },
   "input": {
     "analog_joysticks": 2,
     "adc_axes": 4,
+    "joystick_switch_gpio": [
+      14,
+      15
+    ],
     "buttons": [
       "UP",
       "DOWN",
@@ -33,17 +38,86 @@
       "L2",
       "R1",
       "R2",
-      "L3",
-      "R3",
       "START",
-      "SELECT"
+      "SELECT",
+      "BACK",
+      "QUICK_MENU"
+    ],
+    "expanders": [
+      {
+        "address": "0x20",
+        "pins": [
+          "UP",
+          "DOWN",
+          "LEFT",
+          "RIGHT",
+          "A",
+          "B",
+          "X",
+          "Y"
+        ]
+      },
+      {
+        "address": "0x21",
+        "pins": [
+          "L1",
+          "L2",
+          "R1",
+          "R2",
+          "START",
+          "SELECT",
+          "BACK",
+          "QUICK_MENU"
+        ]
+      }
     ]
   },
   "audio": {
     "codec": "MAX98357A",
-    "interface": "I2S"
+    "interface": "I2S",
+    "bclk_gpio": 16,
+    "ws_gpio": 17,
+    "din_gpio": 18
   },
-  "gpio": "UNASSIGNED",
+  "gpio": {
+    "display_spi": {
+      "sck": 12,
+      "mosi": 11,
+      "miso": 13,
+      "cs": 10,
+      "dc": 9,
+      "reset": 8,
+      "touch_cs": 7
+    },
+    "sd_spi": {
+      "sck": 38,
+      "miso": 39,
+      "mosi": 40,
+      "cs": 41
+    },
+    "i2c": {
+      "sda": 6,
+      "scl": 21
+    },
+    "joysticks": {
+      "left_x": 1,
+      "left_y": 2,
+      "left_switch": 14,
+      "right_x": 4,
+      "right_y": 5,
+      "right_switch": 15
+    },
+    "audio_i2s": {
+      "bclk": 16,
+      "ws": 17,
+      "din": 18
+    },
+    "usb_native": {
+      "d_minus": 19,
+      "d_plus": 20,
+      "reserved": true
+    }
+  },
   "hardware_flash_allowed": false,
-  "hardware_status": "COMPILE_VALIDATION_ONLY"
+  "hardware_status": "PINMAP_CONFIGURED_HARDWARE_DISABLED"
 }

@@ -5,6 +5,10 @@
 #include "pcf8574_button_map.h"
 
 #if RH_HARDWARE_WIRING_CONFIRMED
+#include "driver/gpio.h"
+#endif
+
+#if RH_HARDWARE_WIRING_CONFIRMED
 #include "pcf8574_espidf.h"
 #include "joystick_adc_espidf.h"
 #include "joystick_axes.h"
@@ -96,6 +100,20 @@ void rh_retrohandheld_input_init(void)
         rh_pcf8574_deinit(&s_expander2);
         return;
     }
+    const gpio_config_t stick_switches = {
+        .pin_bit_mask = (1ULL << RG_GPIO_JOYSTICK_L_SW) |
+                        (1ULL << RG_GPIO_JOYSTICK_R_SW),
+        .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE
+    };
+    if (gpio_config(&stick_switches) != ESP_OK) {
+        (void)rh_joystick_adc_deinit(&s_adc);
+        rh_pcf8574_deinit(&s_expander1);
+        rh_pcf8574_deinit(&s_expander2);
+        return;
+    }
     s_ready = 1;
 #endif
 }
@@ -134,7 +152,11 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     const int expander2_ok = rh_pcf8574_read(&s_expander2, &levels2) == 0;
     uint32_t buttons = rh_pcf8574_samples_to_buttons(
         levels1, expander1_ok, levels2, expander2_ok);
-    buttons |= touch_read_buttons();
+    /* Touchscreen virtual controls are for the console UI, not the USB pad. */
+    if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_L_SW) == 0)
+        buttons |= RH_BUTTON_L3;
+    if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_R_SW) == 0)
+        buttons |= RH_BUTTON_R3;
 
     rh_joystick_adc_reading_t reading;
     if (rh_joystick_adc_read(&s_adc, &reading) != ESP_OK)

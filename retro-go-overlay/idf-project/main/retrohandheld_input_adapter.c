@@ -1,6 +1,7 @@
 #include "retrohandheld_input_adapter.h"
 #include "config.h"
 #include "input_mapper.h"
+#include "joystick_mapper.h"
 #include "retrohandheld_input_map.h"
 #include "pcf8574_button_map.h"
 
@@ -12,7 +13,6 @@
 #include "pcf8574_espidf.h"
 #include "joystick_adc_espidf.h"
 #include "joystick_axes.h"
-#include "joystick_mapper.h"
 #include "xpt2046_spi_espidf.h"
 #include "touch_controls.h"
 

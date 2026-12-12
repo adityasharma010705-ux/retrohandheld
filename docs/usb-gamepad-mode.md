@@ -30,12 +30,13 @@ Allow the RetroHandheld ESP32-S3 to act as a standard wired USB HID gamepad for 
 | A, B, X, Y | Four face buttons |
 | L1, R1 | Buttons 5 and 6 |
 | L2, R2 | Digital buttons 7 and 8 (the hardware has no analog trigger sensors) |
-| START, SELECT | Start and Back buttons |
+| START, SELECT | Start and Select buttons |
 | L3, R3 | Stick-click buttons |
+| Back, Quick Menu | Additional HID buttons 13 and 14 |
 | Left joystick X/Y | X/Y axes |
 | Right joystick X/Y | Rx/Ry axes |
 
-The HID report descriptor and button numbering are defined in `usb_gamepad_report.c`: 12 digital buttons, a 4-bit hat switch (0–7 directions; 8 neutral/null), and four signed 16-bit axes (X/Y/Rx/Ry). The 11-byte input report is built by a host-testable pure-C encoder. L2/R2 are digital buttons because the handheld has no separate analog trigger sensors. Joystick push-switches on GPIO14/15 map to L3/R3. The controller snapshot is shared with a TinyUSB HID report bridge; touchscreen virtual controls are excluded from the external gamepad report. Espressif `esp_tinyusb` is declared as an IDF component dependency and the HID class is enabled in `sdkconfig.defaults`. The report task sends the 11-byte report every 8 ms while the host is mounted. Physical host enumeration and concurrent console/gamepad testing are still outstanding.
+The HID report descriptor and button numbering are defined in `usb_gamepad_report.c`: 14 digital buttons, a 4-bit hat switch (0–7 directions; 8 neutral/null), and four signed 16-bit axes (X/Y/Rx/Ry). The 11-byte input report is built by a host-testable pure-C encoder. L2/R2 are digital buttons because the handheld has no separate analog trigger sensors. Joystick push-switches on GPIO14/15 map to L3/R3. The separate Back and Quick Menu buttons remain distinct controls and map to HID buttons 13 and 14. The controller snapshot is shared with a TinyUSB HID report bridge; touchscreen virtual controls are excluded from the external gamepad report. Espressif `esp_tinyusb` is declared as an IDF component dependency and the HID class is enabled in `sdkconfig.defaults`. The report task sends the 11-byte report every 8 ms while the host is mounted. Physical host enumeration and concurrent console/gamepad testing are still outstanding.
 
 ## Firmware architecture
 

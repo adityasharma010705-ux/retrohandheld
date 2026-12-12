@@ -43,6 +43,7 @@ def main():
         "RG_GPIO_PCF8574_SDA": "6", "RG_GPIO_PCF8574_SCL": "21",
         "RG_GPIO_SND_I2S_BCK": "16", "RG_GPIO_SND_I2S_WS": "17",
         "RG_GPIO_SND_I2S_DATA": "18",
+        "RG_GPIO_JOYSTICK_L_SW": "14", "RG_GPIO_JOYSTICK_R_SW": "15",
     }
     for name, value in expected.items():
         actual = macro_value(config, name)

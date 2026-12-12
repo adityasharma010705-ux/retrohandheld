@@ -22,8 +22,8 @@
     "analog_joysticks": 2,
     "adc_axes": 4,
     "joystick_switch_gpio": [
-      14,
-      15
+      null,
+      null
     ],
     "buttons": [
       "UP",
@@ -75,42 +75,42 @@
   "audio": {
     "codec": "MAX98357A",
     "interface": "I2S",
-    "bclk_gpio": 16,
-    "ws_gpio": 17,
-    "din_gpio": 18
+    "bclk_gpio": null,
+    "ws_gpio": null,
+    "din_gpio": null
   },
   "gpio": {
     "display_spi": {
-      "sck": 12,
-      "mosi": 11,
-      "miso": 13,
-      "cs": 10,
-      "dc": 9,
-      "reset": 8,
-      "touch_cs": 7
+      "sck": null,
+      "mosi": null,
+      "miso": null,
+      "cs": null,
+      "dc": null,
+      "reset": null,
+      "touch_cs": null
     },
     "sd_spi": {
-      "sck": 38,
-      "miso": 39,
-      "mosi": 40,
-      "cs": 41
+      "sck": null,
+      "miso": null,
+      "mosi": null,
+      "cs": null
     },
     "i2c": {
-      "sda": 6,
-      "scl": 21
+      "sda": null,
+      "scl": null
     },
     "joysticks": {
-      "left_x": 1,
-      "left_y": 2,
-      "left_switch": 14,
-      "right_x": 4,
-      "right_y": 5,
-      "right_switch": 15
+      "left_x": null,
+      "left_y": null,
+      "left_switch": null,
+      "right_x": null,
+      "right_y": null,
+      "right_switch": null
     },
     "audio_i2s": {
-      "bclk": 16,
-      "ws": 17,
-      "din": 18
+      "bclk": null,
+      "ws": null,
+      "din": null
     },
     "usb_native": {
       "d_minus": 19,
@@ -119,5 +119,5 @@
     }
   },
   "hardware_flash_allowed": false,
-  "hardware_status": "PINMAP_CONFIGURED_HARDWARE_DISABLED"
+  "hardware_status": "GPIO_UNASSIGNED_HARDWARE_DISABLED"
 }

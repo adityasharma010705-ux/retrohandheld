@@ -52,7 +52,8 @@ The HID report descriptor and button numbering are defined in `usb_gamepad_repor
 
 - [ ] Confirm exact ESP32-S3 board connector is native USB OTG, not USB-UART.
 - [ ] Confirm the project ESP-IDF version and TinyUSB configuration/dependency.
-- [x] Compile and host-test the HID report encoder and mapping in CI.\n- [x] Integrate the report encoder with Espressif TinyUSB HID transport.
+- [x] Compile and host-test the HID report encoder and mapping in CI.
+- [x] Integrate the report encoder with Espressif TinyUSB HID transport.
 - [x] Start the HID device as a companion to the console runtime (no USB role switch required).
 - [ ] Verify enumeration and report descriptor on Windows and Linux.
 - [ ] Verify Android USB-OTG recognition on a compatible phone/tablet.

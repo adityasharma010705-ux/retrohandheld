@@ -20,7 +20,7 @@ This is the candidate mapping used by the display-only firmware build. It follow
 
 **Do not connect the touch or microSD pins for the first display-only test.** Their signals can be added after the LCD works. If the board or display silkscreen differs from this table, stop and send a clear photo before wiring.
 
-The current Stage 1 firmware uses ILI9488 MADCTL `0x28` as its initial landscape/BGR setting. The actual glass orientation and colour order are panel-dependent; if the first test is rotated or red/blue are exchanged, adjust MADCTL after observing the panel rather than changing the wiring.
+The ILI9488 driver configuration records MADCTL `0x28` as a candidate landscape/BGR setting. The actual glass orientation and colour order are panel-dependent; if the first test is rotated or red/blue are exchanged, adjust MADCTL only after observing the panel rather than changing the wiring. This value does not activate the display.
 
 ## Before power-on
 

@@ -65,7 +65,7 @@ The four extra buttons are Start, Select, Back and Quick Menu. Do not wire physi
 - Confirm the exact TFT module VCC and LED/backlight requirements before connecting either to 3V3 or 5V. Backlight GPIO/PWM is deliberately unassigned.
 - The user's earlier separate SD breakout has an AMS1117 regulator and was described as requiring 4.5–5.5 V input. Verify whether the actual display-mounted SD socket is that same circuit before choosing its supply. Signal lines must remain ESP32-safe.
 - MAX98357A speaker connects across SPK+ and SPK−, not from either speaker output to GND. Confirm amplifier supply and speaker impedance.
-- Joystick analog outputs must remain within 0–3.3 V. Calibrate centers, dead zones and axis inversion after bring-up.
+- Joystick analog outputs must remain within 0–3.3 V. The current software defaults invert both left-stick axes and the right-stick Y axis, matching the previously reported Minecraft orientation; right-stick X remains normal. Calibrate centers/dead zones and verify this orientation after bring-up. Stick-clicks are active-low and map to Retro-Go L3/R3 semantics.
 - Battery was described as a 3.7 V Li-ion/LiPo cell, 4.2 V maximum. Do not treat it as LiFePO4; select the charger/protection/boost arrangement for the exact cell chemistry and rated current.
 
 ## Firmware activation gates

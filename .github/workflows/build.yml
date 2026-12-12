@@ -45,6 +45,10 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/retrohandheld_input_map.c retro-go-overlay/idf-project/main/test_retrohandheld_input_map.c -Iretro-go-overlay/idf-project/main -o /tmp/retrohandheld_input_map_test
           /tmp/retrohandheld_input_map_test
+      - name: Host-test USB HID gamepad report encoding
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/usb_gamepad_report.c retro-go-overlay/idf-project/main/test_usb_gamepad_report.c -Iretro-go-overlay/idf-project/main -o /tmp/usb_gamepad_report_test
+          /tmp/usb_gamepad_report_test
       - name: Host-test analog joystick dead-zone mapping
         run: |
           gcc -std=c11 -Wall -Wextra -Werror retro-go-overlay/idf-project/main/joystick_mapper.c retro-go-overlay/idf-project/main/test_joystick_mapper.c -Iretro-go-overlay/idf-project/main -o /tmp/joystick_mapper_test

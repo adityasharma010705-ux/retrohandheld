@@ -1,6 +1,6 @@
 # Wired USB HID gamepad mode
 
-**Status: planned specification — not yet implemented or hardware-tested.**
+**Status: HID report format and pure-C report encoder implemented with host tests; TinyUSB transport, mode switching and hardware enumeration remain pending.**
 
 ## Goal
 
@@ -36,7 +36,7 @@ Allow the RetroHandheld ESP32-S3 to act as a standard wired USB HID gamepad for 
 | Left joystick X/Y | X/Y axes |
 | Right joystick X/Y | Rx/Ry axes |
 
-The exact HID report descriptor and button numbering must be fixed in code and documented for the host. Trigger type and hat-switch neutral encoding must be validated with Windows, Linux and Android.
+The HID report descriptor and button numbering are now fixed in `usb_gamepad_report.c`: 12 digital buttons, a 4-bit hat switch (0–7 directions; `0xF` neutral/null), and four signed 16-bit axes (X/Y/Rx/Ry). The 11-byte input report is built by a host-testable pure-C encoder. L2/R2 are digital buttons because the handheld has no separate analog trigger sensors. Joystick push-switches on GPIO14/15 map to L3/R3. The encoder is compiled into the target and exercised by CI; TinyUSB transport, the USB-mode state machine, and host enumeration are still outstanding.
 
 ## Firmware architecture
 
@@ -52,7 +52,7 @@ The exact HID report descriptor and button numbering must be fixed in code and d
 
 - [ ] Confirm exact ESP32-S3 board connector is native USB OTG, not USB-UART.
 - [ ] Confirm the project ESP-IDF version and TinyUSB configuration/dependency.
-- [ ] Compile the USB HID application in CI.
+- [x] Compile and host-test the HID report encoder and mapping in CI.\n- [ ] Integrate the report encoder with TinyUSB and add the USB-mode state machine.
 - [ ] Verify enumeration and report descriptor on Windows and Linux.
 - [ ] Verify Android USB-OTG recognition on a compatible phone/tablet.
 - [ ] Verify every button, both sticks, trigger ranges, hat directions and neutral state.

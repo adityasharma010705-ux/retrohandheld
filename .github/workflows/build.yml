@@ -203,7 +203,7 @@ jobs:
           PY
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Build RetroHandheld custom Retro-Go target (hardware disabled; GPIOs unassigned)
+      - name: Build RetroHandheld custom Retro-Go target (candidate GPIO map; hardware activation disabled)
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh
@@ -221,7 +221,7 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
-      - name: Create hardware-disabled compile-validation manifest
+      - name: Create candidate-map compile-validation manifest
         working-directory: retro-go-overlay/idf-project
         run: |
           {
@@ -231,12 +231,12 @@ jobs:
             echo "display_test_only=false"
             echo "touch_only_test=false"
             echo "touch_test_only=false"
-            echo "all_peripheral_gpio_assignments=unassigned"
-            echo "display_controller=ILI9488; SPI2; GPIOs unassigned"
-            echo "touch_controller=identified in prior user report; runtime disabled; GPIOs unassigned"
-            echo "other_peripherals_enabled=false; SD, dual-PCF8574T, dual-joystick ADC, MAX98357A I2S remain gated"
+            echo "candidate_gpio_map=assigned in retro-go-overlay/target/retrohandheld/config.h"
+            echo "display_controller=ILI9488; SPI2; SCK=12 MOSI=11 MISO=13 CS=10 DC=9 RESET=8"
+            echo "touch_controller=XPT2046; shared SPI2; T_CS=7; runtime disabled pending calibration/wiring validation"
+            echo "candidate_peripherals=SD SPI3 38/39/40/41; PCF8574T SDA=6 SCL=21 addresses=0x20,0x21; joysticks ADC GPIO=1,2,4,5 switches=14,15; MAX98357A I2S=16,17,18"
             echo "flash_policy=no hardware flashing; build is compile validation only"
-            echo "artifact_status=hardware-disabled compile-validation image; not flash-ready"
+            echo "artifact_status=hardware-disabled compile-validation image; candidate GPIO map compiled; not flash-ready"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
             echo "application_sha256:"
             sha256sum build/retrohandheld.bin

@@ -200,5 +200,10 @@ uint32_t rh_retrohandheld_input_read(void)
     buttons |= rh_dual_joystick_directions(
         axes[0], axes[1], axes[2], axes[3],
         RH_JOYSTICK_DIGITAL_THRESHOLD);
+#if RH_HARDWARE_WIRING_CONFIRMED
+    /* Touch virtual controls are console-only; USB reports use the physical
+       buttons and analog sticks from rh_retrohandheld_input_read_gamepad(). */
+    buttons |= touch_read_buttons();
+#endif
     return rh_retrohandheld_map_buttons(buttons);
 }

@@ -85,3 +85,40 @@ esp_err_t rh_storage_mount_and_scan(const rh_sd_config_t *config,
     if (rom_count) *rom_count = found;
     return ESP_OK;
 }
+
+/*
+ * Eject is an explicit, launcher-idle operation. Do not call while an
+ * emulator, save-state writer, or file browser has files open on the card.
+ * There is no card-detect switch wired in the current candidate pin map.
+ */
+esp_err_t rh_storage_eject(rh_launcher_state_t *launcher)
+{
+    if (!launcher) return ESP_ERR_INVALID_ARG;
+
+    /* Invalidate the in-memory catalog before the filesystem disappears. */
+    rh_launcher_set_roms(launcher, NULL, 0);
+
+#if defined(RETRO_GO)
+    if (!rg_storage_ready()) return ESP_ERR_INVALID_STATE;
+    rg_storage_commit();
+    rg_storage_deinit();
+    return rg_storage_ready() ? ESP_FAIL : ESP_OK;
+#else
+    return rh_sd_card_unmount();
+#endif
+}
+
+esp_err_t rh_storage_remount_and_scan(const rh_sd_config_t *config,
+                                      rh_launcher_state_t *launcher,
+                                      size_t *rom_count)
+{
+    if (!config || !launcher) return ESP_ERR_INVALID_ARG;
+
+#if defined(RETRO_GO)
+    if (rg_storage_ready()) return ESP_ERR_INVALID_STATE;
+#else
+    /* The local SDSPI adapter rejects a second mount until the first is gone. */
+#endif
+
+    return rh_storage_mount_and_scan(config, launcher, rom_count);
+}

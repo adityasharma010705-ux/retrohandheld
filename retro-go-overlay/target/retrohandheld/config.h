@@ -18,20 +18,20 @@
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
 
-/* Safety gate: no production wiring has been approved. */
+/* Candidate wiring is assigned; runtime remains fail-closed until physical wiring and electrical checks are confirmed. */
 #define RH_DISPLAY_TEST_ONLY 0
-#define RH_HARDWARE_WIRING_CONFIRMED 0
+#define RH_HARDWARE_WIRING_CONFIRMED 0 /* never set to 1 from a pin-map decision alone */
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
-#define RG_GPIO_LCD_MISO (-1)
-#define RG_GPIO_LCD_MOSI (-1)
-#define RG_GPIO_LCD_CLK (-1)
-#define RG_GPIO_LCD_CS (-1)
-#define RG_GPIO_LCD_DC (-1)
-#define RG_GPIO_LCD_RST (-1)
+#define RG_GPIO_LCD_MISO 13
+#define RG_GPIO_LCD_MOSI 11
+#define RG_GPIO_LCD_CLK 12
+#define RG_GPIO_LCD_CS 10
+#define RG_GPIO_LCD_DC 9
+#define RG_GPIO_LCD_RST 8
 #define RH_TOUCH_TEST_ONLY 0
 #define RH_TOUCH_ONLY_TEST 0
-#define RG_GPIO_TOUCH_CS (-1)
+#define RG_GPIO_TOUCH_CS 7
 #define RG_TOUCH_CLOCK_HZ 1000000
 #define RG_TOUCH_RAW_X_MIN 0
 #define RG_TOUCH_RAW_X_MAX 4095
@@ -40,14 +40,14 @@
 #define RG_TOUCH_SWAP_XY 0
 #define RG_TOUCH_INVERT_X 0
 #define RG_TOUCH_INVERT_Y 0
-#define RG_GPIO_LCD_BCKL (-1)
+#define RG_GPIO_LCD_BCKL (-1) /* backlight is module-powered; do not drive until electrical spec confirmed */
 
-#define RG_GPIO_SDSPI_MISO (-1)
-#define RG_GPIO_SDSPI_MOSI (-1)
-#define RG_GPIO_SDSPI_CLK (-1)
-#define RG_GPIO_SDSPI_CS (-1)
-#define RG_GPIO_PCF8574_SDA (-1)
-#define RG_GPIO_PCF8574_SCL (-1)
+#define RG_GPIO_SDSPI_MISO 39
+#define RG_GPIO_SDSPI_MOSI 40
+#define RG_GPIO_SDSPI_CLK 38
+#define RG_GPIO_SDSPI_CS 41
+#define RG_GPIO_PCF8574_SDA 6
+#define RG_GPIO_PCF8574_SCL 21
 #define RG_PCF8574_I2C_PORT I2C_NUM_0
 #define RG_PCF8574_CLOCK_HZ 100000
 #define RG_PCF8574_ADDR_1 0x20
@@ -85,6 +85,6 @@
 #define RH_JOYSTICK_R_INVERT_X 0
 #define RH_JOYSTICK_R_INVERT_Y 0
 #define RH_JOYSTICK_DIGITAL_THRESHOLD 8000
-#define RG_GPIO_SND_I2S_BCK (-1)
-#define RG_GPIO_SND_I2S_WS (-1)
-#define RG_GPIO_SND_I2S_DATA (-1)
+#define RG_GPIO_SND_I2S_BCK 16
+#define RG_GPIO_SND_I2S_WS 17
+#define RG_GPIO_SND_I2S_DATA 18

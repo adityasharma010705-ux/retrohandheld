@@ -12,7 +12,7 @@ int main(void)
     memset(report, 0xA5, sizeof(report));
 
     rh_usb_gamepad_build_report(report, 0, 0, 0, 0, 0);
-    assert(report[0] == 0 && report[1] == 0 && report[2] == 0x0F);
+    assert(report[0] == 0 && report[1] == 0 && report[2] == 8);
     for (unsigned i = 3; i < RH_USB_GAMEPAD_REPORT_SIZE; ++i)
         assert(report[i] == 0);
 

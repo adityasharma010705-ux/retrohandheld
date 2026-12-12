@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #define RH_USB_GAMEPAD_REPORT_SIZE 11u
+#define RH_USB_GAMEPAD_REPORT_DESCRIPTOR_SIZE 78u
 
 /* One standard HID gamepad input report:
  * 12 buttons, 4-bit hat switch, four signed 16-bit axes.
@@ -17,7 +18,7 @@ typedef struct {
     int16_t ry;
 } rh_usb_gamepad_state_t;
 
-extern const uint8_t rh_usb_gamepad_report_descriptor[];
+extern const uint8_t rh_usb_gamepad_report_descriptor[RH_USB_GAMEPAD_REPORT_DESCRIPTOR_SIZE];
 extern const size_t rh_usb_gamepad_report_descriptor_size;
 
 /* Convert the console's logical controls to a host-facing HID report. */

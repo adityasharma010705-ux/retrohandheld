@@ -41,10 +41,10 @@ The HID report descriptor and button numbering are defined in `usb_gamepad_repor
 
 - Keep the console launcher/emulator runtime separate from the USB gamepad application.
 - Reuse the existing input abstraction so joystick inversion, ADC calibration, button debounce and dead-zone handling are consistent.
-- Add a USB-mode state machine: CONSOLE -> EXIT_EMULATOR -> USB_HID_INIT -> USB_HID_ACTIVE -> USB_HID_STOP -> CONSOLE_RESTART.
+- Start the HID device alongside Retro-Go; no USB role-switch state machine is needed because the handheld remains the USB device while the host is connected.
 - TinyUSB/HID currently starts only when `RH_HARDWARE_WIRING_CONFIRMED` is explicitly enabled; keep it disabled until the physical wiring and native USB connector are confirmed.
 - If the selected Retro-Go/ESP-IDF build does not expose a safe native USB device path, add a separately built ESP-IDF component/application rather than mixing Arduino-only USBHIDGamepad APIs into the current IDF target.
-- Provide an explicit exit/restart path; unplugging the cable must not leave the console in a half-initialised USB state.
+- Handle host detach and reconnect without stopping the console or requiring a reboot.
 - Avoid advertising composite USB storage or serial functions until descriptor coexistence is deliberately implemented and tested.
 
 ## Validation before release
@@ -55,8 +55,8 @@ The HID report descriptor and button numbering are defined in `usb_gamepad_repor
 - [x] Start the HID device as a companion to the console runtime (no USB role switch required).
 - [ ] Verify enumeration and report descriptor on Windows and Linux.
 - [ ] Verify Android USB-OTG recognition on a compatible phone/tablet.
-- [ ] Verify every button, both sticks, trigger ranges, hat directions and neutral state.
-- [ ] Verify disconnect/reconnect, repeated mode entry/exit and no interference with normal console boot.
+- [ ] Verify every button, both sticks, digital L2/R2, hat directions and neutral state.
+- [ ] Verify USB disconnect/reconnect and no interference with normal console boot.
 - [ ] Confirm native USB D+/D- remain dedicated and no GPIO pin-map collision exists.
 
 A successful compile is not proof of physical USB enumeration. Do not call this feature ready or flash-ready until host-device testing is completed.

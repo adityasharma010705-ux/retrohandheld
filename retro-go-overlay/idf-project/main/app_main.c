@@ -21,6 +21,55 @@ static int (* volatile s_display_init_entry)(
     rh_ili9488_t *, const rh_ili9488_transport_t *, uint16_t, uint16_t, uint8_t) = rh_ili9488_init;
 #endif
 
+
+#if defined(RETRO_GO)
+/* Production display objects live for the lifetime of the console. */
+static rh_ili9488_spi_adapter_t s_display_adapter;
+static rh_ili9488_t s_display;
+
+/* Fail closed until every required display signal has a verified GPIO. */
+static esp_err_t rh_display_start(void)
+{
+    if (RG_GPIO_LCD_MOSI < 0 || RG_GPIO_LCD_CLK < 0 ||
+        RG_GPIO_LCD_CS < 0 || RG_GPIO_LCD_DC < 0 ||
+        RG_SCREEN_WIDTH == 0 || RG_SCREEN_HEIGHT == 0) {
+        ESP_LOGW(TAG, "ILI9488 runtime not started: display GPIO map is unset");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    rh_ili9488_spi_config_t config = {
+        .host = RG_SCREEN_HOST,
+        .mosi_gpio = RG_GPIO_LCD_MOSI,
+        .miso_gpio = RG_GPIO_LCD_MISO,
+        .sclk_gpio = RG_GPIO_LCD_CLK,
+        .cs_gpio = RG_GPIO_LCD_CS,
+        .dc_gpio = RG_GPIO_LCD_DC,
+        .reset_gpio = RG_GPIO_LCD_RST,
+        .clock_hz = RG_SCREEN_SPEED,
+        .max_transfer_bytes = RH_DISPLAY_MAX_TRANSFER_BYTES,
+        .bus_already_initialized = false
+    };
+
+    esp_err_t result = rh_ili9488_spi_adapter_init(&s_display_adapter, &config);
+    if (result != ESP_OK) {
+        ESP_LOGE(TAG, "ILI9488 adapter startup failed: %s", esp_err_to_name(result));
+        return result;
+    }
+
+    rh_ili9488_transport_t transport =
+        rh_ili9488_spi_transport(&s_display_adapter);
+    if (rh_ili9488_init(&s_display, &transport, RG_SCREEN_WIDTH,
+                        RG_SCREEN_HEIGHT, RG_SCREEN_MADCTL) != RH_ILI9488_OK) {
+        ESP_LOGE(TAG, "ILI9488 controller startup failed");
+        rh_ili9488_spi_adapter_deinit(&s_display_adapter);
+        return ESP_FAIL;
+    }
+
+    ESP_LOGI(TAG, "ILI9488 production display driver initialized");
+    return ESP_OK;
+}
+#endif
+
 #include "esp_chip_info.h"
 #include "esp_flash.h"
 #include "esp_heap_caps.h"
@@ -258,6 +307,10 @@ void app_main(void)
     if (run_display_colour_test() != ESP_OK)
         ESP_LOGE(TAG, "Display test failed; check panel power, backlight and SPI wiring");
 #elif defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED
+    const esp_err_t display_result = rh_display_start();
+    if (display_result != ESP_OK)
+        ESP_LOGW(TAG, "Display unavailable; refusing unsafe peripheral fallback");
+
     ESP_LOGI(TAG, "Starting native USB HID gamepad transport");
     const esp_err_t usb_result = s_usb_gamepad_start_entry();
     if (usb_result != ESP_OK)

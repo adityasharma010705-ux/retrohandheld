@@ -1,33 +1,31 @@
 # Retro-Go RetroHandheld target overlay
 
-This is the first integration layer for adapting upstream [Retro-Go](https://github.com/ducalex/retro-go) to this handheld. The upstream ESP32-S3 target is **not** copied as-is: its fixed GPIOs and 320x240 ILI9341/ST7789 display assumptions do not match this hardware.
+This branch integrates a custom Retro-Go ESP-IDF target for the ESP32-S3 N16R8 handheld. Upstream source is fetched at the immutable commit in `upstream.json`; the overlay preserves the upstream GPL-2.0 notices and component-specific license notices.
 
-## Hardware profile
-- ESP32-S3 N16R8: 16 MB flash, 8 MB PSRAM
-- SPI TFT: ILI9488, 480x320 (interface and exact breakout still need confirmation)
-- microSD storage (SPI)
-- Touch: XPT2046 resistive controller identified; SPI driver and launcher-selection scaffold exist, but runtime stays disabled pending verified GPIOs and calibration
-- Two independent analog sticks (four ADC axes)
-- Direct 4×4 button matrix with a logical 16-button map; no I/O expander is required
-- MAX98357 I2S audio
+## Current target
 
-## Porting phases
-1. Keep the existing safe PlatformIO hardware-check build.
-2. Pin upstream source revision/license (recorded in `upstream.json`); CI fetches and compile-checks it, but it is not vendored into the launcher.
-3. Create a Retro-Go custom target/config with **all GPIOs unset** until wiring is verified.
-4. Add a host-tested ILI9488 command/window core and configurable ESP-IDF SPI transport scaffold. The Retro-Go display-driver bridge now supplies the full upstream callback table (init/deinit/sync/backlight/window/buffer/send), and the overlay selects it for RG_SCREEN_DRIVER=2.
-5. Compile the callback bridge in the pinned upstream target; verify panel init/orientation only after the exact breakout and wiring are confirmed.
-6. Implement button/joystick mapping and PCF8574 scan, with ADC calibration.
-7. Enable MAX98357 I2S output and SD mounting, including shared-SPI coordination.
-8. Current checkpoint: the pinned custom target compiles in CI with GPIOs disabled. Next integrate the real top-level `launcher/` component, `retro-core/main` dispatch and selected emulator components; the current target does not yet link these into a playable application.
-9. Adapt the local controller, SD/FAT and MAX98357 adapters to Retro-Go's input, storage and audio lifecycle.
-10. Hardware bring-up and testing only after user confirms wiring; no automatic flashing.
+- ESP32-S3 N16R8, 16 MB flash / 8 MB PSRAM.
+- 480×320 SPI ILI9488 display driver bridge.
+- XPT2046 touch protocol/adapter; runtime remains disabled pending final wiring and calibration.
+- Two analog joysticks with four ADC axes and two active-low stick switches.
+- Two PCF8574T expanders at 0x20 and 0x21 for the 16 independent console buttons.
+- MAX98357A external I2S DAC path using Retro-Go's upstream audio lifecycle.
+- microSD storage owned by Retro-Go's filesystem/storage subsystem.
+- Native USB GPIO19/20 reserved. Wired USB HID gamepad mode remains a separate unimplemented application stage.
 
-## Important
-The overlay is a porting scaffold, not a working Retro-Go image. `upstream.json` pins a specific upstream commit for reproducible review; source is not yet vendored. CI currently compiles the original diagnostic scaffold and validates this profile. The build cannot establish display/touch/input compatibility without hardware information.
+## Candidate GPIO map
 
+The user authorized assigning candidate pins; see [the complete wiring map](../docs/production-candidate-wiring-map.md). The target config records these candidates, but `RH_HARDWARE_WIRING_CONFIRMED=0` keeps peripheral runtime disabled. This is deliberate: a software pin assignment does not prove that the assembled wires, module voltage levels, backlight circuit, SD routing or speaker connections are correct.
 
-## Latest validation
-- GitHub Actions workflow run #340 passed on 2026-12-02 (commit `f324dd4a77638b8d146adb1d1663eb8eb9e725f4`). All 25 host-test steps, the ESP-IDF scaffold build, and the pinned Retro-Go custom-target compile succeeded.
-- CI artifacts are diagnostic/compile-only outputs. They are not a verified playable or flash-ready firmware image.
-- Hardware GPIOs remain unassigned and runtime initialization remains disabled. Do not flash this build expecting the display, touch, SD card, controls, audio or games to work.
+## Build and validation
+
+GitHub Actions performs:
+1. Host tests for launcher, ROM catalog, input mapping, joystick pipeline, ILI9488, XPT2046 and peripheral adapters.
+2. ESP-IDF scaffold compilation.
+3. Pinned upstream Retro-Go custom-target compilation and image/partition-size checks.
+
+A passing CI job proves source/build consistency only. It does not prove display output, touch calibration, SD mounting, button behavior, joystick orientation, audio output, USB HID enumeration, battery safety or emulator performance on the physical handheld.
+
+## Release boundary
+
+Do not flash the current hardware-disabled CI artifacts as a finished console image. Production activation requires checking the physical wiring against the candidate map, confirming module electrical requirements, calibrating the touch panel and joystick centers/polarity, and validating each peripheral on the assembled board. USB HID mode also requires its own TinyUSB descriptor, lifecycle and host-enumeration tests.

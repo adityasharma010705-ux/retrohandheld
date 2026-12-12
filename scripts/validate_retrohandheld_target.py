@@ -44,6 +44,8 @@ def main():
         "RG_GPIO_SND_I2S_BCK": "16", "RG_GPIO_SND_I2S_WS": "17",
         "RG_GPIO_SND_I2S_DATA": "18",
         "RG_GPIO_JOYSTICK_L_SW": "14", "RG_GPIO_JOYSTICK_R_SW": "15",
+        "RH_JOYSTICK_L_INVERT_X": "1", "RH_JOYSTICK_L_INVERT_Y": "1",
+        "RH_JOYSTICK_R_INVERT_X": "0", "RH_JOYSTICK_R_INVERT_Y": "1",
     }
     for name, value in expected.items():
         actual = macro_value(config, name)

@@ -24,7 +24,7 @@ const uint8_t rh_usb_gamepad_report_descriptor[] = {
       0x05, 0x01,     /* Usage Page (Generic Desktop) */
       0x09, 0x39,     /* Usage (Hat Switch) */
       0x15, 0x00,     /* Logical Minimum (0) */
-      0x25, 0x08,     /* Logical Maximum (8 = neutral) */
+      0x25, 0x07,     /* Logical Maximum (7 = northwest) */
       0x35, 0x00,     /* Physical Minimum (0) */
       0x46, 0x3B, 0x01, /* Physical Maximum (315 degrees) */
       0x65, 0x14,     /* Unit (Degrees) */
@@ -56,13 +56,13 @@ static uint8_t hat_from_dpad(uint32_t pressed)
     const int left = (pressed & RH_BUTTON_LEFT) != 0;
     const int right = (pressed & RH_BUTTON_RIGHT) != 0;
 
-    if (up && down) return 8;
-    if (left && right) return 8;
+    if (up && down) return 0x0F;
+    if (left && right) return 0x0F;
     if (up) return right ? 1 : (left ? 7 : 0);
     if (right) return down ? 3 : 2;
     if (down) return left ? 5 : 4;
     if (left) return 6;
-    return 8;
+    return 0x0F;
 }
 
 static void put_i16_le(uint8_t *dst, int16_t value)

@@ -1,6 +1,6 @@
 # Wired USB HID gamepad mode
 
-**Status: HID report format, controller input bridge and Espressif TinyUSB HID transport added; CI build and physical host enumeration remain pending. A console/USB mode-selection state machine is not implemented yet.**
+**Status: HID report format, controller input bridge and Espressif TinyUSB HID transport are implemented in source; CI verification and physical host enumeration remain pending. The HID device starts alongside the console runtime when hardware activation is approved.**
 
 ## Goal
 
@@ -17,11 +17,10 @@ Allow the RetroHandheld ESP32-S3 to act as a standard wired USB HID gamepad for 
 
 ## User flow
 
-1. Dashboard offers **USB Gamepad Mode**.
-2. User selects it; firmware exits any running emulator cleanly and switches to the USB HID application.
-3. Device enumerates as a USB HID gamepad.
-4. A local controller-test screen shows button and axis states.
-5. User exits the mode from the handheld UI, or safely disconnects and reboots to return to console mode.
+1. Connect the board's native USB data port to a PC or USB-OTG Android host.
+2. The console boots normally and exposes a standard USB HID gamepad at the same time.
+3. Physical buttons and both analog sticks are sent to the host while remaining available to the console.
+4. Disconnecting the host cable does not require a mode change or reboot; the handheld continues running.
 
 ## HID report mapping
 
@@ -36,7 +35,7 @@ Allow the RetroHandheld ESP32-S3 to act as a standard wired USB HID gamepad for 
 | Left joystick X/Y | X/Y axes |
 | Right joystick X/Y | Rx/Ry axes |
 
-The HID report descriptor and button numbering are defined in `usb_gamepad_report.c`: 12 digital buttons, a 4-bit hat switch (0–7 directions; 8 neutral/null), and four signed 16-bit axes (X/Y/Rx/Ry). The 11-byte input report is built by a host-testable pure-C encoder. L2/R2 are digital buttons because the handheld has no separate analog trigger sensors. Joystick push-switches on GPIO14/15 map to L3/R3. The controller snapshot is shared with a TinyUSB HID report bridge; touchscreen virtual controls are excluded from the external gamepad report. Espressif `esp_tinyusb` is declared as an IDF component dependency and the HID class is enabled in `sdkconfig.defaults`. The report task sends the 11-byte report every 8 ms while the host is mounted. The USB mode-selection state machine and physical host enumeration are still outstanding.
+The HID report descriptor and button numbering are defined in `usb_gamepad_report.c`: 12 digital buttons, a 4-bit hat switch (0–7 directions; 8 neutral/null), and four signed 16-bit axes (X/Y/Rx/Ry). The 11-byte input report is built by a host-testable pure-C encoder. L2/R2 are digital buttons because the handheld has no separate analog trigger sensors. Joystick push-switches on GPIO14/15 map to L3/R3. The controller snapshot is shared with a TinyUSB HID report bridge; touchscreen virtual controls are excluded from the external gamepad report. Espressif `esp_tinyusb` is declared as an IDF component dependency and the HID class is enabled in `sdkconfig.defaults`. The report task sends the 11-byte report every 8 ms while the host is mounted. Physical host enumeration and concurrent console/gamepad testing are still outstanding.
 
 ## Firmware architecture
 
@@ -53,7 +52,7 @@ The HID report descriptor and button numbering are defined in `usb_gamepad_repor
 - [ ] Confirm exact ESP32-S3 board connector is native USB OTG, not USB-UART.
 - [ ] Confirm the project ESP-IDF version and TinyUSB configuration/dependency.
 - [x] Compile and host-test the HID report encoder and mapping in CI.\n- [x] Integrate the report encoder with Espressif TinyUSB HID transport.
-- [ ] Add the USB-mode selection/state machine and safe return to console mode.
+- [x] Start the HID device as a companion to the console runtime (no USB role switch required).
 - [ ] Verify enumeration and report descriptor on Windows and Linux.
 - [ ] Verify Android USB-OTG recognition on a compatible phone/tablet.
 - [ ] Verify every button, both sticks, trigger ranges, hat directions and neutral state.

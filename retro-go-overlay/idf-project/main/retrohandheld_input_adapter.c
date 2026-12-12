@@ -117,48 +117,66 @@ void rh_retrohandheld_input_deinit(void)
 #endif
 }
 
-uint32_t rh_retrohandheld_input_read(void)
+int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
 {
+    if (!pressed || !axes_out)
+        return -1;
+    *pressed = 0;
+    for (unsigned i = 0; i < 4; ++i)
+        axes_out[i] = 0;
+
 #if RH_HARDWARE_WIRING_CONFIRMED
     if (!s_ready)
-        return 0;
+        return -2;
 
-    uint32_t buttons = 0;
     uint8_t levels1 = 0xFF, levels2 = 0xFF;
-    /* Treat a failed expander sample as released for that bank only. This
-     * avoids freezing all input (including volume/touch/joysticks) on one
-     * transient I2C error, and prevents stale pressed bits being replayed. */
     const int expander1_ok = rh_pcf8574_read(&s_expander1, &levels1) == 0;
     const int expander2_ok = rh_pcf8574_read(&s_expander2, &levels2) == 0;
-    buttons |= rh_pcf8574_samples_to_buttons(
+    uint32_t buttons = rh_pcf8574_samples_to_buttons(
         levels1, expander1_ok, levels2, expander2_ok);
     buttons |= touch_read_buttons();
+
     rh_joystick_adc_reading_t reading;
-    if (rh_joystick_adc_read(&s_adc, &reading) == ESP_OK)
-    {
-        const int raw[4] = {
-            reading.left_x, reading.left_y, reading.right_x, reading.right_y
-        };
-        const rh_joystick_calibration_t left = {
-            RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
-            RH_JOYSTICK_L_DEADZONE, RH_JOYSTICK_L_INVERT_X,
-            RH_JOYSTICK_L_INVERT_Y
-        };
-        const rh_joystick_calibration_t right = {
-            RH_JOYSTICK_R_CENTER_X, RH_JOYSTICK_R_CENTER_Y,
-            RH_JOYSTICK_R_DEADZONE, RH_JOYSTICK_R_INVERT_X,
-            RH_JOYSTICK_R_INVERT_Y
-        };
-        rh_joystick_axes_t axes;
-        if (rh_joystick_axes_from_raw(raw, &left, &right, &axes) == 0)
-        {
-            buttons |= rh_dual_joystick_directions(
-                axes.left_x, axes.left_y, axes.right_x, axes.right_y,
-                RH_JOYSTICK_DIGITAL_THRESHOLD);
-        }
-    }
-    return rh_retrohandheld_map_buttons(buttons);
-#else
+    if (rh_joystick_adc_read(&s_adc, &reading) != ESP_OK)
+        return -3;
+
+    const int raw[4] = {
+        reading.left_x, reading.left_y, reading.right_x, reading.right_y
+    };
+    const rh_joystick_calibration_t left = {
+        RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
+        RH_JOYSTICK_L_DEADZONE, RH_JOYSTICK_L_INVERT_X,
+        RH_JOYSTICK_L_INVERT_Y
+    };
+    const rh_joystick_calibration_t right = {
+        RH_JOYSTICK_R_CENTER_X, RH_JOYSTICK_R_CENTER_Y,
+        RH_JOYSTICK_R_DEADZONE, RH_JOYSTICK_R_INVERT_X,
+        RH_JOYSTICK_R_INVERT_Y
+    };
+    rh_joystick_axes_t axes;
+    if (rh_joystick_axes_from_raw(raw, &left, &right, &axes) != 0)
+        return -4;
+
+    axes_out[0] = axes.left_x;
+    axes_out[1] = axes.left_y;
+    axes_out[2] = axes.right_x;
+    axes_out[3] = axes.right_y;
+    *pressed = buttons;
     return 0;
+#else
+    return -5;
 #endif
+}
+
+uint32_t rh_retrohandheld_input_read(void)
+{
+    uint32_t buttons = 0;
+    int16_t axes[4] = {0, 0, 0, 0};
+    if (rh_retrohandheld_input_read_gamepad(&buttons, axes) != 0)
+        return 0;
+
+    buttons |= rh_dual_joystick_directions(
+        axes[0], axes[1], axes[2], axes[3],
+        RH_JOYSTICK_DIGITAL_THRESHOLD);
+    return rh_retrohandheld_map_buttons(buttons);
 }

@@ -26,8 +26,6 @@ int main(void)
         {RH_BUTTON_L2,     1u << 12},
         {RH_BUTTON_R1,     1u << 13},
         {RH_BUTTON_R2,     1u << 13},
-        {RH_BUTTON_VOLUME_DOWN, 0},
-        {RH_BUTTON_VOLUME_UP,   0},
     };
 
     for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i)

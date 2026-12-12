@@ -22,7 +22,9 @@ enum {
     RH_BUTTON_L3     = 1u << 14,
     RH_BUTTON_R3     = 1u << 15,
     RH_BUTTON_VOLUME_DOWN = 1u << 16,
-    RH_BUTTON_VOLUME_UP   = 1u << 17
+    RH_BUTTON_VOLUME_UP   = 1u << 17,
+    RH_BUTTON_BACK        = 1u << 18,
+    RH_BUTTON_QUICK_MENU  = 1u << 19
 };
 
 int rh_input_map_edges(uint32_t pressed_edges, rh_launcher_input_t *out);

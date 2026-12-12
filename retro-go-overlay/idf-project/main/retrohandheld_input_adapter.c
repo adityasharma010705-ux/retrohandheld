@@ -11,7 +11,6 @@
 #include "joystick_mapper.h"
 #include "xpt2046_spi_espidf.h"
 #include "touch_controls.h"
-#include "driver/gpio.h"
 
 static rh_xpt2046_espidf_t s_touch_device;
 static rh_xpt2046_transport_t s_touch_transport;
@@ -92,27 +91,6 @@ void rh_retrohandheld_input_init(void)
         rh_pcf8574_deinit(&s_expander1);
         return;
     }
-    if (RG_GPIO_JOYSTICK_L_SW < 0 || RG_GPIO_JOYSTICK_R_SW < 0 ||
-        RG_GPIO_JOYSTICK_L_SW >= GPIO_NUM_MAX ||
-        RG_GPIO_JOYSTICK_R_SW >= GPIO_NUM_MAX ||
-        RG_GPIO_JOYSTICK_L_SW == RG_GPIO_JOYSTICK_R_SW) {
-        rh_pcf8574_deinit(&s_expander1);
-        rh_pcf8574_deinit(&s_expander2);
-        return;
-    }
-    gpio_config_t joystick_switches = {
-        .pin_bit_mask = (1ULL << RG_GPIO_JOYSTICK_L_SW) |
-                        (1ULL << RG_GPIO_JOYSTICK_R_SW),
-        .mode = GPIO_MODE_INPUT,
-        .pull_up_en = GPIO_PULLUP_ENABLE,
-        .pull_down_en = GPIO_PULLDOWN_DISABLE,
-        .intr_type = GPIO_INTR_DISABLE
-    };
-    if (gpio_config(&joystick_switches) != ESP_OK) {
-        rh_pcf8574_deinit(&s_expander1);
-        rh_pcf8574_deinit(&s_expander2);
-        return;
-    }
     if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK) {
         rh_pcf8574_deinit(&s_expander1);
         rh_pcf8574_deinit(&s_expander2);
@@ -155,12 +133,6 @@ uint32_t rh_retrohandheld_input_read(void)
     buttons |= rh_pcf8574_samples_to_buttons(
         levels1, expander1_ok, levels2, expander2_ok);
     buttons |= touch_read_buttons();
-    /* Joystick push switches share Retro-Go L3/R3 semantics. */
-    if (gpio_get_level(RG_GPIO_JOYSTICK_L_SW) == 0)
-        buttons |= RH_BUTTON_L3;
-    if (gpio_get_level(RG_GPIO_JOYSTICK_R_SW) == 0)
-        buttons |= RH_BUTTON_R3;
-
     rh_joystick_adc_reading_t reading;
     if (rh_joystick_adc_read(&s_adc, &reading) == ESP_OK)
     {

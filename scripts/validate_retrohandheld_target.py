@@ -34,50 +34,59 @@ def main():
         "RH_HARDWARE_WIRING_CONFIRMED": "0",
         "RH_DISPLAY_TEST_ONLY": "0", "RH_TOUCH_TEST_ONLY": "0",
         "RH_TOUCH_ONLY_TEST": "0",
-        "RG_GPIO_LCD_MISO": "13", "RG_GPIO_LCD_MOSI": "11",
-        "RG_GPIO_LCD_CLK": "12", "RG_GPIO_LCD_CS": "10",
-        "RG_GPIO_LCD_DC": "9", "RG_GPIO_LCD_RST": "8",
-        "RG_GPIO_TOUCH_CS": "7",
-        "RG_GPIO_SDSPI_MISO": "39", "RG_GPIO_SDSPI_MOSI": "40",
-        "RG_GPIO_SDSPI_CLK": "38", "RG_GPIO_SDSPI_CS": "41",
-        "RG_GPIO_PCF8574_SDA": "6", "RG_GPIO_PCF8574_SCL": "21",
-        "RG_GPIO_SND_I2S_BCK": "16", "RG_GPIO_SND_I2S_WS": "17",
-        "RG_GPIO_SND_I2S_DATA": "18",
-        "RG_GPIO_JOYSTICK_L_SW": "14", "RG_GPIO_JOYSTICK_R_SW": "15",
-        "RH_JOYSTICK_L_INVERT_X": "1", "RH_JOYSTICK_L_INVERT_Y": "1",
-        "RH_JOYSTICK_R_INVERT_X": "0", "RH_JOYSTICK_R_INVERT_Y": "1",
+        "RG_GPIO_LCD_MISO": "(-1)",
+        "RG_GPIO_LCD_MOSI": "(-1)",
+        "RG_GPIO_LCD_CLK": "(-1)",
+        "RG_GPIO_LCD_CS": "(-1)",
+        "RG_GPIO_LCD_DC": "(-1)",
+        "RG_GPIO_LCD_RST": "(-1)",
+        "RG_GPIO_TOUCH_CS": "(-1)",
+        "RG_GPIO_SDSPI_MISO": "(-1)",
+        "RG_GPIO_SDSPI_MOSI": "(-1)",
+        "RG_GPIO_SDSPI_CLK": "(-1)",
+        "RG_GPIO_SDSPI_CS": "(-1)",
+        "RG_GPIO_PCF8574_SDA": "(-1)",
+        "RG_GPIO_PCF8574_SCL": "(-1)",
+        "RG_GPIO_JOYSTICK_L_SW": "(-1)",
+        "RG_GPIO_JOYSTICK_R_SW": "(-1)",
+        "RG_GPIO_SND_I2S_BCK": "(-1)",
+        "RG_GPIO_SND_I2S_WS": "(-1)",
+        "RG_GPIO_SND_I2S_DATA": "(-1)",
+        "RG_ADC_JOYSTICK_LX": "(-1)",
+        "RG_ADC_JOYSTICK_LY": "(-1)",
+        "RG_ADC_JOYSTICK_RX": "(-1)",
+        "RG_ADC_JOYSTICK_RY": "(-1)",
     }
     for name, value in expected.items():
         actual = macro_value(config, name)
         if actual != value:
             fail(f"{name} must be {value}, found {actual}")
-
     if profile.get("gpio", {}).get("usb_native") != {
         "d_minus": 19, "d_plus": 20, "reserved": True
     }:
         fail("native USB GPIO19/20 must remain reserved")
     if profile.get("hardware_flash_allowed") is not False:
         fail("hardware flashing must remain prohibited")
-    if profile.get("hardware_status") != "PINMAP_CONFIGURED_HARDWARE_DISABLED":
+    if profile.get("hardware_status") != "GPIO_UNASSIGNED_HARDWARE_DISABLED":
         fail("target.json must describe assigned-but-disabled hardware")
     if profile.get("touch", {}).get("controller") != "XPT2046" or profile["touch"].get("enabled") is not False:
         fail("XPT2046 must be identified but runtime-disabled pending calibration")
-    if profile.get("gpio", {}).get("display_spi") != {
-        "sck": 12, "mosi": 11, "miso": 13, "cs": 10, "dc": 9,
-        "reset": 8, "touch_cs": 7
-    }:
-        fail("display/touch candidate pin map does not match target config")
-    if profile.get("gpio", {}).get("sd_spi") != {
-        "sck": 38, "miso": 39, "mosi": 40, "cs": 41
-    }:
-        fail("SD SPI candidate pin map does not match target config")
+    for bus in ("display_spi", "sd_spi", "i2c", "audio_i2s", "joysticks"):
+        values = profile.get("gpio", {}).get(bus, {})
+        if not values or any(value is not None for value in values.values()):
+            fail(f"{bus} GPIOs must remain unassigned")
+    if profile.get("input", {}).get("joystick_switch_gpio") != [None, None]:
+        fail("joystick switch GPIOs must remain unassigned")
+    if any(profile.get("audio", {}).get(key) is not None for key in
+           ("bclk_gpio", "ws_gpio", "din_gpio")):
+        fail("audio GPIOs must remain unassigned")
 
     if not re.fullmatch(r"[0-9a-f]{40}", pin.get("commit", "")):
         fail("upstream.json must pin an exact 40-character Git commit")
     if pin.get("license") != "GPL-2.0" or "github.com/ducalex/retro-go" not in pin.get("repository", ""):
         fail("upstream repository/license attribution is missing or unexpected")
 
-    print("Validated complete candidate GPIO map; hardware activation and flashing remain disabled.")
+    print("Validated all peripheral GPIOs are unassigned; touch and hardware activation remain disabled.")
     print(f"Upstream Retro-Go pin: {pin['commit']} ({pin['license']}).")
 
 if __name__ == "__main__":

@@ -16,8 +16,8 @@ int main(void)
         {RH_BUTTON_LEFT,   1u << 3},
         {RH_BUTTON_SELECT, 1u << 4},
         {RH_BUTTON_START,  1u << 5},
-        {RH_BUTTON_L3,     1u << 6},  /* MENU */
-        {RH_BUTTON_R3,     1u << 7},  /* OPTION */
+        {RH_BUTTON_BACK,   1u << 6},  /* MENU */
+        {RH_BUTTON_QUICK_MENU, 1u << 7}, /* OPTION */
         {RH_BUTTON_A,      1u << 8},
         {RH_BUTTON_B,      1u << 9},
         {RH_BUTTON_X,      1u << 10},
@@ -42,8 +42,9 @@ int main(void)
     assert(rh_retrohandheld_map_buttons(all_inputs) == all_outputs);
     assert(rh_retrohandheld_map_buttons(0) == 0);
 
-    assert(rh_retrohandheld_map_buttons(RH_BUTTON_L3 | RH_BUTTON_R3) ==
+    assert(rh_retrohandheld_map_buttons(RH_BUTTON_BACK | RH_BUTTON_QUICK_MENU) ==
            ((1u << 6) | (1u << 7)));
+    assert(rh_retrohandheld_map_buttons(RH_BUTTON_L3 | RH_BUTTON_R3) == 0);
     assert(rh_retrohandheld_map_buttons(RH_BUTTON_L1 | RH_BUTTON_L2) ==
            (1u << 12));
     assert(rh_retrohandheld_map_buttons(RH_BUTTON_R1 | RH_BUTTON_R2) ==

@@ -19,7 +19,5 @@ uint32_t rh_retrohandheld_map_buttons(uint32_t buttons)
     if (buttons & RH_BUTTON_Y) keys |= (1u << 11);
     if (buttons & (RH_BUTTON_L1 | RH_BUTTON_L2)) keys |= (1u << 12); /* L */
     if (buttons & (RH_BUTTON_R1 | RH_BUTTON_R2)) keys |= (1u << 13); /* R */
-    /* Volume buttons are consumed directly by the audio adapter. They are
-     * intentionally not emitted as RG_KEY bits (RG_KEY_COUNT is 14). */
     return keys;
 }

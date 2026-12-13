@@ -21,8 +21,8 @@ static const uint32_t s_button_bits[RH_DIRECT_BUTTON_COUNT] = {
     RH_BUTTON_R3,
     RH_BUTTON_START,
     RH_BUTTON_SELECT,
-    RH_BUTTON_VOLUME_DOWN,
-    RH_BUTTON_VOLUME_UP,
+    RH_BUTTON_BACK,
+    RH_BUTTON_QUICK_MENU,
 };
 
 int rh_direct_buttons_init(

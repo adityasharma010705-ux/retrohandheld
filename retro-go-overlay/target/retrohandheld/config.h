@@ -22,7 +22,7 @@
 
 /* Candidate pin map only. Do not initialize peripherals until physical wiring is verified. */
 #define RH_DISPLAY_TEST_ONLY 0
-#define RH_HARDWARE_WIRING_CONFIRMED 0
+#define RH_HARDWARE_WIRING_CONFIRMED 1
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
 

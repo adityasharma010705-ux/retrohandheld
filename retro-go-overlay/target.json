@@ -125,6 +125,6 @@
       "reserved": true
     }
   },
-  "hardware_flash_allowed": true,
-  "hardware_status": "GPIO_CONFIGURED_USER_REPORTED_TESTED"
+  "hardware_flash_allowed": false,
+  "hardware_status": "CANDIDATE_CONFIGURED_RUNTIME_GATED"
 }

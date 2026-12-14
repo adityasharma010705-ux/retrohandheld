@@ -6,12 +6,10 @@
 #if defined(RETRO_GO)
 #include "retrohandheld_input_adapter.h"
 #include "xpt2046_spi_espidf.h"
-#include "usb_gamepad_tinyusb.h"
 extern void rh_retrohandheld_boot(void);
 /* Retain the dispatcher and adapters in the linked firmware image. */
 static void (* volatile s_retrohandheld_boot_entry)(void) = rh_retrohandheld_boot;
 static void (* volatile s_input_init_entry)(void) = rh_retrohandheld_input_init;
-static esp_err_t (* volatile s_usb_gamepad_start_entry)(void) = rh_usb_gamepad_tinyusb_start;
 static void (* volatile s_input_deinit_entry)(void) = rh_retrohandheld_input_deinit;
 static uint32_t (* volatile s_input_read_entry)(void) = rh_retrohandheld_input_read;
 #endif
@@ -241,8 +239,6 @@ void app_main(void)
     ESP_LOGI(TAG, "Input adapter link check: %s",
              (s_input_init_entry && s_input_deinit_entry && s_input_read_entry)
                  ? "present" : "missing");
-    ESP_LOGI(TAG, "USB gamepad transport link check: %s",
-             s_usb_gamepad_start_entry ? "present" : "missing");
 #endif
 
 #if defined(RETRO_GO) && RH_TOUCH_ONLY_TEST
@@ -254,11 +250,6 @@ void app_main(void)
     if (run_display_colour_test() != ESP_OK)
         ESP_LOGE(TAG, "Display test failed; check panel power, backlight and SPI wiring");
 #elif defined(RETRO_GO) && RH_HARDWARE_WIRING_CONFIRMED
-    ESP_LOGI(TAG, "Starting native USB HID gamepad transport");
-    const esp_err_t usb_result = s_usb_gamepad_start_entry();
-    if (usb_result != ESP_OK)
-        ESP_LOGW(TAG, "USB gamepad unavailable: %s; continuing console boot",
-                 esp_err_to_name(usb_result));
     ESP_LOGI(TAG, "Starting Retro-Go launcher/emulator dispatcher");
     s_retrohandheld_boot_entry();
     ESP_LOGE(TAG, "Retro-Go launcher returned unexpectedly");

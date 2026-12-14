@@ -225,7 +225,7 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
-          idf.py merge-bin -o build/retrohandheld-full-flash.bin
+          idf.py merge-bin -o retrohandheld-full-flash.bin
           test -s build/retrohandheld-full-flash.bin
           echo "Merged flash image created at offset 0x0"
       - name: Create candidate-map compile-validation manifest

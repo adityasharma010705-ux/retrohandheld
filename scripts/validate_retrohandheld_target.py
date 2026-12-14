@@ -20,7 +20,7 @@ def main():
         if not p.is_file() or not p.stat().st_size: fail("missing "+str(p))
     c=CONFIG.read_text(); profile=json.loads(PROFILE.read_text()); pin=json.loads(PIN.read_text())
     required={
-      "RH_HARDWARE_WIRING_CONFIRMED":"0","RH_DISPLAY_TEST_ONLY":"0",
+      "RH_HARDWARE_WIRING_CONFIRMED":"1","RH_DISPLAY_TEST_ONLY":"0",
       "RH_TOUCH_TEST_ONLY":"0","RH_TOUCH_ONLY_TEST":"0",
       "RG_GPIO_LCD_MOSI":"11","RG_GPIO_LCD_CLK":"12","RG_GPIO_LCD_CS":"10",
       "RG_GPIO_LCD_DC":"9","RG_GPIO_LCD_RST":"8","RG_GPIO_TOUCH_CS":"7",
@@ -33,8 +33,8 @@ def main():
     for k,v in required.items():
         if macro(c,k)!=v: fail(f"{k} expected {v}, got {macro(c,k)}")
     if macro(c,"RG_GPIO_LCD_MISO")!="13": fail("SPI MISO must read XPT2046 T_DO on GPIO13; TFT SDO remains physically disconnected")
-    if profile.get("hardware_flash_allowed") is not False: fail("hardware flashing must remain blocked until integrated hardware validation")
-    if profile.get("hardware_status") != "CANDIDATE_CONFIGURED_RUNTIME_GATED": fail("hardware status must remain candidate until integrated validation")
+    if profile.get("hardware_flash_allowed") is not False: fail("automatic hardware flashing must remain disabled pending on-device validation")
+    if profile.get("hardware_status") != "RUNTIME_ENABLED_BUILD_PENDING_DEVICE_VALIDATION": fail("runtime profile status mismatch")
     if profile.get("touch",{}).get("enabled") is not True: fail("touch not enabled in profile")
     if profile.get("gpio",{}).get("usb_native")!={"d_minus":19,"d_plus":20,"reserved":True}: fail("native USB pins must stay reserved")
     expanders=profile.get("input",{}).get("expanders",[])

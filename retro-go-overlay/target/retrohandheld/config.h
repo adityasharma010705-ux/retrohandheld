@@ -1,5 +1,6 @@
 #pragma once
 #include "driver/spi_master.h"
+#include "driver/adc.h"
 #include "driver/sdspi_host.h"
 
 #define RG_TARGET_NAME "RETROHANDHELD-ESP32-S3-N16R8"

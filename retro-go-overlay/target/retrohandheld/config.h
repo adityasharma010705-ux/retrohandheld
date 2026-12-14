@@ -20,9 +20,9 @@
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
 
-/* User-confirmed RetroHandheld wiring. USB native GPIO19/20 remain reserved. */
+/* Candidate pin map only. Do not initialize peripherals until physical wiring is verified. */
 #define RH_DISPLAY_TEST_ONLY 0
-#define RH_HARDWARE_WIRING_CONFIRMED 1
+#define RH_HARDWARE_WIRING_CONFIRMED 0
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
 

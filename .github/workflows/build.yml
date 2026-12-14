@@ -228,22 +228,27 @@ jobs:
           idf.py merge-bin -o retrohandheld-full-flash.bin
           test -s build/retrohandheld-full-flash.bin
           echo "Merged flash image created at offset 0x0"
-      - name: Create candidate-map compile-validation manifest
+      - name: Create runtime-configuration validation manifest
         working-directory: retro-go-overlay/idf-project
         run: |
+          config="../target/retrohandheld/config.h"
+          hardware_confirmed=false
+          if grep -Eq '^#define RH_HARDWARE_WIRING_CONFIRMED[[:space:]]+1([[:space:]]|$)' "$config"; then
+            hardware_confirmed=true
+          fi
           {
             echo "target=RG_TARGET_RETROHANDHELD"
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
-            echo "hardware_wiring_confirmed=false"
-            echo "display_test_only=false"
-            echo "touch_only_test=false"
-            echo "touch_test_only=false"
-            echo "gpio_assignments=unassigned pending board-level verification"
-            echo "display_controller=ILI9488; interface and GPIO mapping unverified; runtime disabled"
-            echo "touch_controller=disabled; XPT2046 identification and wiring not yet verified"
-            echo "peripherals=compile-time drivers only; GPIOs unassigned pending verification"
-            echo "flash_policy=hardware-enabled candidate; compile success does not replace on-device validation"
-            echo "artifact_status=compile-only candidate; not hardware-ready or flash-approved"
+            echo "hardware_wiring_confirmed=$hardware_confirmed"
+            echo "display_test_only=$(awk '/^#define RH_DISPLAY_TEST_ONLY /{print $3}' "$config")"
+            echo "touch_only_test=$(awk '/^#define RH_TOUCH_ONLY_TEST /{print $3}' "$config")"
+            echo "touch_test_only=$(awk '/^#define RH_TOUCH_TEST_ONLY /{print $3}' "$config")"
+            echo "gpio_assignments=assigned in target/retrohandheld/config.h; see production-candidate-wiring-map.md"
+            echo "display_controller=ILI9488 SPI runtime adapter enabled when hardware_wiring_confirmed=true; 20MHz SPI"
+            echo "touch_controller=XPT2046 shared SPI input adapter enabled; calibration remains provisional"
+            echo "peripherals=PCF8574T buttons, dual ADC joysticks, SPI3 microSD and MAX98357A I2S configured in runtime profile"
+            echo "flash_policy=compile artifact only; physical boot and peripheral operation are not certified"
+            echo "artifact_status=merged flash image built; hardware validation pending; flash only with recovery path available"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
             echo "application_sha256:"
             sha256sum build/retrohandheld.bin

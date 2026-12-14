@@ -9,9 +9,12 @@ PIN=ROOT/"retro-go-overlay/upstream.json"
 def fail(msg):
     print("ERROR: "+msg,file=sys.stderr); raise SystemExit(1)
 def macro(config,name):
-    m=re.search(rf"^\\s*#define\\s+{re.escape(name)}\\s+([^/\s]+)",config,re.M)
-    if not m: fail(name+" missing")
-    return m.group(1)
+    prefix = "#define " + name + " "
+    for line in config.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(prefix):
+            return stripped[len(prefix):].split()[0]
+    fail(name+" missing")
 def main():
     for p in (CONFIG,PROFILE,PIN):
         if not p.is_file() or not p.stat().st_size: fail("missing "+str(p))

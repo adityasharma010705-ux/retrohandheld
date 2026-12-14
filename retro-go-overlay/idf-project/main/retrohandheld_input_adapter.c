@@ -22,12 +22,12 @@ static int s_touch_ready;
 
 static void touch_try_attach(void)
 {
-    if (s_touch_ready || RG_GPIO_TOUCH_CS < 0 || RG_GPIO_LCD_MISO < 0 ||
+    if (s_touch_ready || RG_GPIO_TOUCH_CS < 0 ||
         RG_GPIO_TOUCH_CS == RG_GPIO_LCD_CS)
         return;
 
-    /* rg_input_init runs before rg_display_init in Retro-Go. Therefore this
-     * attach is retried from polling until the display has created SPI2. */
+    /* XPT2046 uses its own T_DO data path on the shared SPI bus; the TFT's
+     * SDO/MISO pin may remain disconnected. Retry until display creates SPI2. */
     if (rh_xpt2046_espidf_attach(&s_touch_device, SPI2_HOST,
                                  RG_GPIO_TOUCH_CS, RG_TOUCH_CLOCK_HZ) == ESP_OK) {
         s_touch_transport = rh_xpt2046_espidf_transport(&s_touch_device);

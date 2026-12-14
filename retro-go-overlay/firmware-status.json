@@ -22,7 +22,6 @@
   "gpio_assigned": true,
   "hardware_flash_allowed": false,
   "release_blockers": [
-    "resolve all current GitHub Actions failures and produce a current artifact",
     "enable and compile a staged hardware boot path only after reviewing peripheral initialization order and failure handling",
     "verify first integrated boot and peripheral initialization on the physical ESP32-S3",
     "verify SD reads, ROM launch, saves and safe card removal",
@@ -39,10 +38,10 @@
     "retro_go_custom_target": "Unified Retro-Go custom target passed in workflow run 47018127259; compile-only with GPIO hardware support disabled.",
     "hardware_validation": "not performed",
     "latest_checkpoint": {
-      "workflow_run": 49269197754,
-      "commit": "0684407ee28ebbf71458407a6c018d6863836679",
-      "result": "in_progress_at_last_check",
-      "scope": "Validator now checks the candidate runtime gate consistently; host tests, ESP-IDF scaffold and Retro-Go custom-target builds are running. No pass/fail result has been claimed yet."
+      "workflow_run": 49269525938,
+      "commit": "0fc6b74fd6eb0a81da5e93acabe4700fd9900362",
+      "result": "passed",
+      "scope": "All three GitHub Actions jobs passed: host tests and PlatformIO diagnostic target, isolated ESP-IDF scaffold, and custom Retro-Go ESP32-S3 target compile. Linked image size check and build manifest passed. Compile-only; physical hardware runtime remains gated."
     },
     "linked_app_image_size_bytes": 1159952,
     "retro_core_partition_size_bytes": 16711680,
@@ -81,12 +80,11 @@
     },
     "latest_code_change_after_checkpoint": "Stage 1 display-only boot initializes the ILI9488 adapter and writes five RGB colour bands; six candidate display GPIOs enabled while all other peripheral GPIOs remain disabled.",
     "artifact": {
-      "workflow_run": 47018127259,
-      "name": "retrohandheld-custom-target-ci",
+      "workflow_run": 49269525938,
+      "name": "retrohandheld-compile-only-candidate",
       "binary": "retrohandheld.bin",
-      "sha256": "b732ea65eb36fd21e2971eee8bf6d0ad4c3839f36f5ed69017bb282572ba1",
-      "size_bytes": 1158688,
-      "status": "compile-only; hardware wiring unconfirmed; do not flash"
+      "size_bytes": 1431103,
+      "status": "compile-only; hardware runtime gate disabled; not a verified playable firmware"
     }
   },
   "board_photo_review": {
@@ -126,8 +124,8 @@
     "details": "The pinned upstream launcher entry is transformed by scripts/apply_retrohandheld_retro_go_target.py from rg_system_init() to rg_system_reinit() so the unified boot dispatcher can initialize Retro-Go once and then enter the launcher without triggering the upstream already-initialized assertion. The dispatcher namespace routes match the pinned Retro-Go core entry points.",
     "runtime_tested": false
   },
-  "latest_repository_commit": "0684407ee28ebbf71458407a6c018d6863836679",
-  "latest_code_change_after_checkpoint": "Validator/profile consistency correction; hardware runtime remains gated and pin assignments unchanged.",
+  "latest_repository_commit": "0fc6b74fd6eb0a81da5e93acabe4700fd9900362",
+  "latest_code_change_after_checkpoint": "Firmware status metadata synchronized with the successful compile-only workflow and current hardware runtime gate; GPIO assignments unchanged.",
   "display_gpio_assigned": true,
   "non_display_gpio_assigned": true,
   "runtime_enabled": false,

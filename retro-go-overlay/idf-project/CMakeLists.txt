@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-# The custom target is compile-only until all board and peripheral wiring is verified.
+# Hardware-enabled RetroHandheld target; flash only after reviewing the generated board-specific bundle.
 # The standalone ESP-IDF job remains independent when the upstream checkout is absent.
 set(RG_BUILD_TARGET RG_TARGET_RETROHANDHELD)
 set(RG_PROJECT_APP "retro-core")

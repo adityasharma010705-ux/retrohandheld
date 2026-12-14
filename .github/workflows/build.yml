@@ -225,6 +225,9 @@ jobs:
           echo "Linked application image: ${image_size} bytes"
           echo "retro-core partition capacity: ${partition_size} bytes"
           test "${image_size}" -le "${partition_size}"
+          idf.py merge-bin -o build/retrohandheld-full-flash.bin
+          test -s build/retrohandheld-full-flash.bin
+          echo "Merged flash image created at offset 0x0"
       - name: Create candidate-map compile-validation manifest
         working-directory: retro-go-overlay/idf-project
         run: |
@@ -251,6 +254,7 @@ jobs:
           name: retrohandheld-hardware-enabled-firmware-candidate
           path: |
             retro-go-overlay/idf-project/build/retrohandheld.bin
+            retro-go-overlay/idf-project/build/retrohandheld-full-flash.bin
             retro-go-overlay/idf-project/build/bootloader/bootloader.bin
             retro-go-overlay/idf-project/build/partition_table/partition-table.bin
             retro-go-overlay/idf-project/build/flasher_args.json

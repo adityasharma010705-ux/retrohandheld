@@ -31,7 +31,7 @@ static void lcd_init(void)
         .dc_gpio = RG_GPIO_LCD_DC,
         .reset_gpio = RG_GPIO_LCD_RST,
         .clock_hz = RG_SCREEN_SPEED,
-        .max_transfer_bytes = 16384,
+        .max_transfer_bytes = RH_DISPLAY_MAX_TRANSFER_BYTES,
         .bus_already_initialized = false
     };
 

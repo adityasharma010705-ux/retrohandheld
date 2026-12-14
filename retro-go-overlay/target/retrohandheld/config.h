@@ -27,7 +27,7 @@
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
 
 /* ILI9488: display SDO/MISO intentionally disconnected. */
-#define RG_GPIO_LCD_MISO (-1)
+#define RG_GPIO_LCD_MISO 13 /* XPT2046 T_DO; TFT SDO pin remains physically disconnected */
 #define RG_GPIO_LCD_MOSI 11
 #define RG_GPIO_LCD_CLK 12
 #define RG_GPIO_LCD_CS 10
@@ -42,8 +42,8 @@
 #define RG_TOUCH_RAW_Y_MIN 0
 #define RG_TOUCH_RAW_Y_MAX 4095
 #define RG_TOUCH_SWAP_XY 0
-#define RG_TOUCH_INVERT_X 0
-#define RG_TOUCH_INVERT_Y 0
+#define RG_TOUCH_INVERT_X 1
+#define RG_TOUCH_INVERT_Y 1
 #define RG_GPIO_LCD_BCKL (-1) /* backlight remains module-powered */
 
 /* Separate microSD module, SPI3. Verify module VCC is compatible before power-up. */

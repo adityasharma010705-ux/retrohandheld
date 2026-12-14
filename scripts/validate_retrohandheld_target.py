@@ -32,7 +32,7 @@ def main():
       "RG_ADC_JOYSTICK_RX":"ADC_CHANNEL_3","RG_ADC_JOYSTICK_RY":"ADC_CHANNEL_4"}
     for k,v in required.items():
         if macro(c,k)!=v: fail(f"{k} expected {v}, got {macro(c,k)}")
-    if macro(c,"RG_GPIO_LCD_MISO")!="(-1)": fail("LCD SDO must remain disconnected")
+    if macro(c,"RG_GPIO_LCD_MISO")!="13": fail("SPI MISO must read XPT2046 T_DO on GPIO13; TFT SDO remains physically disconnected")
     if profile.get("hardware_flash_allowed") is not True: fail("hardware profile not enabled")
     if profile.get("touch",{}).get("enabled") is not True: fail("touch not enabled in profile")
     if profile.get("gpio",{}).get("usb_native")!={"d_minus":19,"d_plus":20,"reserved":True}: fail("native USB pins must stay reserved")

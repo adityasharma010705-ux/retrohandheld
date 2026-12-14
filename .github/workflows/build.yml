@@ -207,7 +207,7 @@ jobs:
           PY
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Build hardware-enabled RetroHandheld custom Retro-Go target
+      - name: Build compile-only RetroHandheld custom Retro-Go target
         working-directory: retro-go-overlay/idf-project
         run: |
           . /opt/esp/idf/export.sh
@@ -234,16 +234,16 @@ jobs:
           {
             echo "target=RG_TARGET_RETROHANDHELD"
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
-            echo "hardware_wiring_confirmed=true"
+            echo "hardware_wiring_confirmed=false"
             echo "display_test_only=false"
             echo "touch_only_test=false"
             echo "touch_test_only=false"
-            echo "gpio_assignments=enabled; see target/retrohandheld/config.h"
-            echo "display_controller=ILI9488; SPI2; GPIO SCK=12 MOSI=11 CS=10 DC=9 RESET=8"
-            echo "touch_controller=XPT2046; SPI2; T_DO=13 CS=7; TFT SDO disconnected"
-            echo "peripherals=SD GPIO38/39/40/41; PCF8574 0x20/0x21 SDA6 SCL21; joysticks GPIO1/2/4/5; MAX98357A I2S16/17/18"
+            echo "gpio_assignments=unassigned pending board-level verification"
+            echo "display_controller=ILI9488; interface and GPIO mapping unverified; runtime disabled"
+            echo "touch_controller=disabled; XPT2046 identification and wiring not yet verified"
+            echo "peripherals=compile-time drivers only; GPIOs unassigned pending verification"
             echo "flash_policy=hardware-enabled candidate; compile success does not replace on-device validation"
-            echo "artifact_status=hardware-enabled firmware candidate; board-level validation required"
+            echo "artifact_status=compile-only candidate; not hardware-ready or flash-approved"
             echo "application_image_bytes=$(stat -c%s build/retrohandheld.bin)"
             echo "application_sha256:"
             sha256sum build/retrohandheld.bin
@@ -251,7 +251,7 @@ jobs:
       - name: Upload custom target compile artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: retrohandheld-hardware-enabled-firmware-candidate
+          name: retrohandheld-compile-only-candidate
           path: |
             retro-go-overlay/idf-project/build/retrohandheld.bin
             retro-go-overlay/idf-project/build/retrohandheld-full-flash.bin

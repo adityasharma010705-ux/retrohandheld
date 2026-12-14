@@ -83,7 +83,9 @@
     "interface": "I2S",
     "bclk_gpio": 16,
     "ws_gpio": 17,
-    "din_gpio": 18
+    "din_gpio": 18,
+    "software_path": "Retro-Go native external I2S DAC driver",
+    "runtime_enabled": true
   },
   "gpio": {
     "display_spi": {
@@ -126,5 +128,5 @@
     }
   },
   "hardware_flash_allowed": false,
-  "hardware_status": "CANDIDATE_CONFIGURED_RUNTIME_GATED"
+  "hardware_status": "RUNTIME_ENABLED_BUILD_PENDING_DEVICE_VALIDATION"
 }

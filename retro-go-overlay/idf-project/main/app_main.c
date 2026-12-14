@@ -2,6 +2,8 @@
 #include <string.h>
 #include "launcher.h"
 #include "config.h"
+#include "ili9488_spi.h"
+#include "ili9488_spi_espidf.h"
 
 #if defined(RETRO_GO)
 #include "retrohandheld_input_adapter.h"

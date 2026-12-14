@@ -20,7 +20,7 @@ def main():
         if not p.is_file() or not p.stat().st_size: fail("missing "+str(p))
     c=CONFIG.read_text(); profile=json.loads(PROFILE.read_text()); pin=json.loads(PIN.read_text())
     required={
-      "RH_HARDWARE_WIRING_CONFIRMED":"1","RH_DISPLAY_TEST_ONLY":"0",
+      "RH_HARDWARE_WIRING_CONFIRMED":"0","RH_DISPLAY_TEST_ONLY":"0",
       "RH_TOUCH_TEST_ONLY":"0","RH_TOUCH_ONLY_TEST":"0",
       "RG_GPIO_LCD_MOSI":"11","RG_GPIO_LCD_CLK":"12","RG_GPIO_LCD_CS":"10",
       "RG_GPIO_LCD_DC":"9","RG_GPIO_LCD_RST":"8","RG_GPIO_TOUCH_CS":"7",
@@ -33,7 +33,7 @@ def main():
     for k,v in required.items():
         if macro(c,k)!=v: fail(f"{k} expected {v}, got {macro(c,k)}")
     if macro(c,"RG_GPIO_LCD_MISO")!="13": fail("SPI MISO must read XPT2046 T_DO on GPIO13; TFT SDO remains physically disconnected")
-    if profile.get("hardware_flash_allowed") is not True: fail("hardware profile not enabled")
+    if profile.get("hardware_flash_allowed") is not False: fail("hardware flashing must remain blocked until integrated hardware validation")
     if profile.get("touch",{}).get("enabled") is not True: fail("touch not enabled in profile")
     if profile.get("gpio",{}).get("usb_native")!={"d_minus":19,"d_plus":20,"reserved":True}: fail("native USB pins must stay reserved")
     expanders=profile.get("input",{}).get("expanders",[])
@@ -41,5 +41,5 @@ def main():
     if expanders[1].get("pins",[])[-1]!="QUICK_MENU": fail("PCF #2 P7 Quick Menu missing")
     if not re.fullmatch(r"[0-9a-f]{40}",pin.get("commit","")): fail("upstream commit pin invalid")
     if pin.get("license")!="GPL-2.0": fail("upstream GPL attribution missing")
-    print("Enabled RetroHandheld GPIO profile validated.")
+    print("RetroHandheld GPIO candidate validated; hardware runtime remains safely gated.")
 if __name__=="__main__": main()

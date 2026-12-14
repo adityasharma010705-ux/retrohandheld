@@ -1,6 +1,6 @@
 # RetroHandheld complete candidate wiring map
 
-Status: GPIOs are now assigned in the firmware target profile by user authorization. This is a candidate wiring plan, **not proof of physical continuity or electrical compatibility**. The firmware keeps `RH_HARDWARE_WIRING_CONFIRMED=0`; hardware initialization and flashing remain disabled until the assembled connections are checked.
+Status: GPIOs are assigned in the firmware target profile. The user reports the separate microSD module was tested successfully while powered from 5V through its onboard regulator. This confirms the user's SD-module test, not the complete console or every signal path. The firmware keeps `RH_HARDWARE_WIRING_CONFIRMED=0`; full console initialization remains disabled until the remaining assembled connections are checked.
 
 Target: ESP32-S3 N16R8 (16 MB flash / 8 MB PSRAM). Preserve GPIO19/20 for native USB. Do not use GPIO35-37 (octal PSRAM). GPIO39/40 are JTAG-capable; using them for SD SPI means external JTAG is unavailable. GPIO38's module/carrier routing must be confirmed.
 
@@ -63,7 +63,7 @@ The four extra buttons are Start, Select, Back and Quick Menu. Back and Quick Me
 
 - Establish a common ground between ESP32, display, SD, expanders and amplifier.
 - Confirm the exact TFT module VCC and LED/backlight requirements before connecting either to 3V3 or 5V. Backlight GPIO/PWM is deliberately unassigned.
-- The user's earlier separate SD breakout has an AMS1117 regulator and was described as requiring 4.5–5.5 V input. Verify whether the actual display-mounted SD socket is that same circuit before choosing its supply. Signal lines must remain ESP32-safe.
+- The separate microSD module is confirmed by the user as a 5V-powered module with a built-in voltage regulator and has reportedly been tested. Its SPI pin assignment is GPIO38/39/40/41 as listed above. This does not by itself prove the full console's SD initialization path.
 - MAX98357A speaker connects across SPK+ and SPK−, not from either speaker output to GND. Confirm amplifier supply and speaker impedance.
 - Joystick analog outputs must remain within 0–3.3 V. The current software defaults invert both left-stick axes and the right-stick Y axis, matching the previously reported Minecraft orientation; right-stick X remains normal. Calibrate centers/dead zones and verify this orientation after bring-up. Stick-click switches are active-low on GPIO14/GPIO15, but are deliberately not injected into the Retro-Go console button mask: PCF8574T P6/P7 already implement Back/Quick Menu through Retro-Go's L3/R3 menu/option actions. The stick-click GPIOs are reserved for the separate USB HID gamepad mode.
 - Battery was described as a 3.7 V Li-ion/LiPo cell, 4.2 V maximum. Do not treat it as LiFePO4; select the charger/protection/boost arrangement for the exact cell chemistry and rated current.

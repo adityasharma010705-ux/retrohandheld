@@ -9,7 +9,7 @@ PIN=ROOT/"retro-go-overlay/upstream.json"
 def fail(msg):
     print("ERROR: "+msg,file=sys.stderr); raise SystemExit(1)
 def macro(config,name):
-    m=re.search(rf"^\\s*#define\\s+{re.escape(name)}\\s+([^/\\s]+)",config,re.M)
+    m=re.search(rf"^\\s*#define\\s+{re.escape(name)}\\s+([^/\s]+)",config,re.M)
     if not m: fail(name+" missing")
     return m.group(1)
 def main():

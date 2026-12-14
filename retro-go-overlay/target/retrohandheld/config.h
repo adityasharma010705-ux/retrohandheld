@@ -46,7 +46,7 @@
 #define RG_TOUCH_INVERT_Y 1
 #define RG_GPIO_LCD_BCKL (-1) /* backlight remains module-powered */
 
-/* Separate microSD module, SPI3. Verify module VCC is compatible before power-up. */
+/* Separate microSD module, SPI3. User reports this 5V-regulator module was tested successfully. */
 #define RG_GPIO_SDSPI_MISO 39
 #define RG_GPIO_SDSPI_MOSI 40
 #define RG_GPIO_SDSPI_CLK 38

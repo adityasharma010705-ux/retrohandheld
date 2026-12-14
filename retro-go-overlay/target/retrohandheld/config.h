@@ -21,7 +21,7 @@
 #define RG_BATTERY_DRIVER 0
 
 /* Candidate pin map only. Do not initialize peripherals until physical wiring is verified. */
-#define RH_DISPLAY_TEST_ONLY 0
+#define RH_DISPLAY_TEST_ONLY 1
 #define RH_HARDWARE_WIRING_CONFIRMED 0
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 4092
@@ -33,7 +33,7 @@
 #define RG_GPIO_LCD_CS 10
 #define RG_GPIO_LCD_DC 9
 #define RG_GPIO_LCD_RST 8
-#define RH_TOUCH_TEST_ONLY 0
+#define RH_TOUCH_TEST_ONLY 1
 #define RH_TOUCH_ONLY_TEST 0
 #define RG_GPIO_TOUCH_CS 7
 #define RG_TOUCH_CLOCK_HZ 1000000

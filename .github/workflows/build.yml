@@ -251,5 +251,10 @@ jobs:
           name: retrohandheld-hardware-enabled-firmware-candidate
           path: |
             retro-go-overlay/idf-project/build/retrohandheld.bin
+            retro-go-overlay/idf-project/build/bootloader/bootloader.bin
+            retro-go-overlay/idf-project/build/partition_table/partition-table.bin
+            retro-go-overlay/idf-project/build/boot_app0.bin
+            retro-go-overlay/idf-project/build/flasher_args.json
+            retro-go-overlay/idf-project/build/flash_project_args
             retro-go-overlay/idf-project/build/retrohandheld-custom-target-manifest.txt
           if-no-files-found: error

@@ -159,6 +159,13 @@ def main() -> None:
     )
 
     replace_once(
+        system_c,
+        '#if defined(ESP_PLATFORM)\\n    // Check if the OTA settings are already correct, and if so do not call esp_ota_set_boot_partition\\n',
+        '#if defined(ESP_PLATFORM) && !defined(RG_TARGET_RETROHANDHELD)\\n    // Check if the OTA settings are already correct, and if so do not call esp_ota_set_boot_partition\\n',
+        "skip OTA boot-partition switching for the single-image RetroHandheld launcher/emulator build",
+    )
+
+    replace_once(
         launcher_main,
         'app = rg_system_init(32000, &handlers, NULL);',
         'app = rg_system_reinit(32000, &handlers, NULL);',

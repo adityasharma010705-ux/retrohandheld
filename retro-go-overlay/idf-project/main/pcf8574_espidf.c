@@ -1,6 +1,9 @@
 #include "pcf8574_espidf.h"
 #include <string.h>
 #include "freertos/FreeRTOS.h"
+#include "esp_log.h"
+
+static const char *TAG = "rh_pcf8574";
 
 static int s_bus_ready;
 static i2c_port_t s_bus_port;
@@ -25,15 +28,25 @@ int rh_pcf8574_init(rh_pcf8574_t *dev, i2c_port_t port,
             .scl_pullup_en = GPIO_PULLUP_ENABLE,
             .master.clk_speed = clock_hz
         };
-        if (i2c_param_config(port, &cfg) != ESP_OK)
+        esp_err_t err = i2c_param_config(port, &cfg);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "I2C config failed on port %d (SDA=%d SCL=%d): %s",
+                     (int)port, (int)sda, (int)scl, esp_err_to_name(err));
             return -1;
-        if (i2c_driver_install(port, I2C_MODE_MASTER, 0, 0, 0) != ESP_OK)
+        }
+        err = i2c_driver_install(port, I2C_MODE_MASTER, 0, 0, 0);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "I2C driver install failed on port %d: %s",
+                     (int)port, esp_err_to_name(err));
             return -1;
+        }
         s_bus_ready = 1;
         s_bus_port = port;
         s_bus_sda = sda;
         s_bus_scl = scl;
     } else if (s_bus_port != port || s_bus_sda != sda || s_bus_scl != scl) {
+        ESP_LOGE(TAG, "I2C bus already claimed with different config (port=%d SDA=%d SCL=%d)",
+                 (int)s_bus_port, (int)s_bus_sda, (int)s_bus_scl);
         return -1; /* This simple adapter owns one shared I2C bus. */
     }
 
@@ -43,11 +56,15 @@ int rh_pcf8574_init(rh_pcf8574_t *dev, i2c_port_t port,
 
     /* PCF8574 quasi-bidirectional pins must be written HIGH to act as inputs. */
     const uint8_t released = 0xFF;
-    if (i2c_master_write_to_device(port, address, &released, 1,
-                                   pdMS_TO_TICKS(50)) != ESP_OK) {
+    esp_err_t err = i2c_master_write_to_device(port, address, &released, 1,
+                                               pdMS_TO_TICKS(50));
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "PCF8574 at 0x%02X did not acknowledge input-release write: %s",
+                 address, esp_err_to_name(err));
         dev->initialized = 0;
         return -1;
     }
+    ESP_LOGI(TAG, "PCF8574 at 0x%02X ready on I2C%d", address, (int)port);
     return 0;
 }
 

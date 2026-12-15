@@ -19,6 +19,9 @@ static const char *RH_INPUT_TAG = "rh_input";
 #include "joystick_axes.h"
 static rh_pcf8574_t s_expander1, s_expander2;
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
+static int s_expander1_ready;
+static int s_expander2_ready;
+static int s_stick_switches_ready;
 static int s_adc_ready;
 static int s_ready;
 static int s_centers[4] = {
@@ -57,7 +60,7 @@ void rh_retrohandheld_input_init(void)
 {
 #if RH_HARDWARE_WIRING_CONFIRMED
     if (s_ready)
-        return; /* Prevent a second init from clobbering live driver handles. */
+        return;
     const adc_channel_t channels[4] = {
         RG_ADC_JOYSTICK_LX, RG_ADC_JOYSTICK_LY,
         RG_ADC_JOYSTICK_RX, RG_ADC_JOYSTICK_RY
@@ -73,25 +76,30 @@ void rh_retrohandheld_input_init(void)
         RG_PCF8574_ADDR_2 < 0x20 || RG_PCF8574_ADDR_2 > 0x27)
         return;
 
-    if (rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
+    /* Initialize the two button expanders independently. A fault or wiring
+       issue on one bank must not disable every physical control. */
+    s_expander1_ready =
+        rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
-                        RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) != 0) {
-        ESP_LOGE(RH_INPUT_TAG, "Controller disabled: PCF8574 #1 (0x%02X) init failed",
+                        RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) == 0;
+    if (!s_expander1_ready)
+        ESP_LOGE(RH_INPUT_TAG, "PCF8574 #1 (0x%02X) unavailable",
                  RG_PCF8574_ADDR_1);
-        return;
-    }
-    if (rh_pcf8574_init(&s_expander2, RG_PCF8574_I2C_PORT,
+
+    s_expander2_ready =
+        rh_pcf8574_init(&s_expander2, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
-                        RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) != 0) {
-        ESP_LOGE(RH_INPUT_TAG, "Controller disabled: PCF8574 #2 (0x%02X) init failed",
+                        RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) == 0;
+    if (!s_expander2_ready)
+        ESP_LOGE(RH_INPUT_TAG, "PCF8574 #2 (0x%02X) unavailable",
                  RG_PCF8574_ADDR_2);
-        rh_pcf8574_deinit(&s_expander1);
-        return;
-    }
-    /* Keep the physical-button path alive even if an ADC channel fails.
-       A joystick ADC fault must never suppress both PCF8574 button banks. */
+
+    /* ADC axes are optional; keep PCF button banks alive if ADC setup fails. */
     s_adc_ready = (rh_joystick_adc_init(&s_adc, channels) == ESP_OK);
+    if (!s_adc_ready)
+        ESP_LOGW(RH_INPUT_TAG, "Joystick ADC unavailable; analog axes disabled");
     calibrate_joystick_centers();
+
     const gpio_config_t stick_switches = {
         .pin_bit_mask = (1ULL << RG_GPIO_JOYSTICK_L_SW) |
                         (1ULL << RG_GPIO_JOYSTICK_R_SW),
@@ -100,20 +108,21 @@ void rh_retrohandheld_input_init(void)
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE
     };
-    esp_err_t gpio_err = gpio_config(&stick_switches);
-    if (gpio_err != ESP_OK) {
-        ESP_LOGE(RH_INPUT_TAG, "Joystick switch GPIO setup failed: %s",
-                 esp_err_to_name(gpio_err));
-        if (s_adc_ready)
-            (void)rh_joystick_adc_deinit(&s_adc);
-        s_adc_ready = 0;
-        rh_pcf8574_deinit(&s_expander1);
-        rh_pcf8574_deinit(&s_expander2);
-        return;
-    }
-    s_ready = 1;
-    ESP_LOGI(RH_INPUT_TAG, "Physical controller ready; PCF8574 addresses 0x%02X and 0x%02X, ADC %s",
-             RG_PCF8574_ADDR_1, RG_PCF8574_ADDR_2, s_adc_ready ? "ready" : "unavailable");
+    s_stick_switches_ready = gpio_config(&stick_switches) == ESP_OK;
+    if (!s_stick_switches_ready)
+        ESP_LOGW(RH_INPUT_TAG, "Joystick click switches unavailable");
+
+    s_ready = s_expander1_ready || s_expander2_ready ||
+              s_adc_ready || s_stick_switches_ready;
+    if (s_ready)
+        ESP_LOGI(RH_INPUT_TAG,
+                 "Controller partial/full init: PCF1=%s PCF2=%s ADC=%s stick-clicks=%s",
+                 s_expander1_ready ? "ready" : "failed",
+                 s_expander2_ready ? "ready" : "failed",
+                 s_adc_ready ? "ready" : "failed",
+                 s_stick_switches_ready ? "ready" : "failed");
+    else
+        ESP_LOGE(RH_INPUT_TAG, "No controller input hardware initialized");
 #endif
 }
 
@@ -123,8 +132,13 @@ void rh_retrohandheld_input_deinit(void)
     if (s_adc_ready && s_adc.initialized)
         (void)rh_joystick_adc_deinit(&s_adc);
     s_adc_ready = 0;
-    rh_pcf8574_deinit(&s_expander1);
-    rh_pcf8574_deinit(&s_expander2);
+    if (s_expander1_ready)
+        rh_pcf8574_deinit(&s_expander1);
+    if (s_expander2_ready)
+        rh_pcf8574_deinit(&s_expander2);
+    s_expander1_ready = 0;
+    s_expander2_ready = 0;
+    s_stick_switches_ready = 0;
     s_ready = 0;
 #endif
 }
@@ -142,15 +156,17 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
         return -2;
 
     uint8_t levels1 = 0xFF, levels2 = 0xFF;
-    const int expander1_ok = rh_pcf8574_read(&s_expander1, &levels1) == 0;
-    const int expander2_ok = rh_pcf8574_read(&s_expander2, &levels2) == 0;
+    const int expander1_ok = s_expander1_ready && rh_pcf8574_read(&s_expander1, &levels1) == 0;
+    const int expander2_ok = s_expander2_ready && rh_pcf8574_read(&s_expander2, &levels2) == 0;
     uint32_t buttons = rh_pcf8574_samples_to_buttons(
         levels1, expander1_ok, levels2, expander2_ok);
     /* Touchscreen virtual controls are for the console UI, not the USB pad. */
-    if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_L_SW) == 0)
-        buttons |= RH_BUTTON_L3;
-    if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_R_SW) == 0)
-        buttons |= RH_BUTTON_R3;
+    if (s_stick_switches_ready) {
+        if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_L_SW) == 0)
+            buttons |= RH_BUTTON_L3;
+        if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_R_SW) == 0)
+            buttons |= RH_BUTTON_R3;
+    }
 
     *pressed = buttons;
 

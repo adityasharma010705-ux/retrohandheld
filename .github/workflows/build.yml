@@ -236,6 +236,10 @@ jobs:
           if grep -Eq '^#define RH_HARDWARE_WIRING_CONFIRMED[[:space:]]+1([[:space:]]|$)' "$config"; then
             hardware_confirmed=true
           fi
+          touch_enabled=true
+          if grep -Fq "#define RG_GPIO_TOUCH_CS (-1)" "$config"; then
+            touch_enabled=false
+          fi
           {
             echo "target=RG_TARGET_RETROHANDHELD"
             echo "upstream_commit=$(git -C components/retro-go-upstream rev-parse HEAD)"
@@ -243,9 +247,14 @@ jobs:
             echo "display_test_only=$(awk '/^#define RH_DISPLAY_TEST_ONLY /{print $3}' "$config")"
             echo "touch_only_test=$(awk '/^#define RH_TOUCH_ONLY_TEST /{print $3}' "$config")"
             echo "touch_test_only=$(awk '/^#define RH_TOUCH_TEST_ONLY /{print $3}' "$config")"
+            echo "touch_enabled=$touch_enabled"
             echo "gpio_assignments=assigned in target/retrohandheld/config.h; see production-candidate-wiring-map.md"
             echo "display_controller=ILI9488 SPI runtime adapter enabled when hardware_wiring_confirmed=true; 20MHz SPI"
-            echo "touch_controller=XPT2046 shared SPI input adapter enabled; calibration remains provisional"
+            if [ "$touch_enabled" = true ]; then
+              echo "touch_controller=XPT2046 input configured; calibration remains provisional"
+            else
+              echo "touch_controller=disabled; display remains enabled"
+            fi
             echo "peripherals=PCF8574T buttons, dual ADC joysticks, SPI3 microSD and MAX98357A I2S configured in runtime profile"
             echo "flash_policy=compile artifact only; physical boot and peripheral operation are not certified"
             echo "artifact_status=merged flash image built; hardware validation pending; flash only with recovery path available"

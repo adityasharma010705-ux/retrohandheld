@@ -38,7 +38,7 @@
 #define RG_GPIO_LCD_RST 8
 #define RH_TOUCH_TEST_ONLY 0
 #define RH_TOUCH_ONLY_TEST 0
-#define RG_GPIO_TOUCH_CS 7
+#define RG_GPIO_TOUCH_CS (-1) /* Touch input disabled; display remains enabled. */
 #define RG_TOUCH_CLOCK_HZ 1000000
 #define RG_TOUCH_RAW_X_MIN 0
 #define RG_TOUCH_RAW_X_MAX 4095

@@ -17,51 +17,6 @@ static const char *RH_INPUT_TAG = "rh_input";
 #include "pcf8574_espidf.h"
 #include "joystick_adc_espidf.h"
 #include "joystick_axes.h"
-#include "xpt2046_spi_espidf.h"
-#include "touch_controls.h"
-
-static rh_xpt2046_espidf_t s_touch_device;
-static rh_xpt2046_transport_t s_touch_transport;
-static int s_touch_ready;
-
-static void touch_try_attach(void)
-{
-    if (s_touch_ready || RG_GPIO_TOUCH_CS < 0 ||
-        RG_GPIO_TOUCH_CS == RG_GPIO_LCD_CS)
-        return;
-
-    /* XPT2046 uses its own T_DO data path on the shared SPI bus; the TFT's
-     * SDO/MISO pin may remain disconnected. Retry until display creates SPI2. */
-    if (rh_xpt2046_espidf_attach(&s_touch_device, SPI2_HOST,
-                                 RG_GPIO_TOUCH_CS, RG_TOUCH_CLOCK_HZ) == ESP_OK) {
-        s_touch_transport = rh_xpt2046_espidf_transport(&s_touch_device);
-        s_touch_ready = 1;
-    }
-}
-
-static uint32_t touch_read_buttons(void)
-{
-    if (!s_touch_ready)
-        touch_try_attach();
-    if (!s_touch_ready)
-        return 0;
-
-    const rh_xpt2046_calibration_t calibration = {
-        .x_min = RG_TOUCH_RAW_X_MIN,
-        .x_max = RG_TOUCH_RAW_X_MAX,
-        .y_min = RG_TOUCH_RAW_Y_MIN,
-        .y_max = RG_TOUCH_RAW_Y_MAX,
-        .swap_xy = RG_TOUCH_SWAP_XY,
-        .invert_x = RG_TOUCH_INVERT_X,
-        .invert_y = RG_TOUCH_INVERT_Y
-    };
-    rh_xpt2046_sample_t sample;
-    if (rh_xpt2046_read_filtered(&s_touch_transport, &sample, 3) != RH_XPT2046_OK)
-        return 0;
-    return rh_touch_controls_to_buttons(&sample, &calibration,
-                                         RG_SCREEN_WIDTH, RG_SCREEN_HEIGHT);
-}
-
 static rh_pcf8574_t s_expander1, s_expander2;
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
 static int s_adc_ready;
@@ -170,12 +125,6 @@ void rh_retrohandheld_input_deinit(void)
     s_adc_ready = 0;
     rh_pcf8574_deinit(&s_expander1);
     rh_pcf8574_deinit(&s_expander2);
-    if (s_touch_ready) {
-        /* Keep the attached state if the SPI device cannot be removed; a
-         * later init can continue using it instead of losing its handle. */
-        if (rh_xpt2046_espidf_detach(&s_touch_device) == ESP_OK)
-            s_touch_ready = 0;
-    }
     s_ready = 0;
 #endif
 }
@@ -250,10 +199,5 @@ uint32_t rh_retrohandheld_input_read(void)
     buttons |= rh_dual_joystick_directions(
         axes[0], axes[1], axes[2], axes[3],
         RH_JOYSTICK_DIGITAL_THRESHOLD);
-#if RH_HARDWARE_WIRING_CONFIRMED
-    /* Touch virtual controls are console-only; USB reports use the physical
-       buttons and analog sticks from rh_retrohandheld_input_read_gamepad(). */
-    buttons |= touch_read_buttons();
-#endif
     return rh_retrohandheld_map_buttons(buttons);
 }

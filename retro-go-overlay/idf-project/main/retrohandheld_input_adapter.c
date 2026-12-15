@@ -4,6 +4,7 @@
 #include "joystick_mapper.h"
 #include "retrohandheld_input_map.h"
 #include "pcf8574_button_map.h"
+#include "esp_rom_sys.h"
 
 #if RH_HARDWARE_WIRING_CONFIRMED
 #include "driver/gpio.h"
@@ -62,6 +63,35 @@ static rh_pcf8574_t s_expander1, s_expander2;
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
 static int s_adc_ready;
 static int s_ready;
+static int s_centers[4] = {
+    RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
+    RH_JOYSTICK_R_CENTER_X, RH_JOYSTICK_R_CENTER_Y
+};
+
+/* Calibrate only at startup, with both sticks released. If sampling fails,
+   keep the configured fallback centres and preserve button operation. */
+static void calibrate_joystick_centers(void)
+{
+    if (!s_adc_ready)
+        return;
+    int64_t sums[4] = {0, 0, 0, 0};
+    const unsigned samples = 24;
+    for (unsigned i = 0; i < samples; ++i) {
+        rh_joystick_adc_reading_t reading;
+        if (rh_joystick_adc_read(&s_adc, &reading) != ESP_OK)
+            return;
+        sums[0] += reading.left_x;
+        sums[1] += reading.left_y;
+        sums[2] += reading.right_x;
+        sums[3] += reading.right_y;
+        esp_rom_delay_us(2000);
+    }
+    for (unsigned i = 0; i < 4; ++i) {
+        const int center = (int)(sums[i] / samples);
+        if (center >= 200 && center <= 3895)
+            s_centers[i] = center;
+    }
+}
 
 #endif
 
@@ -99,6 +129,7 @@ void rh_retrohandheld_input_init(void)
     /* Keep the physical-button path alive even if an ADC channel fails.
        A joystick ADC fault must never suppress both PCF8574 button banks. */
     s_adc_ready = (rh_joystick_adc_init(&s_adc, channels) == ESP_OK);
+    calibrate_joystick_centers();
     const gpio_config_t stick_switches = {
         .pin_bit_mask = (1ULL << RG_GPIO_JOYSTICK_L_SW) |
                         (1ULL << RG_GPIO_JOYSTICK_R_SW),
@@ -174,14 +205,14 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
         reading.left_x, reading.left_y, reading.right_x, reading.right_y
     };
     const rh_joystick_calibration_t left = {
-        RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
-        RH_JOYSTICK_L_DEADZONE, RH_JOYSTICK_L_INVERT_X,
-        RH_JOYSTICK_L_INVERT_Y
+        s_centers[0], s_centers[1],
+        (RH_JOYSTICK_L_DEADZONE > 180 ? RH_JOYSTICK_L_DEADZONE : 180),
+        RH_JOYSTICK_L_INVERT_X, RH_JOYSTICK_L_INVERT_Y
     };
     const rh_joystick_calibration_t right = {
-        RH_JOYSTICK_R_CENTER_X, RH_JOYSTICK_R_CENTER_Y,
-        RH_JOYSTICK_R_DEADZONE, RH_JOYSTICK_R_INVERT_X,
-        RH_JOYSTICK_R_INVERT_Y
+        s_centers[2], s_centers[3],
+        (RH_JOYSTICK_R_DEADZONE > 180 ? RH_JOYSTICK_R_DEADZONE : 180),
+        RH_JOYSTICK_R_INVERT_X, RH_JOYSTICK_R_INVERT_Y
     };
     rh_joystick_axes_t axes;
     if (rh_joystick_axes_from_raw(raw, &left, &right, &axes) != 0)

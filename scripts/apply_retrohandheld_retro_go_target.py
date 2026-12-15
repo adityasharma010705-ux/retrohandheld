@@ -226,10 +226,10 @@ def main() -> None:
         component / "rg_audio.c",
         '    if (!audio.sink) // Default to first non-dummy if no match found\n'
         '        audio.sink = &sinks[1 % RG_COUNT(sinks)];\n',
-        '    if (!audio.sink)\n'
+        '    if (!audio.sink || audio.sink->driver == &rg_audio_driver_dummy)\n'
         '    {\n'
-        '        /* RetroHandheld has no internal DAC. Prefer the external I2S DAC (MAX98357A)\n'
-        '         * when saved audio settings are missing or refer to an unavailable sink. */\n'
+        '        /* RetroHandheld has no internal DAC or speaker output. Do not keep a saved\n'
+        '         * Dummy selection: use the external MAX98357A I2S sink instead. */\n'
         '        audio.sink = &sinks[0];\n'
         '        for (size_t i = 1; i < RG_COUNT(sinks); ++i)\n'
         '        {\n'

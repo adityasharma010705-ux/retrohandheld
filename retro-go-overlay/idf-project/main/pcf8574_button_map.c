@@ -17,7 +17,9 @@ uint32_t rh_pcf8574_samples_to_buttons(uint8_t levels1, int bank1_ok,
     for (unsigned i = 0; i < 8; ++i) {
         if ((levels1 & (1u << i)) == 0)
             buttons |= bits[i];
-        if ((levels2 & (1u << i)) == 0)
+        /* PCF #2 P7 is intentionally ignored: it caused a reset in the
+         * user's known-good ArduinoDroid hardware test. */
+        if (i != 7 && (levels2 & (1u << i)) == 0)
             buttons |= bits[i + 8];
     }
     return buttons;

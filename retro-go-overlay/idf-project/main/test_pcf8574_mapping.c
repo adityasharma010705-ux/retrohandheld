@@ -31,8 +31,8 @@ int main(void)
             RH_BUTTON_RIGHT | RH_BUTTON_A | RH_BUTTON_B |
             RH_BUTTON_X | RH_BUTTON_Y | RH_BUTTON_L1 |
             RH_BUTTON_L2 | RH_BUTTON_R1 | RH_BUTTON_R2 |
-            RH_BUTTON_BACK | RH_BUTTON_QUICK_MENU | RH_BUTTON_START |
-            RH_BUTTON_SELECT));
+            RH_BUTTON_START | RH_BUTTON_SELECT | RH_BUTTON_BACK |
+            RH_BUTTON_QUICK_MENU));
     puts("dual PCF8574 button mapping passed");
     return 0;
 }

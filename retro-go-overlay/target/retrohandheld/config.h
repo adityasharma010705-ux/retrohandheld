@@ -80,6 +80,7 @@
 #define RG_GPIO_BTN_VOLUME_DOWN (-1)
 #define RG_GPIO_BTN_VOLUME_UP (-1)
 
+/* Controller calibration mirrors the user's working ArduinoDroid sketch. */
 /* ESP32-S3 ADC1 channels: GPIO1=CH0, GPIO2=CH1, GPIO4=CH3, GPIO5=CH4. */
 #define RG_ADC_JOYSTICK_LX ADC_CHANNEL_0
 #define RG_ADC_JOYSTICK_LY ADC_CHANNEL_1

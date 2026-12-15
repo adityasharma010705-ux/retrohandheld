@@ -5,6 +5,9 @@
 #include "retrohandheld_input_map.h"
 #include "pcf8574_button_map.h"
 #include "esp_rom_sys.h"
+#include "esp_log.h"
+
+static const char *RH_INPUT_TAG = "rh_input";
 
 #if RH_HARDWARE_WIRING_CONFIRMED
 #include "driver/gpio.h"
@@ -118,11 +121,15 @@ void rh_retrohandheld_input_init(void)
     if (rh_pcf8574_init(&s_expander1, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_1, RG_PCF8574_CLOCK_HZ) != 0) {
+        ESP_LOGE(RH_INPUT_TAG, "Controller disabled: PCF8574 #1 (0x%02X) init failed",
+                 RG_PCF8574_ADDR_1);
         return;
     }
     if (rh_pcf8574_init(&s_expander2, RG_PCF8574_I2C_PORT,
                         RG_GPIO_PCF8574_SDA, RG_GPIO_PCF8574_SCL,
                         RG_PCF8574_ADDR_2, RG_PCF8574_CLOCK_HZ) != 0) {
+        ESP_LOGE(RH_INPUT_TAG, "Controller disabled: PCF8574 #2 (0x%02X) init failed",
+                 RG_PCF8574_ADDR_2);
         rh_pcf8574_deinit(&s_expander1);
         return;
     }
@@ -138,7 +145,10 @@ void rh_retrohandheld_input_init(void)
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
         .intr_type = GPIO_INTR_DISABLE
     };
-    if (gpio_config(&stick_switches) != ESP_OK) {
+    esp_err_t gpio_err = gpio_config(&stick_switches);
+    if (gpio_err != ESP_OK) {
+        ESP_LOGE(RH_INPUT_TAG, "Joystick switch GPIO setup failed: %s",
+                 esp_err_to_name(gpio_err));
         if (s_adc_ready)
             (void)rh_joystick_adc_deinit(&s_adc);
         s_adc_ready = 0;
@@ -147,6 +157,8 @@ void rh_retrohandheld_input_init(void)
         return;
     }
     s_ready = 1;
+    ESP_LOGI(RH_INPUT_TAG, "Physical controller ready; PCF8574 addresses 0x%02X and 0x%02X, ADC %s",
+             RG_PCF8574_ADDR_1, RG_PCF8574_ADDR_2, s_adc_ready ? "ready" : "unavailable");
 #endif
 }
 

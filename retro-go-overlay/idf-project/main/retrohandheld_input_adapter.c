@@ -60,6 +60,7 @@ static uint32_t touch_read_buttons(void)
 
 static rh_pcf8574_t s_expander1, s_expander2;
 static rh_joystick_adc_t s_adc = RH_JOYSTICK_ADC_INITIALIZER;
+static int s_adc_ready;
 static int s_ready;
 
 #endif
@@ -95,11 +96,9 @@ void rh_retrohandheld_input_init(void)
         rh_pcf8574_deinit(&s_expander1);
         return;
     }
-    if (rh_joystick_adc_init(&s_adc, channels) != ESP_OK) {
-        rh_pcf8574_deinit(&s_expander1);
-        rh_pcf8574_deinit(&s_expander2);
-        return;
-    }
+    /* Keep the physical-button path alive even if an ADC channel fails.
+       A joystick ADC fault must never suppress both PCF8574 button banks. */
+    s_adc_ready = (rh_joystick_adc_init(&s_adc, channels) == ESP_OK);
     const gpio_config_t stick_switches = {
         .pin_bit_mask = (1ULL << RG_GPIO_JOYSTICK_L_SW) |
                         (1ULL << RG_GPIO_JOYSTICK_R_SW),
@@ -109,7 +108,9 @@ void rh_retrohandheld_input_init(void)
         .intr_type = GPIO_INTR_DISABLE
     };
     if (gpio_config(&stick_switches) != ESP_OK) {
-        (void)rh_joystick_adc_deinit(&s_adc);
+        if (s_adc_ready)
+            (void)rh_joystick_adc_deinit(&s_adc);
+        s_adc_ready = 0;
         rh_pcf8574_deinit(&s_expander1);
         rh_pcf8574_deinit(&s_expander2);
         return;
@@ -121,8 +122,9 @@ void rh_retrohandheld_input_init(void)
 void rh_retrohandheld_input_deinit(void)
 {
 #if RH_HARDWARE_WIRING_CONFIRMED
-    if (s_adc.initialized)
+    if (s_adc_ready && s_adc.initialized)
         (void)rh_joystick_adc_deinit(&s_adc);
+    s_adc_ready = 0;
     rh_pcf8574_deinit(&s_expander1);
     rh_pcf8574_deinit(&s_expander2);
     if (s_touch_ready) {
@@ -158,9 +160,15 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_R_SW) == 0)
         buttons |= RH_BUTTON_R3;
 
+    *pressed = buttons;
+
+    /* ADC is optional for the digital controller. If it fails, report all
+       physical buttons and neutral axes instead of dropping the whole pad. */
+    if (!s_adc_ready)
+        return 0;
     rh_joystick_adc_reading_t reading;
     if (rh_joystick_adc_read(&s_adc, &reading) != ESP_OK)
-        return -3;
+        return 0;
 
     const int raw[4] = {
         reading.left_x, reading.left_y, reading.right_x, reading.right_y
@@ -183,7 +191,6 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     axes_out[1] = axes.left_y;
     axes_out[2] = axes.right_x;
     axes_out[3] = axes.right_y;
-    *pressed = buttons;
     return 0;
 #else
     return -5;

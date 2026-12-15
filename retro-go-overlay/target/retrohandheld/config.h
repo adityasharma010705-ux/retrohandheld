@@ -20,6 +20,9 @@
 #define RG_AUDIO_USE_EXT_DAC 1
 #define RG_BATTERY_DRIVER 0
 
+/* Only holding Back/Menu at power-on should enter recovery; other controls may be at rest imperfectly. */
+#define RG_RECOVERY_BTN RG_KEY_MENU
+
 /* Candidate pin map only. Do not initialize peripherals until physical wiring is verified. */
 #define RH_DISPLAY_TEST_ONLY 0
 #define RH_HARDWARE_WIRING_CONFIRMED 1
@@ -98,7 +101,7 @@
 #define RH_JOYSTICK_R_DEADZONE 80
 #define RH_JOYSTICK_R_INVERT_X 0
 #define RH_JOYSTICK_R_INVERT_Y 0
-#define RH_JOYSTICK_DIGITAL_THRESHOLD 1270
+#define RH_JOYSTICK_DIGITAL_THRESHOLD 6000 /* reduce false D-pad events from analog-stick center drift */
 
 /* MAX98357A I2S amplifier. */
 #define RG_GPIO_SND_I2S_BCK 16

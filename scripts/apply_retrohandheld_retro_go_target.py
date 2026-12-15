@@ -223,6 +223,27 @@ def main() -> None:
     )
 
     replace_once(
+        component / "rg_audio.c",
+        '    if (!audio.sink) // Default to first non-dummy if no match found\n'
+        '        audio.sink = &sinks[1 % RG_COUNT(sinks)];\n',
+        '    if (!audio.sink)\n'
+        '    {\n'
+        '        /* RetroHandheld has no internal DAC. Prefer the external I2S DAC (MAX98357A)\n'
+        '         * when saved audio settings are missing or refer to an unavailable sink. */\n'
+        '        audio.sink = &sinks[0];\n'
+        '        for (size_t i = 1; i < RG_COUNT(sinks); ++i)\n'
+        '        {\n'
+        '            if (strcmp(sinks[i].driver->name, "i2s") == 0 && sinks[i].device == 1)\n'
+        '            {\n'
+        '                audio.sink = &sinks[i];\n'
+        '                break;\n'
+        '            }\n'
+        '        }\n'
+        '    }\n',
+        "default to the external MAX98357A I2S audio sink",
+    )
+
+    replace_once(
         component_cmake,
         'set(COMPONENT_SRCDIRS ". drivers/audio fonts libs/netplay libs/lodepng")',
         'set(COMPONENT_SRCDIRS ". drivers/audio drivers/display fonts libs/netplay libs/lodepng")',

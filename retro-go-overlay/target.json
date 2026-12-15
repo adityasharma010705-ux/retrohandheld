@@ -15,14 +15,14 @@
   ],
   "touch": {
     "controller": "XPT2046",
-    "enabled": true,
+    "enabled": false,
     "calibration": "raw bounds require final on-device calibration",
-    "cs_gpio": 7,
+    "cs_gpio": null,
     "data_out_gpio": 13,
     "swap_xy": false,
     "invert_x": true,
     "invert_y": true,
-    "notes": "GPIO13 is XPT2046 T_DO; TFT SDO remains physically disconnected."
+    "notes": "Touchscreen controls disabled in firmware; display remains enabled."
   },
   "input": {
     "analog_joysticks": 2,
@@ -95,7 +95,7 @@
       "cs": 10,
       "dc": 9,
       "reset": 8,
-      "touch_cs": 7,
+      "touch_cs": null,
       "touch_do": 13
     },
     "sd_spi": {

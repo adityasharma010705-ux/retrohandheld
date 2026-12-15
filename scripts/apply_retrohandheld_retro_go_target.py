@@ -47,6 +47,7 @@ def main() -> None:
     component_cmake = component / "CMakeLists.txt"
     input_c = component / "rg_input.c"
     system_c = component / "rg_system.c"
+    storage_c = component / "rg_storage.c"
     handy_system_h = upstream / "retro-core" / "components" / "handy" / "system.h"
     launcher_main = upstream / "launcher" / "main" / "main.c"
     applications_c = upstream / "launcher" / "main" / "applications.c"
@@ -86,6 +87,28 @@ def main() -> None:
         "ili9488_spi_espidf.h",
     ):
         shutil.copyfile(LOCAL_DRIVER_DIR / filename, display_dir / filename)
+
+    replace_once(
+        storage_c,
+        '    esp_err_t err = spi_bus_initialize(RG_STORAGE_SDSPI_HOST, &bus_cfg, SPI_DMA_CH_AUTO);\n'
+        '    if (err != ESP_OK) // check but do not abort, let esp_vfs_fat_sdspi_mount decide\n'
+        '        RG_LOGW("SPI bus init failed (0x%x)", err);\n',
+        '    esp_err_t err = spi_bus_initialize(RG_STORAGE_SDSPI_HOST, &bus_cfg, SPI_DMA_CH_AUTO);\n'
+        '    if (err != ESP_OK)\n'
+        '    {\n'
+        '        RG_LOGE("SPI bus init failed: host=%d err=0x%x", RG_STORAGE_SDSPI_HOST, err);\n'
+        '        return;\n'
+        '    }\n'
+        '    RG_LOGI("SPI bus initialized: host=%d", RG_STORAGE_SDSPI_HOST);\n',
+        "stop SD-card mounting when SPI bus initialization fails",
+    )
+    replace_once(
+        storage_c,
+        '    error_code = (int)err;\n\n#elif defined(RG_STORAGE_SDMMC_HOST)',
+        '    RG_LOGI("SD mount result: 0x%x", err);\n'
+        '    error_code = (int)err;\n\n#elif defined(RG_STORAGE_SDMMC_HOST)',
+        "log the final SD-card mount result",
+    )
 
     replace_once(
         config_h,

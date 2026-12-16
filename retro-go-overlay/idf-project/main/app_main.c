@@ -225,6 +225,7 @@ void app_main(void)
     rh_launcher_init(&launcher);
 
     ESP_LOGI(TAG, "RetroHandheld boot diagnostics");
+    ESP_LOGW(TAG, "Previous ESP reset reason: %d", (int)esp_reset_reason());
     ESP_LOGI(TAG, "Launcher default selection: %s",
              rh_launcher_menu_label(launcher.selected));
     ESP_LOGI(TAG, "Chip: %s, cores: %d, revision: %d",

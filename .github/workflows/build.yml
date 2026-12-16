@@ -249,7 +249,7 @@ jobs:
             echo "touch_test_only=$(awk '/^#define RH_TOUCH_TEST_ONLY /{print $3}' "$config")"
             echo "touch_enabled=$touch_enabled"
             echo "gpio_assignments=assigned in target/retrohandheld/config.h; see production-candidate-wiring-map.md"
-            echo "display_controller=ILI9488 SPI runtime adapter enabled when hardware_wiring_confirmed=true; 20MHz SPI"
+            echo "display_controller=ILI9488 SPI runtime adapter enabled when hardware_wiring_confirmed=true; 40MHz SPI; DMA transfer buffer=16384 bytes"
             if [ "$touch_enabled" = true ]; then
               echo "touch_controller=XPT2046 input configured; calibration remains provisional"
             else

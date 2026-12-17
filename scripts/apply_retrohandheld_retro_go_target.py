@@ -208,9 +208,10 @@ def main() -> None:
     replace_once(
         display_c,
         '#define LCD_BUFFER_LENGTH (RG_SCREEN_WIDTH * 4) // In pixels',
-        '/* Ten output lines per DMA submission reduce per-frame SPI transaction overhead.\n'
-        ' * 480x10 RGB666 pixels = 14,400 bytes, within the 16,384-byte transfer limit. */\n'
-        '#define LCD_BUFFER_LENGTH (RG_SCREEN_WIDTH * 10) // In pixels',
+        '/* Twelve output lines make 5,760 RGB565 pixels: this crosses the 5,461-pixel\n'
+        ' * RGB666 DMA chunk limit, allowing the alternate DMA buffer to be filled\n'
+        ' * while the first SPI chunk is transmitting. Source buffer: 11,520 bytes. */\n'
+        '#define LCD_BUFFER_LENGTH (RG_SCREEN_WIDTH * 12) // In pixels',
         "batch ten display lines per DMA submission",
     )
 

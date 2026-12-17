@@ -306,10 +306,10 @@ def main() -> None:
         '#if RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
         '#include "drivers/display/ili9341.h"',
         '#if RG_SCREEN_DRIVER == 2\n'
-        '#include "drivers/display/retrohandheld_ili9488.h"\n'
+        '#include "drivers/display/retrohandheld_lgfx_display.h"\n'
         '#elif RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
         '#include "drivers/display/ili9341.h"',
-        "custom ILI9488 display-driver selection",
+        "activate LovyanGFX DMA-backed ILI9488 display driver",
     )
     replace_once(
         input_c,

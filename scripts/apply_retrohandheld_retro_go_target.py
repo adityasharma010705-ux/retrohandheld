@@ -13,7 +13,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PIN_FILE = REPO_ROOT / "retro-go-overlay" / "upstream.json"
 TARGET_CONFIG = REPO_ROOT / "retro-go-overlay" / "target" / "retrohandheld" / "config.h"
-DISPLAY_DRIVER = REPO_ROOT / "retro-go-overlay" / "drivers" / "display" / "retrohandheld_ili9488.h"
+DISPLAY_DRIVER = REPO_ROOT / "retro-go-overlay" / "drivers" / "display" / "retrohandheld_lgfx_display.h"
+LGFX_API_HEADER = REPO_ROOT / "retro-go-overlay" / "idf-project" / "main" / "retrohandheld_lgfx.h"
 LOCAL_DRIVER_DIR = REPO_ROOT / "retro-go-overlay" / "idf-project" / "main"
 
 
@@ -80,6 +81,7 @@ def main() -> None:
 
     shutil.copyfile(TARGET_CONFIG, target_dir / "config.h")
     shutil.copyfile(DISPLAY_DRIVER, display_dir / "retrohandheld_ili9488.h")
+    shutil.copyfile(LGFX_API_HEADER, display_dir / "retrohandheld_lgfx.h")
     for filename in (
         "ili9488_spi.c",
         "ili9488_spi.h",

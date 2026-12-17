@@ -20,6 +20,16 @@ int rh_pcf8574_init(rh_pcf8574_t *dev, i2c_port_t port,
         address < 0x20 || address > 0x27 || clock_hz == 0)
         return -1;
 
+    /* Reject a conflicting bus request before clearing a caller's live handle. */
+    if (s_bus && (s_bus_port != port || s_bus_sda != sda || s_bus_scl != scl)) {
+        ESP_LOGE(TAG, "I2C bus already claimed with different config (port=%d SDA=%d SCL=%d)",
+                 (int)s_bus_port, (int)s_bus_sda, (int)s_bus_scl);
+        return -1;
+    }
+
+    /* A fresh or compatible initialization starts with a clean device record. */
+    memset(dev, 0, sizeof(*dev));
+
     if (!s_bus) {
         const i2c_master_bus_config_t bus_config = {
             .i2c_port = port,
@@ -41,14 +51,7 @@ int rh_pcf8574_init(rh_pcf8574_t *dev, i2c_port_t port,
         s_bus_port = port;
         s_bus_sda = sda;
         s_bus_scl = scl;
-    } else if (s_bus_port != port || s_bus_sda != sda || s_bus_scl != scl) {
-        ESP_LOGE(TAG, "I2C bus already claimed with different config (port=%d SDA=%d SCL=%d)",
-                 (int)s_bus_port, (int)s_bus_sda, (int)s_bus_scl);
-        return -1;
     }
-
-    /* Preserve any existing device handle when rejecting a mismatched bus config. */
-    memset(dev, 0, sizeof(*dev));
 
     const i2c_device_config_t device_config = {
         .dev_addr_length = I2C_ADDR_BIT_LEN_7,

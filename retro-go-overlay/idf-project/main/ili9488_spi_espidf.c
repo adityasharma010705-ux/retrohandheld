@@ -19,6 +19,33 @@ static esp_err_t transmit(rh_ili9488_spi_adapter_t *adapter,
     return spi_device_transmit(adapter->device, &transaction);
 }
 
+/* Wait until a queued DMA transaction has stopped using its staging buffer. */
+static esp_err_t wait_for_pixel_buffer(rh_ili9488_spi_adapter_t *adapter, unsigned index)
+{
+    if (!adapter || index > 1 || !adapter->pixel_transaction_pending[index])
+        return ESP_OK;
+
+    spi_transaction_t *completed = NULL;
+    esp_err_t result = spi_device_get_trans_result(adapter->device, &completed, portMAX_DELAY);
+    if (result != ESP_OK)
+        return result;
+    if (completed != &adapter->pixel_transactions[index])
+        return ESP_FAIL;
+
+    adapter->pixel_transaction_pending[index] = false;
+    return ESP_OK;
+}
+
+static esp_err_t drain_pixel_transactions(rh_ili9488_spi_adapter_t *adapter)
+{
+    for (unsigned i = 0; i < 2; ++i) {
+        esp_err_t result = wait_for_pixel_buffer(adapter, i);
+        if (result != ESP_OK)
+            return result;
+    }
+    return ESP_OK;
+}
+
 static bool pins_conflict(int first, int second)
 {
     return first >= 0 && first == second;
@@ -114,7 +141,7 @@ esp_err_t rh_ili9488_spi_adapter_init(rh_ili9488_spi_adapter_t *adapter,
         .clock_speed_hz = config->clock_hz,
         .mode = 0,
         .spics_io_num = config->cs_gpio,
-        .queue_size = 1
+        .queue_size = 2
     };
     result = spi_bus_add_device(config->host, &device_config, &adapter->device);
     if (result != ESP_OK)
@@ -123,7 +150,8 @@ esp_err_t rh_ili9488_spi_adapter_init(rh_ili9488_spi_adapter_t *adapter,
 
     adapter->pixel_buffer_bytes = config->max_transfer_bytes;
     adapter->pixel_buffer = heap_caps_malloc(adapter->pixel_buffer_bytes, MALLOC_CAP_DMA);
-    if (!adapter->pixel_buffer) {
+    adapter->pixel_buffer_alt = heap_caps_malloc(adapter->pixel_buffer_bytes, MALLOC_CAP_DMA);
+    if (!adapter->pixel_buffer || !adapter->pixel_buffer_alt) {
         result = ESP_ERR_NO_MEM;
         goto fail;
     }
@@ -139,9 +167,18 @@ void rh_ili9488_spi_adapter_deinit(rh_ili9488_spi_adapter_t *adapter)
     if (!adapter)
         return;
 
+    /* Pixel writes drain their queue before returning. This is a final guard
+       for partial initialization or a future caller that exits unusually. */
+    if (adapter->device_initialized && drain_pixel_transactions(adapter) != ESP_OK)
+        return;
+
     if (adapter->pixel_buffer) {
         heap_caps_free(adapter->pixel_buffer);
         adapter->pixel_buffer = NULL;
+    }
+    if (adapter->pixel_buffer_alt) {
+        heap_caps_free(adapter->pixel_buffer_alt);
+        adapter->pixel_buffer_alt = NULL;
     }
     if (adapter->device_initialized) {
         spi_bus_remove_device(adapter->device);
@@ -185,29 +222,48 @@ int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t co
 {
     rh_ili9488_spi_adapter_t *adapter = context;
     if (!adapter || !adapter->device_initialized || !pixels || count == 0 ||
-        !adapter->pixel_buffer || adapter->pixel_buffer_bytes < 3)
+        !adapter->pixel_buffer || !adapter->pixel_buffer_alt ||
+        adapter->pixel_buffer_bytes < 3)
         return ESP_ERR_INVALID_ARG;
 
-    /* ILI9488 4-wire SPI uses RGB666: expand each native RGB565 word to
-       three wire-order bytes before sending it to the panel. Retro-Go's
-       display pipeline has already byte-swapped each RGB565 word. */
+    /* Queue one DMA transfer while converting the next chunk into the other
+       DMA buffer. The two staging buffers remain owned by SPI until completion. */
     const size_t max_pixels = adapter->pixel_buffer_bytes / 3;
     size_t offset = 0;
+    unsigned sequence = 0;
+    esp_err_t result = gpio_set_level(adapter->config.dc_gpio, 1);
+    if (result != ESP_OK)
+        return result;
+
     while (offset < count) {
+        const unsigned index = sequence & 1U;
+        result = wait_for_pixel_buffer(adapter, index);
+        if (result != ESP_OK) {
+            (void)drain_pixel_transactions(adapter);
+            return result;
+        }
+
         const size_t remaining = count - offset;
         const size_t chunk = remaining > max_pixels ? max_pixels : remaining;
-        uint8_t *out = adapter->pixel_buffer;
+        uint8_t *out = index == 0 ? adapter->pixel_buffer : adapter->pixel_buffer_alt;
         rh_ili9488_rgb565_be_to_rgb666((const uint8_t *)pixels + offset * 2, out, chunk);
 
-        esp_err_t result = gpio_set_level(adapter->config.dc_gpio, 1);
-        if (result != ESP_OK)
+        spi_transaction_t *transaction = &adapter->pixel_transactions[index];
+        memset(transaction, 0, sizeof(*transaction));
+        transaction->length = chunk * 3 * 8;
+        transaction->tx_buffer = out;
+        result = spi_device_queue_trans(adapter->device, transaction, portMAX_DELAY);
+        if (result != ESP_OK) {
+            (void)drain_pixel_transactions(adapter);
             return result;
-        result = transmit(adapter, adapter->pixel_buffer, chunk * 3);
-        if (result != ESP_OK)
-            return result;
+        }
+
+        adapter->pixel_transaction_pending[index] = true;
         offset += chunk;
+        ++sequence;
     }
-    return ESP_OK;
+
+    return drain_pixel_transactions(adapter);
 }
 
 rh_ili9488_transport_t rh_ili9488_spi_transport(rh_ili9488_spi_adapter_t *adapter)

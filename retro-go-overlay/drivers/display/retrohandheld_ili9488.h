@@ -69,8 +69,11 @@ static void lcd_deinit(void)
 
 static void lcd_sync(void)
 {
-    /* The transport uses blocking spi_device_transmit calls. */
-    return;
+    if (!rh_ili9488_ready)
+        return;
+    const esp_err_t result = rh_ili9488_spi_sync(&rh_ili9488_adapter);
+    if (result != ESP_OK)
+        RG_LOGE("ILI9488 DMA synchronization failed: %s", esp_err_to_name(result));
 }
 
 static void lcd_set_rotation(int rotation)
@@ -93,9 +96,12 @@ static void lcd_set_window(int left, int top, int width, int height)
         width > RG_SCREEN_WIDTH - left || height > RG_SCREEN_HEIGHT - top)
         return;
 
+    /* Finish the previous frame before issuing new panel commands. Pixel
+       data itself is queued asynchronously between these window boundaries. */
+    lcd_sync();
     rh_ili9488_set_window(&rh_ili9488_display,
-                                 (uint16_t)left, (uint16_t)top,
-                                 (uint16_t)width, (uint16_t)height);
+                          (uint16_t)left, (uint16_t)top,
+                          (uint16_t)width, (uint16_t)height);
 }
 
 static inline uint16_t *lcd_get_buffer(size_t length)

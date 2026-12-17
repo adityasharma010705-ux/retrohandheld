@@ -4,6 +4,7 @@
 /* The launcher entry is renamed by the overlay script and reuses the
  * rg_system_init() instance created here via rg_system_reinit(). */
 extern void rh_retro_go_launcher_app_main(void);
+extern void rh_gba_app_main(void);
 
 void rh_retrohandheld_boot(void)
 {

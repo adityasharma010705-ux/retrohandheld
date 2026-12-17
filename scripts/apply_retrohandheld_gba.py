@@ -64,9 +64,13 @@ matches = list(re.finditer(r'^\s*application\(([^\n]*?"gba"[^\n]*?)\);', text, r
 if len(matches) != 1:
     raise SystemExit(f"Expected one GBA launcher registration, found {len(matches)}")
 line = matches[0].group(0)
-updated = re.sub(r',\s*"gbsp"\s*,\s*([0-9]+)\);$', r', "retro-core", \1);', line)
-if updated == line:
-    raise SystemExit("Could not safely rewrite GBA launcher partition")
+if re.search(r',\s*"retro-core"\s*,\s*[0-9]+\);$', line):
+    # The main overlay already moved GBA into the unified partition.
+    updated = line
+elif re.search(r',\s*"gbsp"\s*,\s*[0-9]+\);$', line):
+    updated = re.sub(r',\s*"gbsp"\s*,\s*([0-9]+);$', r', "retro-core", \1);', line)
+else:
+    raise SystemExit("GBA launcher registration has an unexpected partition")
 text = text.replace(line, updated, 1)
 apps.write_text(text, encoding="utf-8")
 

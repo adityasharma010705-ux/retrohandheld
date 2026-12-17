@@ -13,8 +13,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PIN_FILE = REPO_ROOT / "retro-go-overlay" / "upstream.json"
 TARGET_CONFIG = REPO_ROOT / "retro-go-overlay" / "target" / "retrohandheld" / "config.h"
-DISPLAY_DRIVER = REPO_ROOT / "retro-go-overlay" / "drivers" / "display" / "retrohandheld_lgfx_display.h"
-LGFX_API_HEADER = REPO_ROOT / "retro-go-overlay" / "idf-project" / "main" / "retrohandheld_lgfx.h"
+DISPLAY_DRIVER = REPO_ROOT / "retro-go-overlay" / "drivers" / "display" / "retrohandheld_ili9488.h"
 LOCAL_DRIVER_DIR = REPO_ROOT / "retro-go-overlay" / "idf-project" / "main"
 
 
@@ -80,9 +79,7 @@ def main() -> None:
     display_dir.mkdir(parents=True, exist_ok=True)
 
     shutil.copyfile(TARGET_CONFIG, target_dir / "config.h")
-    shutil.copyfile(DISPLAY_DRIVER, display_dir / "retrohandheld_lgfx_display.h")
-    shutil.copyfile(LGFX_API_HEADER, display_dir / "retrohandheld_lgfx.h")
-    shutil.copyfile(LOCAL_DRIVER_DIR / "retrohandheld_lgfx.cpp", display_dir / "retrohandheld_lgfx.cpp")
+    shutil.copyfile(DISPLAY_DRIVER, display_dir / "retrohandheld_ili9488.h")
     for filename in (
         "ili9488_spi.c",
         "ili9488_spi.h",
@@ -306,10 +303,10 @@ def main() -> None:
         '#if RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
         '#include "drivers/display/ili9341.h"',
         '#if RG_SCREEN_DRIVER == 2\n'
-        '#include "drivers/display/retrohandheld_lgfx_display.h"\n'
+        '#include "drivers/display/retrohandheld_ili9488.h"\n'
         '#elif RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
         '#include "drivers/display/ili9341.h"',
-        "activate LovyanGFX DMA-backed ILI9488 display driver",
+        "restore proven RetroHandheld ILI9488 SPI driver with queued double-buffer DMA",
     )
     replace_once(
         input_c,

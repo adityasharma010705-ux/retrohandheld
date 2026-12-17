@@ -10,7 +10,7 @@ set(RH_TARGET_INCLUDE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../target/retrohandheld"
 set(RH_INPUT_SOURCES "input_mapper.c" "joystick_mapper.c" "controller_state.c" "controller_polling.c" "controller_repeat.c" "controller_debounce.c" "controller_input.c" "controller_runtime.c" "launcher_controller.c" "rom_catalog.c" "button_matrix.c" "sd_card_config.c" "launcher_rom_catalog.c" "storage_service.c" "button_matrix_espidf.c" "direct_buttons_espidf.c" "pcf8574_espidf.c" "pcf8574_button_map.c" "max98357_i2s_espidf.c" "joystick_adc_espidf.c" "joystick_axes.c" "controller_runtime_dual.c" "retrohandheld_input_adapter.c" "retrohandheld_input_map.c" "usb_gamepad_report.c" "usb_gamepad_input.c" "usb_gamepad_tinyusb.c")
 if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
     # The custom Retro-Go component compiles the ILI9488 core/adapter from its drivers/display directory.
-    idf_component_register(SRCS "app_main.c" "retrohandheld_boot.c" "retrohandheld_core_dispatch.c" "launcher.c" "ui_renderer.c" "sd_card_spi_espidf.c"
+    idf_component_register(SRCS "app_main.c" "retrohandheld_boot.c" "retrohandheld_core_dispatch.c" "launcher.c" "ui_renderer.c" "sd_card_spi_espidf.c" "retrohandheld_lgfx.cpp"
                          "${RG_CORE_MAIN}/main_gbc.c" "${RG_CORE_MAIN}/main_nes.c"
                          "${RG_CORE_MAIN}/main_sms.c" "${RG_CORE_MAIN}/main_pce.c"
                          "${RG_CORE_MAIN}/main_gw.c" "${RG_CORE_MAIN}/main_snes.c" "${RG_CORE_MAIN}/main_lynx.cpp"
@@ -20,7 +20,7 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
                          "${RG_LAUNCHER_MAIN}/gui.c" "${RG_LAUNCHER_MAIN}/images.c"
                          ${RH_INPUT_SOURCES}
                          INCLUDE_DIRS "." "${RG_CORE_MAIN}" "${RG_LAUNCHER_MAIN}" "${RH_TARGET_INCLUDE_DIR}"
-                         REQUIRES driver esp_adc spi_flash fatfs sdmmc esp_tinyusb retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator snes9x gbsp-libretro xjit)
+                         REQUIRES driver esp_adc spi_flash fatfs sdmmc esp_tinyusb lovyangfx retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator snes9x gbsp-libretro xjit)
     # Compile the real upstream launcher, but keep app_main() under our guarded entry point.
     set_source_files_properties("${RG_LAUNCHER_MAIN}/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_retro_go_launcher_app_main")
     set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/../components/retro-go-gba/gbsp/main/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_gba_app_main")

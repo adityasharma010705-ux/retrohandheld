@@ -64,7 +64,7 @@ entry = '    application("Nintendo Game Boy Advance", "gba", "gba zip", "retro-c
 if entry not in text:
     if anchor not in text:
         raise SystemExit("Launcher registration anchor not found")
-    text = text.replace(anchor, entry + "\\n" + anchor, 1)
+    text = text.replace(anchor, entry + "\n" + anchor, 1)
     apps.write_text(text, encoding="utf-8")
 
 print("Applied GBA API compatibility patch for unified Retro-Go app.")

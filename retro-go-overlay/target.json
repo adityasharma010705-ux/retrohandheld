@@ -91,12 +91,12 @@
     "display_spi": {
       "sck": 12,
       "mosi": 11,
-      "miso": 13,
+      "miso": null,
       "cs": 10,
       "dc": 9,
       "reset": 8,
       "touch_cs": null,
-      "touch_do": 13
+      "touch_do": null
     },
     "sd_spi": {
       "sck": 38,

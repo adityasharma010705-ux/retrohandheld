@@ -168,6 +168,8 @@ static void test_command_and_rgb666_chunking(void)
     assert(rh_ili9488_spi_write_pixels(&adapter, pixels, PIXELS) == ESP_OK);
     assert(tx_calls == 4);
     assert(tx_lengths[2] == 4092 && tx_lengths[3] == 3);
+    assert(queue_head == 0 && queue_tail == 2); /* asynchronous until sync */
+    assert(rh_ili9488_spi_sync(&adapter) == ESP_OK);
     assert(queue_head == queue_tail);
     assert(captured_tx_bytes == 3);
     assert(captured_tx[0] == 0xFC && captured_tx[1] == 0x00 && captured_tx[2] == 0x00);
@@ -190,6 +192,9 @@ static void test_three_chunk_queue_completion_order(void)
     assert(tx_lengths[before] == 4092);
     assert(tx_lengths[before + 1] == 4092);
     assert(tx_lengths[before + 2] == (3000 - 2728) * 3);
+    assert(queue_head == 1 && queue_tail == 3); /* first buffer recycled; two remain queued */
+    assert(adapter.pixel_transaction_pending[0] && adapter.pixel_transaction_pending[1]);
+    assert(rh_ili9488_spi_sync(&adapter) == ESP_OK);
     assert(queue_head == queue_tail);
     assert(!adapter.pixel_transaction_pending[0] && !adapter.pixel_transaction_pending[1]);
     free(pixels);

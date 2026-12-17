@@ -18,5 +18,6 @@ int main(void)
     assert(rh_core_from_namespace("gw") == RH_CORE_GW);
     assert(rh_core_from_namespace("snes") == RH_CORE_SNES);
     assert(rh_core_from_namespace("lnx") == RH_CORE_LYNX);
+    assert(rh_core_from_namespace("gba") == RH_CORE_GBA);
     return 0;
 }

@@ -23,7 +23,7 @@ def main():
       "RH_HARDWARE_WIRING_CONFIRMED":"1","RH_DISPLAY_TEST_ONLY":"0",
       "RH_TOUCH_TEST_ONLY":"0","RH_TOUCH_ONLY_TEST":"0",
       "RG_GPIO_LCD_MOSI":"11","RG_GPIO_LCD_CLK":"12","RG_GPIO_LCD_CS":"10",
-      "RG_GPIO_LCD_DC":"9","RG_GPIO_LCD_RST":"8","RG_GPIO_TOUCH_CS":"(-1)",
+      "RG_GPIO_LCD_DC":"9","RG_GPIO_LCD_RST":"8","RG_GPIO_LCD_MISO":"(-1)","RG_GPIO_TOUCH_CS":"(-1)",
       "RG_GPIO_SDSPI_MISO":"39","RG_GPIO_SDSPI_MOSI":"40","RG_GPIO_SDSPI_CLK":"38","RG_GPIO_SDSPI_CS":"41",
       "RG_GPIO_PCF8574_SDA":"6","RG_GPIO_PCF8574_SCL":"21",
       "RG_GPIO_JOYSTICK_L_SW":"14","RG_GPIO_JOYSTICK_R_SW":"15",
@@ -32,7 +32,6 @@ def main():
       "RG_ADC_JOYSTICK_RX":"ADC_CHANNEL_3","RG_ADC_JOYSTICK_RY":"ADC_CHANNEL_4"}
     for k,v in required.items():
         if macro(c,k)!=v: fail(f"{k} expected {v}, got {macro(c,k)}")
-    if macro(c,"RG_GPIO_LCD_MISO")!="13": fail("SPI MISO must read XPT2046 T_DO on GPIO13; TFT SDO remains physically disconnected")
     if profile.get("hardware_flash_allowed") is not False: fail("automatic hardware flashing must remain disabled pending on-device validation")
     if profile.get("hardware_status") != "RUNTIME_ENABLED_BUILD_PENDING_DEVICE_VALIDATION": fail("runtime profile status mismatch")
     if profile.get("touch",{}).get("enabled") is not False: fail("touch controls must remain disabled")

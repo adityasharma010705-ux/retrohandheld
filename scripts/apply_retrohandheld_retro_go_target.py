@@ -66,7 +66,7 @@ def main() -> None:
         re.MULTILINE,
     )
     core_names = {name for name, partition in registrations if partition == "retro-core"}
-    expected_core_names = {"nes", "snes", "gb", "gbc", "gw", "sms", "gg", "col", "pce", "lnx", "gba"}
+    expected_core_names = {"nes", "snes", "gb", "gbc", "gw", "sms", "gg", "col", "pce", "lnx"}
     if core_names != expected_core_names:
         raise SystemExit(
             f"Unexpected Retro-Go retro-core registrations: {sorted(core_names)}; "

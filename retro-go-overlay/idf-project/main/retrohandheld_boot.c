@@ -1,5 +1,7 @@
 #include "shared.h"
 #include "retrohandheld_core_dispatch.h"
+#include "usb_gamepad_tinyusb.h"
+#include "esp_log.h"
 
 /* The launcher entry is renamed by the overlay script and reuses the
  * rg_system_init() instance created here via rg_system_reinit(). */
@@ -14,6 +16,14 @@ void rh_retrohandheld_boot(void)
      * an invalid Retro-Go system state. */
     if (!app)
         RG_PANIC("Retro-Go system initialization failed");
+
+    /* Start native USB-OTG HID gamepad after Retro-Go has initialized the
+     * shared button/joystick adapter. The console continues running locally. */
+    const esp_err_t usb_result = rh_usb_gamepad_tinyusb_start();
+    if (usb_result == ESP_OK)
+        ESP_LOGI("retrohandheld", "Native USB HID gamepad ready on built-in USB port");
+    else
+        ESP_LOGW("retrohandheld", "USB gamepad unavailable: %s", esp_err_to_name(usb_result));
 
     const char *ns = app->configNs ? app->configNs : "";
     const rh_core_id_t core = rh_core_from_namespace(ns);

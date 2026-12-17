@@ -15,3 +15,5 @@ esp_err_t spi_bus_free(spi_host_device_t);
 esp_err_t spi_bus_add_device(spi_host_device_t, const spi_device_interface_config_t *, spi_device_handle_t *);
 esp_err_t spi_bus_remove_device(spi_device_handle_t);
 esp_err_t spi_device_transmit(spi_device_handle_t, spi_transaction_t *);
+esp_err_t spi_device_queue_trans(spi_device_handle_t, spi_transaction_t *, uint32_t);
+esp_err_t spi_device_get_trans_result(spi_device_handle_t, spi_transaction_t **, uint32_t);

@@ -82,6 +82,7 @@ def main() -> None:
     shutil.copyfile(TARGET_CONFIG, target_dir / "config.h")
     shutil.copyfile(DISPLAY_DRIVER, display_dir / "retrohandheld_ili9488.h")
     shutil.copyfile(LGFX_API_HEADER, display_dir / "retrohandheld_lgfx.h")
+    shutil.copyfile(LOCAL_DRIVER_DIR / "retrohandheld_lgfx.cpp", display_dir / "retrohandheld_lgfx.cpp")
     for filename in (
         "ili9488_spi.c",
         "ili9488_spi.h",
@@ -438,6 +439,25 @@ def main() -> None:
         'set(COMPONENT_SRCDIRS ". drivers/audio fonts libs/netplay libs/lodepng")',
         'set(COMPONENT_SRCDIRS ". drivers/audio drivers/display fonts libs/netplay libs/lodepng")',
         "display driver source directory",
+    )
+
+    replace_once(
+        component_cmake,
+        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client esp_driver_ledc driver")',
+        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client esp_driver_ledc driver lovyangfx")',
+        "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 5.3+)",
+    )
+    replace_once(
+        component_cmake,
+        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client")',
+        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client lovyangfx")',
+        "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 5.0-5.2)",
+    )
+    replace_once(
+        component_cmake,
+        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update esp_adc_cal json nvs_flash esp_wifi esp_http_client")',
+        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update esp_adc_cal json nvs_flash esp_wifi esp_http_client lovyangfx")',
+        "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 4.x)",
     )
 
     print(f"Applied RetroHandheld target overlay to Retro-Go {actual_commit}")

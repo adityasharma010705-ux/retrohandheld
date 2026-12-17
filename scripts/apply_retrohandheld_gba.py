@@ -59,12 +59,15 @@ apps = retro / "launcher" / "main" / "applications.c"
 if not apps.is_file():
     raise SystemExit(f"Retro-Go launcher source not found: {apps}")
 text = apps.read_text(encoding="utf-8")
-anchor = '    application("Nintendo Game & Watch", "gw", "gw", "retro-core", 0);'
-entry = '    application("Nintendo Game Boy Advance", "gba", "gba zip", "retro-core", 0);'
-if entry not in text:
-    if anchor not in text:
-        raise SystemExit("Launcher registration anchor not found")
-    text = text.replace(anchor, entry + "\n" + anchor, 1)
-    apps.write_text(text, encoding="utf-8")
+import re
+matches = list(re.finditer(r'^\\s*application\\(([^\\n]*?"gba"[^\\n]*?)\\);', text, re.MULTILINE))
+if len(matches) != 1:
+    raise SystemExit(f"Expected one GBA launcher registration, found {len(matches)}")
+line = matches[0].group(0)
+updated = re.sub(r',\\s*"gbsp"\\s*,\\s*([0-9]+)\\);$', r', "retro-core", \\1);', line)
+if updated == line:
+    raise SystemExit("Could not safely rewrite GBA launcher partition")
+text = text.replace(line, updated, 1)
+apps.write_text(text, encoding="utf-8")
 
 print("Applied GBA API compatibility patch for unified Retro-Go app.")

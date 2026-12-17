@@ -13,9 +13,11 @@ static spi_bus_config_t captured_bus;
 static spi_device_interface_config_t captured_device;
 static uint8_t captured_tx[5000];
 static size_t captured_tx_bytes;
-static size_t tx_lengths[8];
+static size_t tx_lengths[16];
 static int dc_levels[8];
 static size_t dc_count;
+static spi_transaction_t *queued[16];
+static size_t queue_head, queue_tail;
 static int fake_device;
 
 esp_err_t spi_bus_initialize(spi_host_device_t host, const spi_bus_config_t *cfg, int dma)
@@ -47,16 +49,37 @@ esp_err_t spi_bus_remove_device(spi_device_handle_t device)
     ++remove_calls;
     return ESP_OK;
 }
-esp_err_t spi_device_transmit(spi_device_handle_t device, spi_transaction_t *transaction)
+static void capture_transaction(spi_transaction_t *transaction)
 {
-    assert(device == &fake_device);
     assert(transaction && transaction->tx_buffer && transaction->length % 8 == 0);
     const size_t bytes = transaction->length / 8;
     assert(bytes <= sizeof(captured_tx));
     memcpy(captured_tx, transaction->tx_buffer, bytes);
     captured_tx_bytes = bytes;
-    if (tx_calls < 8) tx_lengths[tx_calls] = bytes;
+    if (tx_calls < 16) tx_lengths[tx_calls] = bytes;
     ++tx_calls;
+}
+esp_err_t spi_device_transmit(spi_device_handle_t device, spi_transaction_t *transaction)
+{
+    assert(device == &fake_device);
+    capture_transaction(transaction);
+    return ESP_OK;
+}
+esp_err_t spi_device_queue_trans(spi_device_handle_t device, spi_transaction_t *transaction,
+                                 uint32_t ticks)
+{
+    assert(device == &fake_device && ticks == UINT32_MAX);
+    assert(queue_tail < 16);
+    capture_transaction(transaction);
+    queued[queue_tail++] = transaction;
+    return ESP_OK;
+}
+esp_err_t spi_device_get_trans_result(spi_device_handle_t device, spi_transaction_t **transaction,
+                                      uint32_t ticks)
+{
+    assert(device == &fake_device && ticks == UINT32_MAX);
+    assert(transaction && queue_head < queue_tail);
+    *transaction = queued[queue_head++];
     return ESP_OK;
 }
 esp_err_t gpio_config(const gpio_config_t *cfg)
@@ -112,14 +135,17 @@ static void test_validation_and_lifecycle(void)
     cfg = valid_config();
     assert(rh_ili9488_spi_adapter_init(&adapter, &cfg) == ESP_OK);
     assert(adapter.bus_initialized && adapter.device_initialized);
-    assert(adapter.pixel_buffer && adapter.pixel_buffer_bytes == 4092);
+    assert(adapter.pixel_buffer && adapter.pixel_buffer_alt);
+    assert(adapter.pixel_buffer_bytes == 4092);
     assert(captured_bus.mosi_io_num == 11 && captured_bus.miso_io_num == -1);
     assert(captured_bus.sclk_io_num == 12 && captured_bus.max_transfer_sz == 4092);
     assert(captured_device.clock_speed_hz == 20000000 && captured_device.spics_io_num == 10);
+    assert(captured_device.queue_size == 2);
     assert(gpio_config_calls == 1);
 
     rh_ili9488_spi_adapter_deinit(&adapter);
-    assert(!adapter.bus_initialized && !adapter.device_initialized && !adapter.pixel_buffer);
+    assert(!adapter.bus_initialized && !adapter.device_initialized &&
+           !adapter.pixel_buffer && !adapter.pixel_buffer_alt);
     assert(remove_calls == 1 && bus_free_calls == 1);
 }
 
@@ -142,8 +168,30 @@ static void test_command_and_rgb666_chunking(void)
     assert(rh_ili9488_spi_write_pixels(&adapter, pixels, PIXELS) == ESP_OK);
     assert(tx_calls == 4);
     assert(tx_lengths[2] == 4092 && tx_lengths[3] == 3);
+    assert(queue_head == queue_tail);
     assert(captured_tx_bytes == 3);
     assert(captured_tx[0] == 0xFC && captured_tx[1] == 0x00 && captured_tx[2] == 0x00);
+    free(pixels);
+    rh_ili9488_spi_adapter_deinit(&adapter);
+}
+
+static void test_three_chunk_queue_completion_order(void)
+{
+    rh_ili9488_spi_adapter_t adapter;
+    rh_ili9488_spi_config_t cfg = valid_config();
+    assert(rh_ili9488_spi_adapter_init(&adapter, &cfg) == ESP_OK);
+
+    enum { PIXELS = 3000 };
+    uint16_t *pixels = calloc(PIXELS, sizeof(*pixels));
+    assert(pixels);
+    const int before = tx_calls;
+    assert(rh_ili9488_spi_write_pixels(&adapter, pixels, PIXELS) == ESP_OK);
+    assert(tx_calls - before == 3);
+    assert(tx_lengths[before] == 4092);
+    assert(tx_lengths[before + 1] == 4092);
+    assert(tx_lengths[before + 2] == (3000 - 2728) * 3);
+    assert(queue_head == queue_tail);
+    assert(!adapter.pixel_transaction_pending[0] && !adapter.pixel_transaction_pending[1]);
     free(pixels);
     rh_ili9488_spi_adapter_deinit(&adapter);
 }
@@ -165,6 +213,7 @@ int main(void)
 {
     test_validation_and_lifecycle();
     test_command_and_rgb666_chunking();
+    test_three_chunk_queue_completion_order();
     test_preinitialized_bus_ownership();
     puts("ILI9488 ESP-IDF SPI adapter host tests passed");
     return 0;

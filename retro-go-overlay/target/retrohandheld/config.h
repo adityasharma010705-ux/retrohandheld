@@ -76,8 +76,8 @@
 #define RG_GPIO_BTN_L2 (-1)
 #define RG_GPIO_BTN_R1 (-1)
 #define RG_GPIO_BTN_R2 (-1)
-#define RG_GPIO_BTN_L3 14
-#define RG_GPIO_BTN_R3 15
+#define RG_GPIO_BTN_L3 (-1) /* L3 is read through joystick switch GPIO14. */
+#define RG_GPIO_BTN_R3 (-1) /* R3 is read through joystick switch GPIO15. */
 #define RG_GPIO_BTN_START (-1)
 #define RG_GPIO_BTN_SELECT (-1)
 #define RG_GPIO_BTN_VOLUME_DOWN (-1)

@@ -66,7 +66,7 @@ def main() -> None:
         re.MULTILINE,
     )
     core_names = {name for name, partition in registrations if partition == "retro-core"}
-    expected_core_names = {"nes", "snes", "gb", "gbc", "gw", "sms", "gg", "col", "pce", "lnx"}
+    expected_core_names = {"nes", "snes", "gb", "gbc", "gw", "sms", "gg", "col", "pce", "lnx", "gba"}
     if core_names != expected_core_names:
         raise SystemExit(
             f"Unexpected Retro-Go retro-core registrations: {sorted(core_names)}; "
@@ -268,6 +268,13 @@ def main() -> None:
         'app = rg_system_init(32000, &handlers, NULL);',
         'app = rg_system_reinit(32000, &handlers, NULL);',
         "reuse initialized Retro-Go system in unified launcher/emulator image",
+    )
+
+    replace_once(
+        applications_c,
+        'application("Nintendo Gameboy Advance", "gba", "gba zip", "gbsp", 0);',
+        'application("Nintendo Gameboy Advance", "gba", "gba zip", "retro-core", 0);',
+        "include gpSP as an app in the unified retro-core image",
     )
 
     replace_once(

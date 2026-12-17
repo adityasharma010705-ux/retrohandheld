@@ -26,7 +26,10 @@ typedef struct {
     rh_ili9488_spi_config_t config;
     spi_device_handle_t device;
     uint8_t *pixel_buffer;
+    uint8_t *pixel_buffer_alt;
     size_t pixel_buffer_bytes;
+    spi_transaction_t pixel_transactions[2];
+    bool pixel_transaction_pending[2];
     bool bus_initialized; /* true only when this adapter owns the bus */
     bool device_initialized;
 } rh_ili9488_spi_adapter_t;

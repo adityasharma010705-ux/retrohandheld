@@ -96,6 +96,7 @@ int main(void)
     assert(rh_pcf8574_init(&first, I2C_NUM_0, 6, 18, 0x22, 100000) != 0);
     assert(bus_calls == 1 && add_calls == 2);
 
+    rh_pcf8574_deinit(&first);
     fail_write_address = 0x23;
     assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x23, 100000) != 0);
     assert(rh_pcf8574_read(&first, &levels) != 0);

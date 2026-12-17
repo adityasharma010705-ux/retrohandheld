@@ -187,12 +187,13 @@ static void test_three_chunk_queue_completion_order(void)
     uint16_t *pixels = calloc(PIXELS, sizeof(*pixels));
     assert(pixels);
     const int before = tx_calls;
+    const size_t queue_before = queue_head;
     assert(rh_ili9488_spi_write_pixels(&adapter, pixels, PIXELS) == ESP_OK);
     assert(tx_calls - before == 3);
     assert(tx_lengths[before] == 4092);
     assert(tx_lengths[before + 1] == 4092);
     assert(tx_lengths[before + 2] == (3000 - 2728) * 3);
-    assert(queue_head == 1 && queue_tail == 3); /* first buffer recycled; two remain queued */
+    assert(queue_head == queue_before + 1 && queue_tail == queue_before + 3); /* first buffer recycled; two remain queued */
     assert(adapter.pixel_transaction_pending[0] && adapter.pixel_transaction_pending[1]);
     assert(rh_ili9488_spi_sync(&adapter) == ESP_OK);
     assert(queue_head == queue_tail);

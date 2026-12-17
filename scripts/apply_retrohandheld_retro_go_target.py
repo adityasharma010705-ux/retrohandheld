@@ -351,10 +351,10 @@ def main() -> None:
     replace_once(
         input_c,
         '        rg_task_delay(10);',
-        '#if defined(RG_TARGET_RETROHANDHELD)\\n'
-        '        rg_task_delay(5); /* 5 ms scan for responsive controls. */\\n'
-        '#else\\n'
-        '        rg_task_delay(10);\\n'
+        '#if defined(RG_TARGET_RETROHANDHELD)\n'
+        '        rg_task_delay(5); /* 5 ms scan for responsive controls. */\n'
+        '#else\n'
+        '        rg_task_delay(10);\n'
         '#endif',
         "poll RetroHandheld physical controls every 5 ms",
     )

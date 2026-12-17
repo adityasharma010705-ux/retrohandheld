@@ -4,7 +4,7 @@
 #include <driver/spi_master.h>
 #include <esp_log.h>
 
-#include "../../target/retrohandheld/config.h"
+#include "targets/retrohandheld/config.h"
 
 static const char *TAG = "rh_lgfx";
 

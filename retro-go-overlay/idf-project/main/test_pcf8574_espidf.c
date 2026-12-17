@@ -100,7 +100,7 @@ int main(void)
     fail_write_address = 0x23;
     assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x23, 100000) != 0);
     assert(rh_pcf8574_read(&first, &levels) != 0);
-    assert(remove_calls == 1);
+    assert(remove_calls == 2);
 
     rh_pcf8574_deinit(&first);
     rh_pcf8574_deinit(&second);

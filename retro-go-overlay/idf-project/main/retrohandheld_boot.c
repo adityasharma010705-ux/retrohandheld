@@ -27,6 +27,7 @@ void rh_retrohandheld_boot(void)
     case RH_CORE_SMS:  sms_main(); break;
     case RH_CORE_GW:   gw_main(); break;
     case RH_CORE_SNES: snes_main(); break;
+    case RH_CORE_GBA:  rh_gba_app_main(); break;
     case RH_CORE_LYNX: lynx_main(); break;
     case RH_CORE_LAUNCHER:
     default:           rh_retro_go_launcher_app_main(); break;

@@ -4,10 +4,11 @@
 from pathlib import Path
 import sys
 
-if len(sys.argv) != 2:
-    raise SystemExit("usage: apply_retrohandheld_gba.py PATH_TO_GBSP_ROOT")
+if len(sys.argv) != 3:
+    raise SystemExit("usage: apply_retrohandheld_gba.py PATH_TO_GBSP_ROOT PATH_TO_RETRO_GO_ROOT")
 
 gba = Path(sys.argv[1]).resolve()
+retro = Path(sys.argv[2]).resolve()
 main = gba / "main" / "main.c"
 if not main.is_file():
     raise SystemExit(f"GBA source not found: {main}")
@@ -54,22 +55,16 @@ src = src.replace("rg_display_sync();", "rg_display_sync(true);")
 main.write_text(src, encoding="utf-8")
 
 # Register GBA in the existing single-image launcher partition.
-apps = gba.parents[1] / "retro-go-upstream" / "launcher" / "main" / "applications.c"
+apps = retro / "launcher" / "main" / "applications.c"
 if not apps.is_file():
-    # Workflow passes the GBSP root; the Retro-Go checkout is a sibling.
-    apps = gba.parents[1] / "retro-go-upstream" / "launcher" / "main" / "applications.c"
-if apps.is_file():
-    text = apps.read_text(encoding="utf-8")
-    anchor = '    application("Nintendo Game & Watch", "gw", "gw", "retro-core", 0);'
-    entry = '    application("Nintendo Game Boy Advance", "gba", "gba zip", "retro-core", 0);'
-    if entry not in text:
-        if anchor not in text:
-            raise SystemExit("Launcher registration anchor not found")
-        text = text.replace(anchor, entry + "\\n" + anchor, 1)
-        apps.write_text(text, encoding="utf-8")
-else:
-    # Launcher registration is patched by the build script after both trees
-    # are checked out; fail rather than produce a launcher without GBA.
-    raise SystemExit(f"Retro-Go launcher source not found next to GBSP checkout: {apps}")
+    raise SystemExit(f"Retro-Go launcher source not found: {apps}")
+text = apps.read_text(encoding="utf-8")
+anchor = '    application("Nintendo Game & Watch", "gw", "gw", "retro-core", 0);'
+entry = '    application("Nintendo Game Boy Advance", "gba", "gba zip", "retro-core", 0);'
+if entry not in text:
+    if anchor not in text:
+        raise SystemExit("Launcher registration anchor not found")
+    text = text.replace(anchor, entry + "\\n" + anchor, 1)
+    apps.write_text(text, encoding="utf-8")
 
 print("Applied GBA API compatibility patch for unified Retro-Go app.")

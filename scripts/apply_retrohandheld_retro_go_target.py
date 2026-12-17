@@ -360,16 +360,15 @@ def main() -> None:
 
     replace_once(
         system_c,
-        '        // Save succeeded!\\n'
-        '        char *filename = rg_emu_get_path(RG_PATH_SCREENSHOT + slot, app.romPath);\\n'
-        '        rg_emu_screenshot(filename, rg_display_get_width() / 2, 0);\\n'
-        '        free(filename);\\n'
+        '        // Save succeeded!\n'
+        '        char *filename = rg_emu_get_path(RG_PATH_SCREENSHOT + slot, app.romPath);\n'
+        '        rg_emu_screenshot(filename, rg_display_get_width() / 2, 0);\n'
+        '        free(filename);\n'
         '        emu_update_save_slot(slot);',
-        '        /* A save-state preview is optional. On this SPI target, avoid calling\\n'
-        '         * each emulator\'s screenshot callback during Save/Save-and-Quit: it\\n'
-        '         * can read a renderer-owned surface while the display is being updated.\\n'
-        '         * The state file itself is already safely written and renamed above. */\\n'
-        '        RG_LOGI("Save-state file committed; skipping optional preview screenshot.");\\n'
+        '        /* Save-state previews are optional. Skip the emulator screenshot callback\n'
+        '         * on this SPI target during Save/Save-and-Quit; the state file itself\n'
+        '         * has already been written and renamed successfully. */\n'
+        '        RG_LOGI("Save-state file committed; skipping optional preview screenshot.");\n'
         '        emu_update_save_slot(slot);',
         "skip optional emulator screenshot generation after save to protect Save and Quit",
     )

@@ -110,11 +110,19 @@ extern "C" void rh_lgfx_deinit(void)
 
 extern "C" esp_err_t rh_lgfx_set_window(int left, int top, int width, int height)
 {
-    if (!display_ready || window_open || left < 0 || top < 0 ||
+    if (!display_ready || left < 0 || top < 0 ||
         width <= 0 || height <= 0 ||
         left >= RG_SCREEN_WIDTH || top >= RG_SCREEN_HEIGHT ||
         width > RG_SCREEN_WIDTH - left || height > RG_SCREEN_HEIGHT - top) {
         return ESP_ERR_INVALID_ARG;
+    }
+
+    /* Retro-Go may split one rectangle into several line-buffer chunks.
+     * Close the previous rectangle only when the next address window begins. */
+    if (window_open) {
+        display.waitDMA();
+        display.endWrite();
+        window_open = false;
     }
 
     display.startWrite();
@@ -137,9 +145,10 @@ extern "C" esp_err_t rh_lgfx_write_pixels(const uint16_t *pixels, size_t count)
     /* The source is Retro-Go's aligned internal DMA line buffer. LovyanGFX
      * converts RGB565 to the ILI9488's 3-byte RGB666 wire format. */
     display.writePixelsDMA(pixels, (int32_t)count, false);
+    /* The caller reuses its line buffer immediately after this function.
+     * Wait for DMA, but keep the address window and bus transaction open so
+     * the next chunk continues at the correct pixel in the same rectangle. */
     display.waitDMA();
-    display.endWrite();
-    window_open = false;
     return ESP_OK;
 }
 

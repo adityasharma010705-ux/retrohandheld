@@ -101,7 +101,7 @@
 #define RH_JOYSTICK_R_DEADZONE 80
 #define RH_JOYSTICK_R_INVERT_X 0
 #define RH_JOYSTICK_R_INVERT_Y 0
-#define RH_JOYSTICK_DIGITAL_THRESHOLD 6000 /* reduce false D-pad events from analog-stick center drift */
+#define RH_JOYSTICK_DIGITAL_THRESHOLD 2500 /* more responsive stick-to-D-pad threshold after calibrated dead zone */
 
 /* MAX98357A I2S amplifier. */
 #define RG_GPIO_SND_I2S_BCK 16

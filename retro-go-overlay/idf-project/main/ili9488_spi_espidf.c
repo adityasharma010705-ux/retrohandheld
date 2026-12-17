@@ -38,10 +38,18 @@ static esp_err_t wait_for_pixel_buffer(rh_ili9488_spi_adapter_t *adapter, unsign
 
 static esp_err_t drain_pixel_transactions(rh_ili9488_spi_adapter_t *adapter)
 {
-    for (unsigned i = 0; i < 2; ++i) {
-        esp_err_t result = wait_for_pixel_buffer(adapter, i);
+    while (adapter->pixel_transaction_pending[0] ||
+           adapter->pixel_transaction_pending[1]) {
+        spi_transaction_t *completed = NULL;
+        esp_err_t result = spi_device_get_trans_result(adapter->device, &completed, portMAX_DELAY);
         if (result != ESP_OK)
             return result;
+        if (completed == &adapter->pixel_transactions[0])
+            adapter->pixel_transaction_pending[0] = false;
+        else if (completed == &adapter->pixel_transactions[1])
+            adapter->pixel_transaction_pending[1] = false;
+        else
+            return ESP_FAIL;
     }
     return ESP_OK;
 }

@@ -194,11 +194,15 @@ def main() -> None:
     )
     replace_once(
         display_c,
-        '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FIT),\\n'
+        '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FIT),',
+        '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FULL),',
+        "default to full-screen scaling",
+    )
+    replace_once(
+        display_c,
         '        .filter = rg_settings_get_number(NS_APP, SETTING_FILTER, RG_DISPLAY_FILTER_BOTH),',
-        '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FULL),\\n'
         '        .filter = rg_settings_get_number(NS_APP, SETTING_FILTER, RG_DISPLAY_FILTER_OFF),',
-        "default to full-screen scaling with the expensive smoothing filter disabled",
+        "disable the expensive smoothing filter by default",
     )
 
     replace_once(

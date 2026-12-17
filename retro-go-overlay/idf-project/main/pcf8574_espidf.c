@@ -1,4 +1,5 @@
 #include "pcf8574_espidf.h"
+#include <stdbool.h>
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "esp_log.h"

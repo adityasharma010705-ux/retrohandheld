@@ -184,12 +184,12 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     };
     const rh_joystick_calibration_t left = {
         s_centers[0], s_centers[1],
-        (RH_JOYSTICK_L_DEADZONE > 180 ? RH_JOYSTICK_L_DEADZONE : 180),
+        RH_JOYSTICK_L_DEADZONE,
         RH_JOYSTICK_L_INVERT_X, RH_JOYSTICK_L_INVERT_Y
     };
     const rh_joystick_calibration_t right = {
         s_centers[2], s_centers[3],
-        (RH_JOYSTICK_R_DEADZONE > 180 ? RH_JOYSTICK_R_DEADZONE : 180),
+        RH_JOYSTICK_R_DEADZONE,
         RH_JOYSTICK_R_INVERT_X, RH_JOYSTICK_R_INVERT_Y
     };
     rh_joystick_axes_t axes;

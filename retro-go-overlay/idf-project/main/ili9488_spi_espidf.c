@@ -54,6 +54,13 @@ static esp_err_t drain_pixel_transactions(rh_ili9488_spi_adapter_t *adapter)
     return ESP_OK;
 }
 
+esp_err_t rh_ili9488_spi_sync(rh_ili9488_spi_adapter_t *adapter)
+{
+    if (!adapter || !adapter->device_initialized)
+        return ESP_ERR_INVALID_STATE;
+    return drain_pixel_transactions(adapter);
+}
+
 static bool pins_conflict(int first, int second)
 {
     return first >= 0 && first == second;
@@ -271,7 +278,9 @@ int rh_ili9488_spi_write_pixels(void *context, const uint16_t *pixels, size_t co
         ++sequence;
     }
 
-    return drain_pixel_transactions(adapter);
+    /* Leave queued DMA transfers running. The caller synchronizes at the
+       frame boundary or before changing the panel address window. */
+    return ESP_OK;
 }
 
 rh_ili9488_transport_t rh_ili9488_spi_transport(rh_ili9488_spi_adapter_t *adapter)

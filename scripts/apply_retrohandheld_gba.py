@@ -60,11 +60,11 @@ if not apps.is_file():
     raise SystemExit(f"Retro-Go launcher source not found: {apps}")
 text = apps.read_text(encoding="utf-8")
 import re
-matches = list(re.finditer(r'^\\s*application\\(([^\\n]*?"gba"[^\\n]*?)\\);', text, re.MULTILINE))
+matches = list(re.finditer(r'^\s*application\(([^\n]*?"gba"[^\n]*?)\);', text, re.MULTILINE))
 if len(matches) != 1:
     raise SystemExit(f"Expected one GBA launcher registration, found {len(matches)}")
 line = matches[0].group(0)
-updated = re.sub(r',\\s*"gbsp"\\s*,\\s*([0-9]+)\\);$', r', "retro-core", \\1);', line)
+updated = re.sub(r',\s*"gbsp"\s*,\s*([0-9]+)\);$', r', "retro-core", \\1);', line)
 if updated == line:
     raise SystemExit("Could not safely rewrite GBA launcher partition")
 text = text.replace(line, updated, 1)

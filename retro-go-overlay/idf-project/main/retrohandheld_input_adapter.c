@@ -5,6 +5,7 @@
 #include "retrohandheld_input_map.h"
 #include "pcf8574_button_map.h"
 #include "esp_rom_sys.h"
+#include "esp_timer.h"
 #include "esp_log.h"
 
 static const char *RH_INPUT_TAG = "rh_input";
@@ -215,5 +216,7 @@ uint32_t rh_retrohandheld_input_read(void)
     buttons |= rh_dual_joystick_directions(
         axes[0], axes[1], axes[2], axes[3],
         RH_JOYSTICK_DIGITAL_THRESHOLD);
-    return rh_retrohandheld_map_buttons(buttons);
+    /* 8 Hz rapid-fire: each turbo shoulder is on for half of a 125 ms cycle. */
+    const int turbo_on = ((esp_timer_get_time() / 62500) & 1) == 0;
+    return rh_retrohandheld_map_buttons_with_turbo(buttons, turbo_on);
 }

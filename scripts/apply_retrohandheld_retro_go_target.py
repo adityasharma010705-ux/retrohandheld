@@ -360,7 +360,7 @@ def main() -> None:
 
     replace_once(
         system_c,
-        '        // Save succeeded! let\'s take a pretty screenshot for the launcher!\n'
+        '        // Save succeeded, let\'s take a pretty screenshot for the launcher!\n'
         '        char *filename = rg_emu_get_path(RG_PATH_SCREENSHOT + slot, app.romPath);\n'
         '        rg_emu_screenshot(filename, rg_display_get_width() / 2, 0);\n'
         '        free(filename);\n'

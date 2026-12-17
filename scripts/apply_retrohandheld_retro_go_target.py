@@ -194,6 +194,15 @@ def main() -> None:
     )
     replace_once(
         display_c,
+        '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FIT),\\n'
+        '        .filter = rg_settings_get_number(NS_APP, SETTING_FILTER, RG_DISPLAY_FILTER_BOTH),',
+        '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FULL),\\n'
+        '        .filter = rg_settings_get_number(NS_APP, SETTING_FILTER, RG_DISPLAY_FILTER_OFF),',
+        "default to full-screen scaling with the expensive smoothing filter disabled",
+    )
+
+    replace_once(
+        display_c,
         '#if RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
         '#include "drivers/display/ili9341.h"',
         '#if RG_SCREEN_DRIVER == 2\n'

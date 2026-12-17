@@ -349,6 +349,19 @@ def main() -> None:
     )
 
     replace_once(
+        input_c,
+        '        rg_task_delay(10);\\n    }\\n\\n    input_task_running = false;',
+        '#if defined(RG_TARGET_RETROHANDHELD)\\n'
+        '        rg_task_delay(5); /* 5 ms input scan; one-sample debounce is enabled in target config. */\\n'
+        '#else\\n'
+        '        rg_task_delay(10);\\n'
+        '#endif\\n'
+        '    }\\n\\n'
+        '    input_task_running = false;',
+        "poll RetroHandheld physical controls every 5 ms",
+    )
+
+    replace_once(
         system_c,
         'rg_system_switch_app(RG_APP_LAUNCHER, 0, 0, 0);',
         'rg_system_switch_app(NULL, RG_APP_LAUNCHER, NULL, 0);',

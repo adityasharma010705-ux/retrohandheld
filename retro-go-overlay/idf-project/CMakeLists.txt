@@ -5,6 +5,9 @@ set(RG_BUILD_TARGET RG_TARGET_RETROHANDHELD)
 set(RG_PROJECT_APP "retro-core")
 set(RG_PROJECT_VER "ci")
 
+# LovyanGFX is fetched at a pinned revision by the firmware workflow.
+set(LGFX_ARDUINO_COMPONENT OFF CACHE BOOL "Do not link Arduino into this ESP-IDF project" FORCE)
+
 if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-upstream/components/retro-go/CMakeLists.txt")
     set(RG_UPSTREAM_ROOT "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-upstream")
     set(EXTRA_COMPONENT_DIRS
@@ -19,6 +22,9 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-upstream/components/ret
         "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-gba/gbsp/components/gbsp-libretro"
         "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-gba/gbsp/components/xjit"
     )
+    if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/lovyangfx/CMakeLists.txt")
+        list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/components/lovyangfx")
+    endif()
 endif()
 
 # Retro-Go's emulator components expect this macro from its top-level base.cmake.

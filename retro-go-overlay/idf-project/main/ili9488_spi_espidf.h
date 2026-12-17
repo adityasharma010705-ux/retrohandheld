@@ -37,6 +37,8 @@ typedef struct {
 esp_err_t rh_ili9488_spi_adapter_init(rh_ili9488_spi_adapter_t *adapter,
                                       const rh_ili9488_spi_config_t *config);
 void rh_ili9488_spi_adapter_deinit(rh_ili9488_spi_adapter_t *adapter);
+/* Wait for all queued pixel DMA transfers to complete. */
+esp_err_t rh_ili9488_spi_sync(rh_ili9488_spi_adapter_t *adapter);
 
 int rh_ili9488_spi_write_command(void *context, uint8_t command,
                                  const uint8_t *data, size_t length);

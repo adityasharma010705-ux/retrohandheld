@@ -2,32 +2,31 @@
   "project": "RetroHandheld",
   "target": "ESP32-S3 N16R8",
   "display": "ILI9488 SPI 480x320",
-  "status": "candidate-runtime-gated",
+  "status": "candidate-runtime-enabled-unvalidated",
   "playable": false,
   "hardware_tested": false,
   "upstream_retro_go": {
     "repository": "https://github.com/ducalex/retro-go",
     "commit": "4ced120669750ca7228fd0414211430c1d923166",
-    "integration": "Custom target source and emulator frontends are present; the current target compiles with the hardware runtime gate disabled. A successful compile does not demonstrate an operational handheld. Display, touch, SD, controls, joysticks and audio are configured in source but are not initialized in the current normal boot."
+    "integration": "Custom target source and emulator frontends are present; current build enters the Retro-Go dispatcher. Compile success does not demonstrate operational hardware."
   },
   "peripherals": {
-    "touch": "XPT2046 adapter and provisional calibration are present in source; inactive while hardware runtime gate is 0; physical touch had been user-tested previously, but integrated runtime is unverified.",
-    "microSD": "Retro-Go-owned single SD mount is configured for /sd on SPI3_HOST; user reports the separate 5V-regulator SD module was tested; normal firmware boot currently does not mount it because the hardware runtime gate is 0.",
-    "joysticks": "Four ADC1 axes are configured for GPIO1/2/4/5; joystick switches GPIO14/15; inactive while hardware runtime gate is 0; final integrated calibration is unverified.",
-    "buttons": "Two PCF8574T devices configured at 0x20/0x21 on SDA6/SCL21; inactive while hardware runtime gate is 0; integrated button polling remains unverified.",
-    "audio": "MAX98357A I2S pins configured on GPIO16/17/18; audio runtime integration and physical speaker output remain unverified.",
-    "display": "ILI9488 480x320 SPI driver bridge configured on SCK12/MOSI11/CS10/DC9/RESET8 with XPT2046 T_DO on GPIO13; TFT SDO stays disconnected; inactive in normal boot while hardware runtime gate is 0.",
-    "launcher": "Unified Retro-Go launcher/emulator dispatcher and custom display bridge are included in source; normal app_main does not enter them while hardware runtime gate is 0."
+    "touch": "Disabled: user removed XPT2046; TFT SDO/MISO disconnected; display uses MOSI/SCLK only.",
+    "microSD": "Separate SPI3 microSD module configured at /sd on GPIO38/39/40/41; user reports module tested, but integrated mount, ROM reads, saves and removal are not hardware-verified.",
+    "joysticks": "Four ADC1 axes on GPIO1/2/4/5 and click switches GPIO14/15; runtime configured, integrated calibration and controls unverified.",
+    "buttons": "Two PCF8574T devices at 0x20/0x21 on SDA6/SCL21; runtime configured, physical input polling unverified.",
+    "audio": "MAX98357A I2S on GPIO16/17/18; runtime configured, physical speaker output unverified.",
+    "display": "ILI9488 480x320 on SCK12/MOSI11/CS10/DC9/RESET8; TFT SDO disconnected; runtime configured, physical rendering unverified.",
+    "launcher": "Retro-Go launcher/emulator dispatcher included and entered by normal app_main; runtime behavior not hardware-tested."
   },
   "gpio_assigned": true,
   "hardware_flash_allowed": false,
   "release_blockers": [
-    "enable and compile a staged hardware boot path only after reviewing peripheral initialization order and failure handling",
-    "verify first integrated boot and peripheral initialization on the physical ESP32-S3",
-    "verify SD reads, ROM launch, saves and safe card removal",
-    "verify PCF8574T buttons, joystick calibration and control mapping",
+    "verify first integrated boot and display output on the physical ESP32-S3",
+    "verify SD mount, ROM reads, save writes and safe card removal",
+    "verify PCF8574T buttons and joystick calibration/mapping",
     "verify MAX98357A audio output",
-    "verify launcher-to-emulator dispatch; native USB HID remains a separate unfinished feature"
+    "verify launcher-to-emulator dispatch and stability"
   ],
   "build_validation": {
     "workflow_run": 664,
@@ -124,10 +123,10 @@
     "details": "The pinned upstream launcher entry is transformed by scripts/apply_retrohandheld_retro_go_target.py from rg_system_init() to rg_system_reinit() so the unified boot dispatcher can initialize Retro-Go once and then enter the launcher without triggering the upstream already-initialized assertion. The dispatcher namespace routes match the pinned Retro-Go core entry points.",
     "runtime_tested": false
   },
-  "latest_repository_commit": "0fc6b74fd6eb0a81da5e93acabe4700fd9900362",
-  "latest_code_change_after_checkpoint": "Firmware status metadata synchronized with the successful compile-only workflow and current hardware runtime gate; GPIO assignments unchanged.",
+  "latest_repository_commit": "592bb6a01a73ac390ae3d82cc48be3aa457d17f4",
+  "latest_code_change_after_checkpoint": "Removed duplicate legacy L3/R3 GPIO declarations; joystick click switches remain GPIO14/15. Corrected display MISO/touch metadata.",
   "display_gpio_assigned": true,
   "non_display_gpio_assigned": true,
-  "runtime_enabled": false,
-  "runtime_gate": "RH_HARDWARE_WIRING_CONFIRMED=0; all hardware peripheral initialization is intentionally disabled"
+  "runtime_enabled": true,
+  "runtime_gate": "RH_HARDWARE_WIRING_CONFIRMED=1; runtime compiled/enabled but physical operation remains unverified"
 }

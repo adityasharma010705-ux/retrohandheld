@@ -207,6 +207,15 @@ def main() -> None:
 
     replace_once(
         display_c,
+        '#define LCD_BUFFER_LENGTH (RG_SCREEN_WIDTH * 4) // In pixels',
+        '/* Ten output lines per DMA submission reduce per-frame SPI transaction overhead.\n'
+        ' * 480x10 RGB666 pixels = 14,400 bytes, within the 16,384-byte transfer limit. */\n'
+        '#define LCD_BUFFER_LENGTH (RG_SCREEN_WIDTH * 10) // In pixels',
+        "batch ten display lines per DMA submission",
+    )
+
+    replace_once(
+        display_c,
         '#if RG_SCREEN_DRIVER == 0 || RG_SCREEN_DRIVER == 1 /* ILI9341/ST7789 */\n'
         '#include "drivers/display/ili9341.h"',
         '#if RG_SCREEN_DRIVER == 2\n'

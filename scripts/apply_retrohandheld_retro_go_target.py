@@ -80,7 +80,7 @@ def main() -> None:
     display_dir.mkdir(parents=True, exist_ok=True)
 
     shutil.copyfile(TARGET_CONFIG, target_dir / "config.h")
-    shutil.copyfile(DISPLAY_DRIVER, display_dir / "retrohandheld_ili9488.h")
+    shutil.copyfile(DISPLAY_DRIVER, display_dir / "retrohandheld_lgfx_display.h")
     shutil.copyfile(LGFX_API_HEADER, display_dir / "retrohandheld_lgfx.h")
     shutil.copyfile(LOCAL_DRIVER_DIR / "retrohandheld_lgfx.cpp", display_dir / "retrohandheld_lgfx.cpp")
     for filename in (

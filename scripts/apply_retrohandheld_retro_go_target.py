@@ -207,6 +207,17 @@ def main() -> None:
 
     replace_once(
         display_c,
+        '        .custom_zoom = rg_settings_get_number(NS_APP, SETTING_CUSTOM_ZOOM, 1.0),\n    };\n',
+        '        .custom_zoom = rg_settings_get_number(NS_APP, SETTING_CUSTOM_ZOOM, 1.0),\n    };\n'
+        '    /* Existing per-game settings can preserve the old costly filter.\n'
+        '     * Force nearest-neighbour output on this SPI target; scaling remains\n'
+        '     * configurable by the user. */\n'
+        '    config.filter = RG_DISPLAY_FILTER_OFF;\n',
+        "force the fast display filter off even when old settings are saved",
+    )
+
+    replace_once(
+        display_c,
         '#define LCD_BUFFER_LENGTH (RG_SCREEN_WIDTH * 4) // In pixels',
         '/* Twelve output lines make 5,760 RGB565 pixels: this crosses the 5,461-pixel\n'
         ' * RGB666 DMA chunk limit, allowing the alternate DMA buffer to be filled\n'

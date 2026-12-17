@@ -17,7 +17,17 @@ uint32_t rh_retrohandheld_map_buttons(uint32_t buttons)
     if (buttons & RH_BUTTON_B) keys |= (1u << 9);
     if (buttons & RH_BUTTON_X) keys |= (1u << 10);
     if (buttons & RH_BUTTON_Y) keys |= (1u << 11);
-    if (buttons & (RH_BUTTON_L1 | RH_BUTTON_L2)) keys |= (1u << 12); /* L */
-    if (buttons & (RH_BUTTON_R1 | RH_BUTTON_R2)) keys |= (1u << 13); /* R */
+    if (buttons & RH_BUTTON_L1) keys |= (1u << 12); /* L1 -> L, normal */
+    if (buttons & RH_BUTTON_R1) keys |= (1u << 13); /* R1 -> R, normal */
+    return keys;
+}
+
+uint32_t rh_retrohandheld_map_buttons_with_turbo(uint32_t buttons, int turbo_on)
+{
+    uint32_t keys = rh_retrohandheld_map_buttons(buttons);
+    /* L2/R2 are independent rapid-fire versions of L/R. They only pulse
+       while held; normal L1/R1 remain continuously active. */
+    if (turbo_on && (buttons & RH_BUTTON_L2)) keys |= (1u << 12);
+    if (turbo_on && (buttons & RH_BUTTON_R2)) keys |= (1u << 13);
     return keys;
 }

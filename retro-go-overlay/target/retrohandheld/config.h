@@ -93,15 +93,19 @@
 #define RG_GPIO_JOYSTICK_R_SW 15
 #define RH_JOYSTICK_L_CENTER_X 2048
 #define RH_JOYSTICK_L_CENTER_Y 2048
-#define RH_JOYSTICK_L_DEADZONE 80
+#define RH_JOYSTICK_L_DEADZONE 60
 #define RH_JOYSTICK_L_INVERT_X 1
 #define RH_JOYSTICK_L_INVERT_Y 1
 #define RH_JOYSTICK_R_CENTER_X 2048
 #define RH_JOYSTICK_R_CENTER_Y 2048
-#define RH_JOYSTICK_R_DEADZONE 80
+#define RH_JOYSTICK_R_DEADZONE 60
 #define RH_JOYSTICK_R_INVERT_X 0
 #define RH_JOYSTICK_R_INVERT_Y 0
-#define RH_JOYSTICK_DIGITAL_THRESHOLD 2500 /* more responsive stick-to-D-pad threshold after calibrated dead zone */
+#define RH_JOYSTICK_DIGITAL_THRESHOLD 1200 /* lower threshold: register stick direction with less travel */
+
+/* One 10 ms sample is enough for responsive physical controls on the PCF8574 banks. */
+#define RG_GAMEPAD_DEBOUNCE_PRESS 1
+#define RG_GAMEPAD_DEBOUNCE_RELEASE 1
 
 /* MAX98357A I2S amplifier. */
 #define RG_GPIO_SND_I2S_BCK 16

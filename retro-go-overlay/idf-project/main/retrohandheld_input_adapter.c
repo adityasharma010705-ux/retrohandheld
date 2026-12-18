@@ -3,6 +3,7 @@
 #include "input_mapper.h"
 #include "joystick_mapper.h"
 #include "retrohandheld_input_map.h"
+#include "controller_debounce.h"
 #include "pcf8574_button_map.h"
 #include "esp_rom_sys.h"
 #include "esp_timer.h"
@@ -25,6 +26,7 @@ static int s_expander2_ready;
 static int s_stick_switches_ready;
 static int s_adc_ready;
 static int s_ready;
+static rh_controller_debounce_state_t s_button_debounce;
 static int s_centers[4] = {
     RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
     RH_JOYSTICK_R_CENTER_X, RH_JOYSTICK_R_CENTER_Y
@@ -169,7 +171,8 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
             buttons |= RH_BUTTON_R3;
     }
 
-    *pressed = buttons;
+    *pressed = rh_controller_debounce_update(
+        &s_button_debounce, buttons, RH_GAMEPAD_DEBOUNCE_PRESS);
 
     /* ADC is optional for the digital controller. If it fails, report all
        physical buttons and neutral axes instead of dropping the whole pad. */

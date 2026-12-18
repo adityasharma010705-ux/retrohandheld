@@ -31,3 +31,16 @@ uint32_t rh_retrohandheld_map_buttons_with_turbo(uint32_t buttons, int turbo_on)
     if (turbo_on && (buttons & RH_BUTTON_R2)) keys |= (1u << 13);
     return keys;
 }
+
+uint32_t rh_retrohandheld_option_press_edge(uint32_t keys, uint32_t *previous_keys)
+{
+    const uint32_t option = (1u << 7);
+    if (!previous_keys)
+        return keys & ~option;
+    const int option_was_down = (*previous_keys & option) != 0;
+    const int option_is_down = (keys & option) != 0;
+    *previous_keys = keys;
+    if (option_is_down && option_was_down)
+        keys &= ~option;
+    return keys;
+}

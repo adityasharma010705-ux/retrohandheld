@@ -4,6 +4,7 @@
 #include "gpio.h"
 typedef int i2c_port_t;
 #define I2C_NUM_0 0
+#define I2C_NUM_1 1
 #define I2C_MODE_MASTER 1
 typedef struct {
     int mode;

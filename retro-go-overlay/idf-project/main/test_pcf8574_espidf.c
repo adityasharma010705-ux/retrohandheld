@@ -3,62 +3,46 @@
 #include <stdio.h>
 #include <string.h>
 
-static int bus_calls, add_calls, write_calls, read_calls, remove_calls;
-static i2c_master_bus_config_t captured_bus_config;
-static i2c_device_config_t captured_device_config;
-static uint8_t last_write_value;
-static uint8_t read_values[2] = {0xFE, 0xFD};
-static int fail_read_address = -1;
-static int fail_write_address = -1;
-static int next_address;
+static int config_calls, install_calls, write_calls, read_calls;
+static i2c_config_t captured_config;
+static i2c_port_t captured_port;
+static uint8_t captured_address, last_write_value;
+static int fail_config, fail_install, fail_write_address = -1, fail_read_address = -1;
 
-esp_err_t i2c_new_master_bus(const i2c_master_bus_config_t *config,
-                             i2c_master_bus_handle_t *ret_bus)
+esp_err_t i2c_param_config(i2c_port_t port, const i2c_config_t *config)
 {
-    ++bus_calls;
-    captured_bus_config = *config;
-    *ret_bus = (void *)0x100;
-    return ESP_OK;
+    ++config_calls;
+    captured_port = port;
+    captured_config = *config;
+    return fail_config ? -1 : ESP_OK;
 }
 
-esp_err_t i2c_master_bus_add_device(i2c_master_bus_handle_t bus,
-                                    const i2c_device_config_t *config,
-                                    i2c_master_dev_handle_t *ret_device)
+esp_err_t i2c_driver_install(i2c_port_t port, int mode, int rx_buf, int tx_buf, int flags)
 {
-    assert(bus == (void *)0x100);
-    ++add_calls;
-    captured_device_config = *config;
-    next_address = config->device_address;
-    *ret_device = (void *)(uintptr_t)(config->device_address + 1);
-    return ESP_OK;
+    (void)rx_buf; (void)tx_buf; (void)flags;
+    assert(port == captured_port && mode == I2C_MODE_MASTER);
+    ++install_calls;
+    return fail_install ? -1 : ESP_OK;
 }
 
-esp_err_t i2c_master_transmit(i2c_master_dev_handle_t device,
-                              const uint8_t *data, size_t size, int timeout)
+esp_err_t i2c_master_write_to_device(i2c_port_t port, uint8_t address,
+                                     const uint8_t *data, size_t size, int ticks)
 {
-    assert(size == 1 && timeout == 50);
+    assert(port == captured_port && size == 1 && ticks > 0);
     ++write_calls;
+    captured_address = address;
     last_write_value = data[0];
-    const int address = (int)(uintptr_t)device - 1;
     return address == fail_write_address ? -1 : ESP_OK;
 }
 
-esp_err_t i2c_master_receive(i2c_master_dev_handle_t device,
-                             uint8_t *data, size_t size, int timeout)
+esp_err_t i2c_master_read_from_device(i2c_port_t port, uint8_t address,
+                                      uint8_t *data, size_t size, int ticks)
 {
-    assert(size == 1 && timeout == 50);
+    assert(port == captured_port && size == 1 && ticks > 0);
     ++read_calls;
-    const int address = (int)(uintptr_t)device - 1;
     if (address == fail_read_address)
         return -1;
-    *data = address == 0x20 ? read_values[0] : read_values[1];
-    return ESP_OK;
-}
-
-esp_err_t i2c_master_bus_rm_device(i2c_master_dev_handle_t device)
-{
-    assert(device != NULL);
-    ++remove_calls;
+    *data = address == 0x20 ? 0xFE : 0xFD;
     return ESP_OK;
 }
 
@@ -67,18 +51,18 @@ int main(void)
     rh_pcf8574_t first, second;
     uint8_t levels = 0;
 
-    assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x20, 100000) == 0);
-    assert(bus_calls == 1 && add_calls == 1 && write_calls == 1);
-    assert(captured_bus_config.sda_io_num == 14 && captured_bus_config.scl_io_num == 18);
-    assert(captured_bus_config.i2c_port == I2C_NUM_0);
-    assert(captured_device_config.scl_speed_hz == 100000);
-    assert(captured_device_config.device_address == 0x20);
-    assert(last_write_value == 0xFF);
+    assert(rh_pcf8574_init(&first, I2C_NUM_0, 6, 21, 0x20, 100000) == 0);
+    assert(config_calls == 1 && install_calls == 1 && write_calls == 1);
+    assert(captured_config.mode == I2C_MODE_MASTER);
+    assert(captured_config.sda_io_num == 6 && captured_config.scl_io_num == 21);
+    assert(captured_config.sda_pullup_en == GPIO_PULLUP_ENABLE);
+    assert(captured_config.scl_pullup_en == GPIO_PULLUP_ENABLE);
+    assert(captured_config.master.clk_speed == 100000);
+    assert(captured_address == 0x20 && last_write_value == 0xFF);
 
-    assert(rh_pcf8574_init(&second, I2C_NUM_0, 14, 18, 0x21, 100000) == 0);
-    assert(bus_calls == 1 && add_calls == 2 && write_calls == 2);
-    assert(captured_device_config.device_address == 0x21);
-    assert(last_write_value == 0xFF);
+    assert(rh_pcf8574_init(&second, I2C_NUM_0, 6, 21, 0x21, 100000) == 0);
+    assert(config_calls == 1 && install_calls == 1 && write_calls == 2);
+    assert(captured_address == 0x21 && last_write_value == 0xFF);
 
     assert(rh_pcf8574_read(&first, &levels) == 0 && levels == 0xFE);
     assert(rh_pcf8574_read(&second, &levels) == 0 && levels == 0xFD);
@@ -89,23 +73,18 @@ int main(void)
     assert(rh_pcf8574_read(&second, &levels) != 0 && levels == 0xA5);
     assert(rh_pcf8574_read(NULL, &levels) != 0);
     assert(rh_pcf8574_read(&first, NULL) != 0);
-    assert(rh_pcf8574_init(NULL, I2C_NUM_0, 14, 18, 0x20, 100000) != 0);
-    assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 14, 0x20, 100000) != 0);
-    assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x28, 100000) != 0);
-    assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x20, 0) != 0);
-    assert(rh_pcf8574_init(&first, I2C_NUM_0, 6, 18, 0x22, 100000) != 0);
-    assert(bus_calls == 1 && add_calls == 2);
+    assert(rh_pcf8574_init(NULL, I2C_NUM_0, 6, 21, 0x20, 100000) != 0);
+    assert(rh_pcf8574_init(&first, I2C_NUM_0, 6, 6, 0x20, 100000) != 0);
+    assert(rh_pcf8574_init(&first, I2C_NUM_0, 6, 21, 0x28, 100000) != 0);
+    assert(rh_pcf8574_init(&first, I2C_NUM_0, 6, 21, 0x20, 0) != 0);
 
-    rh_pcf8574_deinit(&first);
-    fail_write_address = 0x23;
-    assert(rh_pcf8574_init(&first, I2C_NUM_0, 14, 18, 0x23, 100000) != 0);
-    assert(rh_pcf8574_read(&first, &levels) != 0);
-    assert(remove_calls == 2);
+    assert(rh_pcf8574_init(&first, I2C_NUM_1, 6, 21, 0x22, 100000) != 0);
+    assert(config_calls == 1 && install_calls == 1);
 
     rh_pcf8574_deinit(&first);
     rh_pcf8574_deinit(&second);
     assert(rh_pcf8574_read(&first, &levels) != 0);
-    assert(remove_calls == 3);
-    puts("PCF8574 ESP-IDF new I2C master adapter host test passed");
+
+    puts("PCF8574 ESP-IDF legacy I2C adapter host test passed");
     return 0;
 }

@@ -380,6 +380,80 @@ def main() -> None:
         "preflight NES save-state structure before changing emulator memory",
     )
 
+    # The upstream shared save manager can strand the previous state as .bak:
+    # it ignores failure to move the old save, and its failure path attempts the
+    # rollback in the wrong direction. Recover interrupted backups and restore the
+    # old save if installing the new state fails. This protects every emulator.
+    replace_once(
+        system_c,
+        '    if ((*app.handlers.saveState)(tempname(".new")))\\n'
+        '    {\\n'
+        '        rename(filename, tempname(".bak"));\\n'
+        '\\n'
+        '        if (rename(tempname(".new"), filename) == 0)\\n'
+        '        {\\n'
+        '            remove(tempname(".bak"));\\n'
+        '            success = true;\\n'
+        '        }\\n'
+        '    }\\n'
+        '\\n'
+        '    if (!success)\\n'
+        '    {\\n'
+        '        RG_LOGE("Save failed!\\\\n");\\n'
+        '        rename(filename, tempname(".bak"));\\n'
+        '        remove(tempname(".new"));\\n'
+        '        rg_gui_alert("Save failed", NULL);\\n'
+        '    }\\n',
+        '    /* Recover a previous save if an interrupted update left only the backup. */\\n'
+        '    bool recovery_failed = false;\\n'
+        '    if (!rg_storage_exists(filename) && rg_storage_exists(tempname(".bak")) &&\\n'
+        '        rename(tempname(".bak"), filename) != 0)\\n'
+        '    {\\n'
+        '        RG_LOGE("Unable to recover previous save backup: %s", filename);\\n'
+        '        recovery_failed = true;\\n'
+        '    }\\n'
+        '\\n'
+        '    /* Remove an obsolete backup only while the primary save is safe. */\\n'
+        '    if (!recovery_failed && rg_storage_exists(tempname(".bak")) &&\\n'
+        '        remove(tempname(".bak")) != 0)\\n'
+        '    {\\n'
+        '        RG_LOGE("Unable to clear stale save backup: %s", filename);\\n'
+        '        recovery_failed = true;\\n'
+        '    }\\n'
+        '\\n'
+        '    if (!recovery_failed && (*app.handlers.saveState)(tempname(".new")))\\n'
+        '    {\\n'
+        '        bool had_previous = rg_storage_exists(filename);\\n'
+        '        bool previous_moved = false;\\n'
+        '        if (!had_previous || rename(filename, tempname(".bak")) == 0)\\n'
+        '        {\\n'
+        '            previous_moved = had_previous;\\n'
+        '            if (rename(tempname(".new"), filename) == 0)\\n'
+        '            {\\n'
+        '                success = true;\\n'
+        '                if (previous_moved)\\n'
+        '                    remove(tempname(".bak"));\\n'
+        '            }\\n'
+        '            else if (previous_moved && rename(tempname(".bak"), filename) != 0)\\n'
+        '            {\\n'
+        '                RG_LOGE("CRITICAL: unable to restore previous save backup: %s", filename);\\n'
+        '            }\\n'
+        '        }\\n'
+        '        else\\n'
+        '        {\\n'
+        '            RG_LOGE("Unable to move existing save to backup: %s", filename);\\n'
+        '        }\\n'
+        '    }\\n'
+        '\\n'
+        '    if (!success)\\n'
+        '    {\\n'
+        '        RG_LOGE("Save failed; previous save preserved where possible!\\\\n");\\n'
+        '        remove(tempname(".new"));\\n'
+        '        rg_gui_alert("Save failed", NULL);\\n'
+        '    }\\n',
+        "recover and safely roll back shared save-state transactions for all emulators",
+    )
+
     replace_once(
         system_c,
         'rg_system_switch_app(RG_APP_LAUNCHER, 0, 0, 0);',

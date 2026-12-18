@@ -20,6 +20,18 @@ for rel in ("ngp/main/main.c", "oswan/main/main.c"):
         raise SystemExit(f"Expected one rg_system_init call in {rel}, found {count}")
     # Reuse the shared Retro-Go instance initialized by retrohandheld_boot.c.
     src = src.replace("rg_system_init(", "rg_system_reinit(", 1)
+    if rel == "ngp/main/main.c":
+        # The pinned NGP frontend targets a newer Retro-Go API than this build:
+        # screenSync and rg_system_exit_called are absent in the pinned runtime.
+        if src.count("  app->screenSync = 1;") != 1:
+            raise SystemExit("Expected one unsupported NGP screenSync assignment")
+        src = src.replace("  app->screenSync = 1;\\n", "", 1)
+        if src.count("while (!rg_system_exit_called()) {") != 1:
+            raise SystemExit("Expected one unsupported NGP exit-poll loop")
+        src = src.replace("while (!rg_system_exit_called()) {", "while (1) {", 1)
+        if src.count("  rg_system_exit();\\n}") != 1:
+            raise SystemExit("Expected one trailing NGP rg_system_exit call")
+        src = src.replace("  rg_system_exit();\\n}", "}", 1)
     if rel == "oswan/main/main.c":
         # This Retro-Go revision has no rg_system_exit_called() API.
         # System exit/switch helpers are noreturn, so keep the emulation loop

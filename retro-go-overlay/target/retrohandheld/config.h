@@ -27,7 +27,7 @@
 #define RH_DISPLAY_TEST_ONLY 0
 #define RH_HARDWARE_WIRING_CONFIRMED 1
 #define RH_DISPLAY_TEST_CLOCK_HZ 20000000
-#define RH_DISPLAY_MAX_TRANSFER_BYTES 14400 /* 4,800 RGB666 pixels = exactly 10 display lines */
+#define RH_DISPLAY_MAX_TRANSFER_BYTES 16384 /* maximum configured DMA transfer; 5,461 RGB666 pixels */
 
 /* ILI9488: display SDO/MISO intentionally disconnected. */
 #define RG_GPIO_LCD_MISO (-1) /* Touchscreen intentionally disabled; TFT SDO disconnected. */

@@ -24,12 +24,12 @@ for rel in ("ngp/main/main.c", "oswan/main/main.c"):
         # This Retro-Go revision has no rg_system_exit_called() API.
         # System exit/switch helpers are noreturn, so keep the emulation loop
         # active until a handler transfers control.
-        if src.count("    if (rg_system_exit_called())\\n      break;") != 1:
+        if src.count("    if (rg_system_exit_called())\n      break;") != 1:
             raise SystemExit("Expected one unsupported WonderSwan exit-poll block")
-        src = src.replace("    if (rg_system_exit_called())\\n      break;\\n", "", 1)
-        if src.count("  rg_system_exit();\\n}") != 1:
+        src = src.replace("    if (rg_system_exit_called())\n      break;\n", "", 1)
+        if src.count("  rg_system_exit();\n}") != 1:
             raise SystemExit("Expected one trailing WonderSwan rg_system_exit call")
-        src = src.replace("  rg_system_exit();\\n}", "}", 1)
+        src = src.replace("  rg_system_exit();\n}", "}", 1)
     path.write_text(src, encoding="utf-8")
 
 apps = retro / "launcher" / "main" / "applications.c"

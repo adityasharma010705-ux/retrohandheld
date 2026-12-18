@@ -46,6 +46,8 @@ static rh_rom_system_t system_from_folder(const char *folder, size_t length)
     if (length == 3 && equals_ci_n(folder, "lnx", 3)) return RH_ROM_SYSTEM_LYNX;
     if (length == 4 && equals_ci_n(folder, "snes", 4)) return RH_ROM_SYSTEM_SNES;
     if (length == 3 && equals_ci_n(folder, "gba", 3)) return RH_ROM_SYSTEM_GBA;
+    if (length == 3 && equals_ci_n(folder, "ngp", 3)) return RH_ROM_SYSTEM_NGP;
+    if (length == 2 && equals_ci_n(folder, "ws", 2)) return RH_ROM_SYSTEM_WONDERSWAN;
     return RH_ROM_SYSTEM_UNKNOWN;
 }
 
@@ -76,6 +78,8 @@ rh_rom_system_t rh_rom_classify_path(const char *path)
     if (ends_with_ci(path, ".gb")) return RH_ROM_SYSTEM_GB;
     if (ends_with_ci(path, ".sfc") || ends_with_ci(path, ".smc")) return RH_ROM_SYSTEM_SNES;
     if (ends_with_ci(path, ".gba")) return RH_ROM_SYSTEM_GBA;
+    if (ends_with_ci(path, ".ngp") || ends_with_ci(path, ".ngc")) return RH_ROM_SYSTEM_NGP;
+    if (ends_with_ci(path, ".ws") || ends_with_ci(path, ".wsc")) return RH_ROM_SYSTEM_WONDERSWAN;
     if (ends_with_ci(path, ".gbc")) return RH_ROM_SYSTEM_GBC;
     if (ends_with_ci(path, ".nes") || ends_with_ci(path, ".fc") ||
         ends_with_ci(path, ".fds") || ends_with_ci(path, ".nsf")) return RH_ROM_SYSTEM_NES;
@@ -102,6 +106,8 @@ const char *rh_rom_system_name(rh_rom_system_t system)
     case RH_ROM_SYSTEM_COLECO: return "ColecoVision";
     case RH_ROM_SYSTEM_SNES: return "Super Nintendo";
     case RH_ROM_SYSTEM_GBA: return "Game Boy Advance";
+    case RH_ROM_SYSTEM_NGP: return "Neo Geo Pocket";
+    case RH_ROM_SYSTEM_WONDERSWAN: return "WonderSwan";
     default: return "Unknown";
     }
 }
@@ -120,6 +126,8 @@ const char *rh_rom_system_app_name(rh_rom_system_t system)
     case RH_ROM_SYSTEM_COLECO: return "col";
     case RH_ROM_SYSTEM_SNES: return "snes";
     case RH_ROM_SYSTEM_GBA: return "gba";
+    case RH_ROM_SYSTEM_NGP: return "ngp";
+    case RH_ROM_SYSTEM_WONDERSWAN: return "ws";
     default: return NULL;
     }
 }

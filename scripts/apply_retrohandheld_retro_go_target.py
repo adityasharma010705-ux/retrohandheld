@@ -52,8 +52,12 @@ def main() -> None:
     launcher_main = upstream / "launcher" / "main" / "main.c"
     applications_c = upstream / "launcher" / "main" / "applications.c"
     snes9x_h = upstream / "retro-core" / "components" / "snes9x" / "src" / "snes9x.h"
+    nes_state_c = upstream / "retro-core" / "components" / "nofrendo" / "nes" / "state.c"
     if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main, applications_c)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
+
+    if not nes_state_c.is_file():
+        raise SystemExit("Pinned checkout is missing the Nofrendo NES save-state source")
 
     # Every launcher entry that targets the unified retro-core partition must
     # have a matching boot namespace route. Other partition labels are skipped
@@ -357,6 +361,23 @@ def main() -> None:
         '        rg_task_delay(10);\n'
         '#endif',
         "poll RetroHandheld physical controls every 5 ms",
+    )
+
+    # Harden the NES (Nofrendo) save-state path used by titles such as SMB3.
+    # Validate the complete SNSS block table before the loader mutates emulator RAM,
+    # and report failed writes instead of accepting a truncated save as successful.
+    replace_once(
+        nes_state_c,
+        '   fclose(file);\n\n   MESSAGE_INFO("state_save: Game saved!\\n");\n\n   return 0;\n',
+        '   if (fflush(file) != 0)\n   {\n      MESSAGE_ERROR("state_save: fflush failed.\\n");\n      goto _error;\n   }\n   if (fclose(file) != 0)\n   {\n      MESSAGE_ERROR("state_save: fclose failed.\\n");\n      return -1;\n   }\n\n   MESSAGE_INFO("state_save: Game saved!\\n");\n\n   return 0;\n',
+        "check NES save-state flush and close errors",
+    )
+
+    replace_once(
+        nes_state_c,
+        '   _fread(buffer, 8);\n\n   if (memcmp(buffer, "SNSS", 4) != 0)\n   {\n      MESSAGE_ERROR("state_load: file \'%s\' is not a save file.\\n", fn);\n      goto _error;\n   }\n\n   uint32 numberOfBlocks = swap32(*((uint32*)&buffer[4]));\n   uint32 nextBlock = 8;\n',
+        '   _fread(buffer, 8);\n\n   if (memcmp(buffer, "SNSS", 4) != 0)\n   {\n      MESSAGE_ERROR("state_load: file \'%s\' is not a save file.\\n", fn);\n      goto _error;\n   }\n\n   uint32 numberOfBlocks = swap32(*((uint32*)&buffer[4]));\n   uint32 nextBlock = 8;\n   long fileSize = 0;\n   bool haveBase = false, haveInfo = false, haveSound = false;\n\n   /* Preflight every block before touching live emulator state. */\n   if (fseek(file, 0, SEEK_END) != 0 || (fileSize = ftell(file)) < 8 ||\n       fseek(file, 8, SEEK_SET) != 0 || numberOfBlocks > 32)\n      goto _error;\n\n   for (uint32 blk = 0; blk < numberOfBlocks; ++blk)\n   {\n      uint8 blockHeader[12];\n      uint32 blockLength;\n      if (nextBlock > (uint32)fileSize - 12 ||\n          fseek(file, (long)nextBlock, SEEK_SET) != 0 ||\n          fread(blockHeader, sizeof(blockHeader), 1, file) != 1)\n         goto _error;\n      blockLength = swap32(*((uint32 *)&blockHeader[8]));\n      if (blockLength > (uint32)fileSize - nextBlock - 12)\n         goto _error;\n      if (memcmp(blockHeader, "BASR", 4) == 0)\n      { if (blockLength != 0x1931) goto _error; haveBase = true; }\n      else if (memcmp(blockHeader, "INFO", 4) == 0)\n      { if (blockLength != 0x100) goto _error; haveInfo = true; }\n      else if (memcmp(blockHeader, "SOUN", 4) == 0)\n      { if (blockLength != 0x16) goto _error; haveSound = true; }\n      else if (memcmp(blockHeader, "MPRD", 4) == 0 && blockLength != 0x218)\n         goto _error;\n      nextBlock += 12 + blockLength;\n   }\n   if (!haveBase || !haveInfo || !haveSound || nextBlock != (uint32)fileSize)\n      goto _error;\n\n   /* Rewind to the first block only after the file passes validation. */\n   nextBlock = 8;\n',
+        "preflight NES save-state structure before changing emulator memory",
     )
 
     replace_once(

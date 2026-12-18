@@ -26,6 +26,10 @@ static int s_expander2_ready;
 static int s_stick_switches_ready;
 static int s_adc_ready;
 static int s_ready;
+/* Keep the last valid active-low expander samples across transient I2C errors.
+   Treating a failed read as 0xFF would fabricate button releases. */
+static uint8_t s_last_levels1 = 0xFF;
+static uint8_t s_last_levels2 = 0xFF;
 static rh_controller_debounce_state_t s_button_debounce;
 static int s_centers[4] = {
     RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
@@ -70,6 +74,8 @@ void rh_retrohandheld_input_init(void)
     };
 
     s_ready = 0;
+    s_last_levels1 = 0xFF;
+    s_last_levels2 = 0xFF;
     if (RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0 ||
         RG_GPIO_PCF8574_SDA >= GPIO_NUM_MAX ||
         RG_GPIO_PCF8574_SCL >= GPIO_NUM_MAX ||
@@ -158,11 +164,15 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     if (!s_ready)
         return -2;
 
-    uint8_t levels1 = 0xFF, levels2 = 0xFF;
+    uint8_t levels1 = s_last_levels1, levels2 = s_last_levels2;
     const int expander1_ok = s_expander1_ready && rh_pcf8574_read(&s_expander1, &levels1) == 0;
     const int expander2_ok = s_expander2_ready && rh_pcf8574_read(&s_expander2, &levels2) == 0;
+    if (expander1_ok) s_last_levels1 = levels1;
+    else levels1 = s_last_levels1;
+    if (expander2_ok) s_last_levels2 = levels2;
+    else levels2 = s_last_levels2;
     uint32_t buttons = rh_pcf8574_samples_to_buttons(
-        levels1, expander1_ok, levels2, expander2_ok);
+        levels1, 1, levels2, 1);
     /* Touchscreen virtual controls are for the console UI, not the USB pad. */
     if (s_stick_switches_ready) {
         if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_L_SW) == 0)

@@ -139,6 +139,31 @@ static void test_rgb565_be_to_rgb666(void)
     };
     rh_ili9488_rgb565_be_to_rgb666(rgb565_be, rgb666, 5);
     assert(memcmp(rgb666, expected, sizeof(expected)) == 0);
+
+    /* Exhaustively compare the optimized hot loop against the original
+       channel-expansion definition for every possible RGB565 color. */
+    uint8_t input[512];
+    uint8_t output[768];
+    for (unsigned base = 0; base < 65536; base += 256) {
+        for (unsigned j = 0; j < 256; ++j) {
+            const uint16_t pixel = (uint16_t)(base + j);
+            input[j * 2] = (uint8_t)(pixel >> 8);
+            input[j * 2 + 1] = (uint8_t)pixel;
+        }
+        rh_ili9488_rgb565_be_to_rgb666(input, output, 256);
+        for (unsigned j = 0; j < 256; ++j) {
+            const uint16_t pixel = (uint16_t)(base + j);
+            const uint8_t red5 = (uint8_t)((pixel >> 11) & 0x1F);
+            const uint8_t green6 = (uint8_t)((pixel >> 5) & 0x3F);
+            const uint8_t blue5 = (uint8_t)(pixel & 0x1F);
+            const uint8_t expected_red = (uint8_t)(((red5 << 1) | (red5 >> 4)) << 2);
+            const uint8_t expected_green = (uint8_t)(green6 << 2);
+            const uint8_t expected_blue = (uint8_t)(((blue5 << 1) | (blue5 >> 4)) << 2);
+            assert(output[j * 3] == expected_red);
+            assert(output[j * 3 + 1] == expected_green);
+            assert(output[j * 3 + 2] == expected_blue);
+        }
+    }
 }
 
 static void test_error_paths(void)

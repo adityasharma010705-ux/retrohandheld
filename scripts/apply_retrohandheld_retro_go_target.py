@@ -52,11 +52,19 @@ def main() -> None:
     launcher_main = upstream / "launcher" / "main" / "main.c"
     launcher_gui = upstream / "launcher" / "main" / "gui.c"
     retro_gui = component / "rg_gui.c"
+    retro_core_main = upstream / "retro-core" / "main"
+    nes_main = retro_core_main / "main_nes.c"
+    snes_main = retro_core_main / "main_snes.c"
+    gbc_main = retro_core_main / "main_gbc.c"
+    lynx_main = retro_core_main / "main_lynx.cpp"
+    sms_main = retro_core_main / "main_sms.c"
+    pce_main = retro_core_main / "main_pce.c"
+    gw_main = retro_core_main / "main_gw.c"
     applications_c = upstream / "launcher" / "main" / "applications.c"
     snes9x_h = upstream / "retro-core" / "components" / "snes9x" / "src" / "snes9x.h"
     nes_state_c = upstream / "retro-core" / "components" / "nofrendo" / "nes" / "state.c"
     i2s_c = component / "drivers" / "audio" / "i2s.c"
-    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main, launcher_gui, retro_gui, applications_c)):
+    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main, launcher_gui, retro_gui, nes_main, snes_main, gbc_main, lynx_main, sms_main, pce_main, gw_main, applications_c)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
 
     if not nes_state_c.is_file():
@@ -647,6 +655,168 @@ def main() -> None:
         '            redraw_pending = true;\n'
         '        }\n',
         "trigger launcher menus on rising edges and refresh theme assets only after theme changes",
+    )
+
+    # Emulator frontends poll held key states in their frame loops. A long press
+    # used to re-enter the modal menu every frame after the dialog's 1 s release
+    # wait timed out. Convert MENU/OPTION to rising-edge menu actions per core.
+    replace_once(
+        nes_main,
+        '        if (joystick & (RG_KEY_MENU|RG_KEY_OPTION))\n'
+        '        {\n'
+        '            if (joystick & RG_KEY_MENU)\n'
+        '                rg_gui_game_menu();\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '        }\n',
+        '        static uint32_t menu_keys_prev = 0;\n'
+        '        uint32_t menu_pressed = joystick & ~menu_keys_prev & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        menu_keys_prev = joystick & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        if (menu_pressed)\n'
+        '        {\n'
+        '            if (menu_pressed & RG_KEY_MENU)\n'
+        '                rg_gui_game_menu();\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '        }\n',
+        "make NES menu hotkeys edge-triggered",
+    )
+
+    replace_once(
+        gbc_main,
+        '        if (joystick & (RG_KEY_MENU|RG_KEY_OPTION))\n'
+        '        {\n'
+        '            if (joystick & RG_KEY_MENU)\n'
+        '            {\n'
+        '                if (gnuboy_sram_dirty()) // save in case the user quits\n'
+        '                    gnuboy_save_sram(sramFile, false);\n'
+        '                rg_gui_game_menu();\n'
+        '            }\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '        }\n',
+        '        static uint32_t menu_keys_prev = 0;\n'
+        '        uint32_t menu_pressed = joystick & ~menu_keys_prev & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        menu_keys_prev = joystick & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        if (menu_pressed)\n'
+        '        {\n'
+        '            if (menu_pressed & RG_KEY_MENU)\n'
+        '            {\n'
+        '                if (gnuboy_sram_dirty()) // save in case the user quits\n'
+        '                    gnuboy_save_sram(sramFile, false);\n'
+        '                rg_gui_game_menu();\n'
+        '            }\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '        }\n',
+        "make Game Boy menu hotkeys edge-triggered",
+    )
+
+    replace_once(
+        lynx_main,
+        '        if (joystick & (RG_KEY_MENU|RG_KEY_OPTION))\n'
+        '        {\n'
+        '            if (joystick & RG_KEY_MENU)\n'
+        '                rg_gui_game_menu();\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '        }\n',
+        '        static uint32_t menu_keys_prev = 0;\n'
+        '        uint32_t menu_pressed = joystick & ~menu_keys_prev & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        menu_keys_prev = joystick & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        if (menu_pressed)\n'
+        '        {\n'
+        '            if (menu_pressed & RG_KEY_MENU)\n'
+        '                rg_gui_game_menu();\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '        }\n',
+        "make Lynx menu hotkeys edge-triggered",
+    )
+
+    replace_once(
+        sms_main,
+        '        if (joystick & (RG_KEY_MENU|RG_KEY_OPTION))\n'
+        '        {\n'
+        '            if (joystick & RG_KEY_MENU)\n'
+        '                rg_gui_game_menu();\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '            continue;\n'
+        '        }\n',
+        '        static uint32_t menu_keys_prev = 0;\n'
+        '        uint32_t menu_pressed = joystick & ~menu_keys_prev & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        menu_keys_prev = joystick & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        if (menu_pressed)\n'
+        '        {\n'
+        '            if (menu_pressed & RG_KEY_MENU)\n'
+        '                rg_gui_game_menu();\n'
+        '            else\n'
+        '                rg_gui_options_menu();\n'
+        '            continue;\n'
+        '        }\n',
+        "make Master System/Game Gear menu hotkeys edge-triggered",
+    )
+
+    replace_once(
+        pce_main,
+        '    if (joystick & (RG_KEY_MENU|RG_KEY_OPTION))\n'
+        '    {\n'
+        '        emulationPaused = true;\n'
+        '        if (joystick & RG_KEY_MENU)\n'
+        '            rg_gui_game_menu();\n'
+        '        else\n'
+        '            rg_gui_options_menu();\n'
+        '        emulationPaused = false;\n'
+        '    }\n',
+        '    static uint32_t menu_keys_prev = 0;\n'
+        '    uint32_t menu_pressed = joystick & ~menu_keys_prev & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '    menu_keys_prev = joystick & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '    if (menu_pressed)\n'
+        '    {\n'
+        '        emulationPaused = true;\n'
+        '        if (menu_pressed & RG_KEY_MENU)\n'
+        '            rg_gui_game_menu();\n'
+        '        else\n'
+        '            rg_gui_options_menu();\n'
+        '        emulationPaused = false;\n'
+        '    }\n',
+        "make PC Engine menu hotkeys edge-triggered",
+    )
+
+    replace_once(
+        gw_main,
+        '        if (joystick & RG_KEY_MENU)\n'
+        '            rg_gui_game_menu();\n'
+        '        else if (joystick & RG_KEY_OPTION)\n'
+        '            rg_gui_options_menu();\n',
+        '        static uint32_t menu_keys_prev = 0;\n'
+        '        uint32_t menu_pressed = joystick & ~menu_keys_prev & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        menu_keys_prev = joystick & (RG_KEY_MENU | RG_KEY_OPTION);\n'
+        '        if (menu_pressed & RG_KEY_MENU)\n'
+        '            rg_gui_game_menu();\n'
+        '        else if (menu_pressed & RG_KEY_OPTION)\n'
+        '            rg_gui_options_menu();\n',
+        "make Game and Watch menu hotkeys edge-triggered",
+    )
+
+    replace_once(
+        snes_main,
+        '        else if (joystick & RG_KEY_OPTION)\n'
+        '        {\n'
+        '            rg_gui_options_menu();\n'
+        '        }\n'
+        '\n'
+        '        menuPressed = joystick & RG_KEY_MENU;\n',
+        '        static bool option_was_down = false;\n'
+        '        else if ((joystick & RG_KEY_OPTION) && !option_was_down)\n'
+        '        {\n'
+        '            rg_gui_options_menu();\n'
+        '        }\n'
+        '        option_was_down = (joystick & RG_KEY_OPTION) != 0;\n'
+        '\n'
+        '        menuPressed = joystick & RG_KEY_MENU;\n',
+        "make SNES Options hotkey edge-triggered",
     )
 
     # The pinned launcher currently commits the same settings several times:

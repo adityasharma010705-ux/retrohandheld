@@ -1,11 +1,10 @@
 #pragma once
 #include <stdint.h>
 #include "driver/gpio.h"
-#include "driver/i2c_master.h"
+#include "driver/i2c.h"
 
 typedef struct {
     i2c_port_t port;
-    i2c_master_dev_handle_t device;
     uint8_t address;
     int initialized;
 } rh_pcf8574_t;

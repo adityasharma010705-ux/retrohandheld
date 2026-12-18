@@ -245,7 +245,7 @@ jobs:
       - name: Verify pinned NGP and WonderSwan source and GPL license
         run: |
           extra=retro-go-overlay/idf-project/components/retrohandheld-extra
-          test "$(git -C "$extra" rev-parse HEAD)" = "40142a44e9af6b156563c43b9a35e32b96ade5c2"
+          test "$(git -C /tmp/retrohandheld-extra-source rev-parse HEAD)" = "40142a44e9af6b156563c43b9a35e32b96ade5c2"
           test -s "$extra/COPYING"
           test -s "$extra/components/race/license.txt"
           test -s "$extra/components/race/tlcs900h.c"

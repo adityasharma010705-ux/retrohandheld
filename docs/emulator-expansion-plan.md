@@ -23,7 +23,7 @@ This document records the request to include the broadest practical set of emula
 | Sega SG-1000 | Launcher format routed through SMS core | Validate game launch and input |
 | Sega Master System | Integrated through SMS core | Validate game launch and input |
 | Sega Game Gear | Integrated through SMS core | Validate game launch and input |
-| Sega Genesis / Mega Drive | Existing Retro-Go family | Performance varies; validate audio/video |
+| Sega Genesis / Mega Drive | Not included in this image's current app list | Add only after the core is registered, compiled, and tested |
 | ColecoVision | Launcher format routed through SMS core | Validate BIOS handling and game launch |
 | NEC PC Engine / TurboGrafx-16 | Integrated in current RetroHandheld image | Validate game launch and audio |
 | Atari Lynx | Integrated in current RetroHandheld image | Validate game launch and input |
@@ -32,7 +32,7 @@ This document records the request to include the broadest practical set of emula
 
 ## Tier 2 — Additional low/medium-complexity candidates to investigate
 
-These are candidates, not yet integrated or guaranteed to run well. The most promising newly identified source leads are WonderSwan/Color and Neo Geo Pocket/Color: an ESP32-S3-focused port exists and its author reported small memory requirements, but it still needs adapting to this project's Retro-Go app, display, input, audio, and storage interfaces.
+These are candidates, not yet integrated or guaranteed to run well. A concrete source lead is [geo-tp/Cardputer-Game-Station-Emulators](https://github.com/geo-tp/Cardputer-Game-Station-Emulators), which includes Neo Geo Pocket, WonderSwan, Atari 2600/7800, MSX, GX4000 and other cores. Its author reports low memory usage, but those cores are not drop-in Retro-Go apps: each needs an app wrapper, ROM/catalog integration, input/audio/display adaptation, licensing review, and build plus device testing. A separate ESP32-S3 Retro-Go fork reports experimental WonderSwan and Neo Geo Pocket support; that is evidence of feasibility, not proof for this hardware or this branch.
 
 - Atari 2600
 - Atari 7800
@@ -79,4 +79,4 @@ These systems generally exceed the practical CPU, memory, graphics, or software-
 
 ## Current implementation status
 
-This file is a roadmap/specification only. It does not itself add emulator source code, change partition sizes, create binaries, or make the firmware flash-ready. The project's target configuration currently keeps hardware GPIO assignments unassigned and hardware flashing disabled until bring-up is complete.
+This file is a roadmap/specification only. It does not itself add emulator source code, change partition sizes, create binaries, or make the firmware flash-ready. The current CMake image explicitly compiles GBC, NES, SMS-family, Game & Watch, PC Engine, Lynx and GBA frontends. The current image does not compile Genesis, WonderSwan, Neo Geo Pocket, Atari 2600/7800, MSX or C64 cores.

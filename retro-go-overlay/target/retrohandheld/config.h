@@ -104,7 +104,7 @@
 #define RH_JOYSTICK_DIGITAL_THRESHOLD 1200 /* lower threshold: register stick direction with less travel */
 
 /* One 10 ms sample is enough for responsive physical controls on the PCF8574 banks. */
-#define RG_GAMEPAD_DEBOUNCE_PRESS 1
+#define RG_GAMEPAD_DEBOUNCE_PRESS 2
 #define RG_GAMEPAD_DEBOUNCE_RELEASE 2
 
 /* MAX98357A I2S amplifier. */

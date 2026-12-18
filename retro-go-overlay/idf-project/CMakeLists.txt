@@ -17,6 +17,8 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-upstream/components/ret
         "${RG_UPSTREAM_ROOT}/retro-core/components/smsplus"
         "${RG_UPSTREAM_ROOT}/retro-core/components/pce-go"
         "${RG_UPSTREAM_ROOT}/retro-core/components/handy"
+        "${RG_UPSTREAM_ROOT}/gwenesis/components/gwenesis"
+        "${RG_UPSTREAM_ROOT}/fmsx/components/fmsx"
         "${RG_UPSTREAM_ROOT}/retro-core/components/gw-emulator"
         "${RG_UPSTREAM_ROOT}/retro-core/components/snes9x"
         "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-gba/gbsp/components/gbsp-libretro"

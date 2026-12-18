@@ -271,6 +271,24 @@ def main() -> None:
     )
     replace_once(
         display_c,
+        'bool rg_display_sync(bool block)\n{\n'
+        '    while (block && rg_task_messages_waiting(display_task_queue))\n'
+        '        continue; // We should probably yield?\n'
+        '    return !rg_task_messages_waiting(display_task_queue);\n'
+        '}\n',
+        'bool rg_display_sync(bool block)\n{\n'
+        '    /* Do not busy-spin while the SPI display worker drains queued frames.\n'
+        '     * Yielding lets the display task run during settings transitions and\n'
+        '     * full-screen redraws, avoiding CPU starvation/watchdog warnings. */\n'
+        '    while (block && rg_task_messages_waiting(display_task_queue))\n'
+        '        rg_task_yield();\n'
+        '    return !rg_task_messages_waiting(display_task_queue);\n'
+        '}\n',
+        "yield while waiting for queued SPI display frames",
+    )
+
+    replace_once(
+        display_c,
         '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FIT),',
         '        .scaling = rg_settings_get_number(NS_APP, SETTING_SCALING, RG_DISPLAY_SCALING_FULL),',
         "default to full-screen scaling",

@@ -226,6 +226,15 @@ jobs:
         run: python scripts/apply_retrohandheld_gba.py retro-go-overlay/idf-project/components/retro-go-gba/gbsp retro-go-overlay/idf-project/components/retro-go-upstream
       - name: Adapt Neo Geo Pocket and WonderSwan frontends to unified Retro-Go image
         run: python scripts/apply_retrohandheld_extra_cores.py retro-go-overlay/idf-project/components/retrohandheld-extra retro-go-overlay/idf-project/components/retro-go-upstream
+      - name: Verify pinned NGP and WonderSwan source and GPL license
+        run: |
+          extra=retro-go-overlay/idf-project/components/retrohandheld-extra
+          test "$(git -C "$extra" rev-parse HEAD)" = "40142a44e9af6b156563c43b9a35e32b96ade5c2"
+          test -s "$extra/COPYING"
+          test -s "$extra/components/race/license.txt"
+          test -s "$extra/components/race/tlcs900h.c"
+          test -s "$extra/components/oswan/WS.c"
+          echo "Verified pinned NGP/WonderSwan source and license files."
       - name: Build compile-only RetroHandheld custom Retro-Go target
         working-directory: retro-go-overlay/idf-project
         run: |

@@ -399,7 +399,7 @@ def main() -> None:
         '\n'
         '    if (!success)\n'
         '    {\n'
-        '        RG_LOGE("Save failed!\\\n");\n'
+        '        RG_LOGE("Save failed!\\n");\n'
         '        rename(filename, tempname(".bak"));\n'
         '        remove(tempname(".new"));\n'
         '        rg_gui_alert("Save failed", NULL);\n'
@@ -447,7 +447,7 @@ def main() -> None:
         '\n'
         '    if (!success)\n'
         '    {\n'
-        '        RG_LOGE("Save failed; previous save preserved where possible!\\\n");\n'
+        '        RG_LOGE("Save failed; previous save preserved where possible!\\n");\n'
         '        remove(tempname(".new"));\n'
         '        rg_gui_alert("Save failed", NULL);\n'
         '    }\n',

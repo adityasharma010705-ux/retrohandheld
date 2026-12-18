@@ -208,6 +208,14 @@ jobs:
       - name: Fetch GBA emulator source (gpSP + Xtensa JIT)
         run: |
           git clone --depth 1 https://github.com/pcgamer404/retro-go-pro.git retro-go-overlay/idf-project/components/retro-go-gba
+      - name: Fetch pinned Neo Geo Pocket and WonderSwan emulator sources (GPL-2.0)
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/nod3011/retro-go-nano-s3.git retro-go-overlay/idf-project/components/retrohandheld-extra
+          git -C retro-go-overlay/idf-project/components/retrohandheld-extra sparse-checkout init --cone
+          git -C retro-go-overlay/idf-project/components/retrohandheld-extra sparse-checkout set components/race components/oswan ngp/main oswan/main
+          git -C retro-go-overlay/idf-project/components/retrohandheld-extra fetch --depth 1 origin 40142a44e9af6b156563c43b9a35e32b96ade5c2
+          git -C retro-go-overlay/idf-project/components/retrohandheld-extra checkout --detach 40142a44e9af6b156563c43b9a35e32b96ade5c2
+          git -C retro-go-overlay/idf-project/components/retrohandheld-extra show 40142a44e9af6b156563c43b9a35e32b96ade5c2:COPYING > retro-go-overlay/idf-project/components/retrohandheld-extra/COPYING
       - name: Fetch pinned LovyanGFX display library
         run: |
           git clone https://github.com/lovyan03/LovyanGFX.git retro-go-overlay/idf-project/components/lovyangfx
@@ -216,6 +224,8 @@ jobs:
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
       - name: Adapt GBA frontend to unified Retro-Go image
         run: python scripts/apply_retrohandheld_gba.py retro-go-overlay/idf-project/components/retro-go-gba/gbsp retro-go-overlay/idf-project/components/retro-go-upstream
+      - name: Adapt Neo Geo Pocket and WonderSwan frontends to unified Retro-Go image
+        run: python scripts/apply_retrohandheld_extra_cores.py retro-go-overlay/idf-project/components/retrohandheld-extra retro-go-overlay/idf-project/components/retro-go-upstream
       - name: Build compile-only RetroHandheld custom Retro-Go target
         working-directory: retro-go-overlay/idf-project
         run: |

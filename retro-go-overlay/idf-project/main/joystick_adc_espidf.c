@@ -50,15 +50,32 @@ esp_err_t rh_joystick_adc_init(rh_joystick_adc_t *adc,
     return ESP_OK;
 }
 
+static int median_of_three(int a, int b, int c)
+{
+    if (a > b) { int t = a; a = b; b = t; }
+    if (b > c) { int t = b; b = c; c = t; }
+    if (a > b) { int t = a; a = b; b = t; }
+    return b;
+}
+
 esp_err_t rh_joystick_adc_read(rh_joystick_adc_t *adc,
                                rh_joystick_adc_reading_t *reading)
 {
     if (!adc || !adc->initialized || !reading) return ESP_ERR_INVALID_ARG;
 
+    /* ESP32-S3 ADC readings can contain occasional single-sample spikes.
+       A median of three costs only eight extra short ADC conversions per scan
+       and prevents one noisy conversion from appearing as a joystick flick. */
     int values[4];
     for (size_t i = 0; i < 4; ++i) {
-        esp_err_t err = adc_oneshot_read(adc->unit, adc->channels[i], &values[i]);
+        int a, b, c;
+        esp_err_t err = adc_oneshot_read(adc->unit, adc->channels[i], &a);
         if (err != ESP_OK) return err;
+        err = adc_oneshot_read(adc->unit, adc->channels[i], &b);
+        if (err != ESP_OK) return err;
+        err = adc_oneshot_read(adc->unit, adc->channels[i], &c);
+        if (err != ESP_OK) return err;
+        values[i] = median_of_three(a, b, c);
     }
     reading->left_x = values[0];
     reading->left_y = values[1];

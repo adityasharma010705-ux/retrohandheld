@@ -21,6 +21,8 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-upstream/components/ret
         "${RG_UPSTREAM_ROOT}/retro-core/components/snes9x"
         "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-gba/gbsp/components/gbsp-libretro"
         "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-gba/gbsp/components/xjit"
+        "${CMAKE_CURRENT_LIST_DIR}/components/retrohandheld-race"
+        "${CMAKE_CURRENT_LIST_DIR}/components/retrohandheld-oswan"
     )
     if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/lovyangfx/CMakeLists.txt")
         list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/components/lovyangfx")

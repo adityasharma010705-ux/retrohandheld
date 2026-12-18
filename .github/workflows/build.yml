@@ -210,12 +210,20 @@ jobs:
           git clone --depth 1 https://github.com/pcgamer404/retro-go-pro.git retro-go-overlay/idf-project/components/retro-go-gba
       - name: Fetch pinned Neo Geo Pocket and WonderSwan emulator sources (GPL-2.0)
         run: |
-          git clone --filter=blob:none --no-checkout https://github.com/nod3011/retro-go-nano-s3.git retro-go-overlay/idf-project/components/retrohandheld-extra
-          git -C retro-go-overlay/idf-project/components/retrohandheld-extra sparse-checkout init --cone
-          git -C retro-go-overlay/idf-project/components/retrohandheld-extra sparse-checkout set components/race components/oswan ngp/main oswan/main
-          git -C retro-go-overlay/idf-project/components/retrohandheld-extra fetch --depth 1 origin 40142a44e9af6b156563c43b9a35e32b96ade5c2
-          git -C retro-go-overlay/idf-project/components/retrohandheld-extra checkout --detach 40142a44e9af6b156563c43b9a35e32b96ade5c2
-          git -C retro-go-overlay/idf-project/components/retrohandheld-extra show 40142a44e9af6b156563c43b9a35e32b96ade5c2:COPYING > retro-go-overlay/idf-project/components/retrohandheld-extra/COPYING
+          source=/tmp/retrohandheld-extra-source
+          destination=retro-go-overlay/idf-project/components/retrohandheld-extra
+          git clone --filter=blob:none --no-checkout https://github.com/nod3011/retro-go-nano-s3.git "$source"
+          git -C "$source" sparse-checkout init --cone
+          git -C "$source" sparse-checkout set components/race components/oswan ngp/main oswan/main
+          git -C "$source" fetch --depth 1 origin 40142a44e9af6b156563c43b9a35e32b96ade5c2
+          git -C "$source" checkout --detach 40142a44e9af6b156563c43b9a35e32b96ade5c2
+          mkdir -p "$destination/components" "$destination/ngp" "$destination/oswan"
+          cp -a "$source/components/race" "$destination/components/"
+          cp -a "$source/components/oswan" "$destination/components/"
+          cp -a "$source/ngp/main" "$destination/ngp/"
+          cp -a "$source/oswan/main" "$destination/oswan/"
+          cp "$source/COPYING" "$destination/COPYING"
+          cp "$source/components/race/license.txt" "$destination/components/race/license.txt"
       - name: Fetch pinned LovyanGFX display library
         run: |
           git clone https://github.com/lovyan03/LovyanGFX.git retro-go-overlay/idf-project/components/lovyangfx

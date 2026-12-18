@@ -14,6 +14,8 @@ typedef enum {
     RH_CORE_SNES,
     RH_CORE_LYNX,
     RH_CORE_GBA,
+    RH_CORE_NGP,
+    RH_CORE_WONDERSWAN,
 } rh_core_id_t;
 
 /* Maps Retro-Go's persisted BootName namespace to a core in this image.

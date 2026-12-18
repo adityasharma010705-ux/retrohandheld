@@ -53,6 +53,7 @@ def main() -> None:
     applications_c = upstream / "launcher" / "main" / "applications.c"
     snes9x_h = upstream / "retro-core" / "components" / "snes9x" / "src" / "snes9x.h"
     nes_state_c = upstream / "retro-core" / "components" / "nofrendo" / "nes" / "state.c"
+    i2s_c = component / "drivers" / "audio" / "i2s.c"
     if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main, applications_c)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
 
@@ -523,6 +524,18 @@ def main() -> None:
         '#undef PS\n'
         '#endif',
         "Xtensa PS register macro conflict with Handy Lynx CPU class",
+    )
+
+    # The pinned I2S driver used a short-circuit expression to advance its DMA
+    # buffer position. On the final sample, "i == count - 1" skipped ++pos,
+    # so the final stereo frame was omitted from every submission (and a
+    # one-frame submission wrote zero bytes). Advance after storing each frame.
+    replace_once(
+        i2s_c,
+        '        if (i == count - 1 || ++pos == RG_COUNT(buffer))\\n',
+        '        ++pos;\\n'
+        '        if (i == count - 1 || pos == RG_COUNT(buffer))\\n',
+        "preserve the final stereo sample in each I2S DMA submission",
     )
 
     replace_once(

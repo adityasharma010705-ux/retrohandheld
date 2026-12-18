@@ -59,7 +59,7 @@ int main(void)
     assert(configured[0] == 0 && configured[1] == 1 && configured[2] == 3 && configured[3] == 4);
     assert(rh_joystick_adc_init(&adc, channels) == ESP_ERR_INVALID_STATE);
     assert(rh_joystick_adc_read(&adc, &reading) == ESP_OK);
-    assert(read_calls == 4);
+    assert(read_calls == 12); /* three median samples for each of four axes */
     assert(reading.left_x == 7 && reading.left_y == 107);
     assert(reading.right_x == 307 && reading.right_y == 407);
 

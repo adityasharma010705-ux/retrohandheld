@@ -33,6 +33,14 @@ def main():
       "RG_ADC_JOYSTICK_RX":"ADC_CHANNEL_3","RG_ADC_JOYSTICK_RY":"ADC_CHANNEL_4"}
     for k,v in required.items():
         if macro(c,k)!=v: fail(f"{k} expected {v}, got {macro(c,k)}")
+    performance={
+      "RG_SCREEN_WIDTH":"480","RG_SCREEN_HEIGHT":"320",
+      "RG_SCREEN_SPEED":"SPI_MASTER_FREQ_40M",
+      "RG_SCREEN_PARTIAL_UPDATES":"0",
+      "RG_AUDIO_USE_INT_DAC":"0","RG_AUDIO_USE_EXT_DAC":"1",
+    }
+    for k,v in performance.items():
+        if macro(c,k)!=v: fail(f"{k} expected {v}, got {macro(c,k)}")
     if profile.get("hardware_flash_allowed") is not False: fail("automatic hardware flashing must remain disabled pending on-device validation")
     if profile.get("hardware_status") != "RUNTIME_ENABLED_BUILD_PENDING_DEVICE_VALIDATION": fail("runtime profile status mismatch")
     if profile.get("touch",{}).get("enabled") is not False: fail("touch controls must remain disabled")

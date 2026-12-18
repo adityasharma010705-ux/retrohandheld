@@ -36,6 +36,10 @@ void rh_retrohandheld_boot(void)
     case RH_CORE_SNES: snes_main(); break;
     case RH_CORE_GBA:  rh_gba_app_main(); break;
     case RH_CORE_LYNX: lynx_main(); break;
+    case RH_CORE_MD:   rh_gwenesis_app_main(); break;
+    case RH_CORE_MSX:  rh_fmsx_app_main(); break;
+    case RH_CORE_NGP:  rh_ngp_app_main(); break;
+    case RH_CORE_WS:   rh_oswan_app_main(); break;
     case RH_CORE_LAUNCHER:
     default:           rh_retro_go_launcher_app_main(); break;
     }

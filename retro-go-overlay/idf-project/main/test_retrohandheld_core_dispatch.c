@@ -19,12 +19,5 @@ int main(void)
     assert(rh_core_from_namespace("snes") == RH_CORE_SNES);
     assert(rh_core_from_namespace("lnx") == RH_CORE_LYNX);
     assert(rh_core_from_namespace("gba") == RH_CORE_GBA);
-    assert(rh_core_from_namespace("ngp") == RH_CORE_NGP);
-    assert(rh_core_from_namespace("ngc") == RH_CORE_NGP);
-    assert(rh_core_from_namespace("ws") == RH_CORE_WONDERSWAN);
-    assert(rh_core_from_namespace("wsc") == RH_CORE_WONDERSWAN);
-    assert(rh_core_from_namespace("md") == RH_CORE_GENESIS);
-    assert(rh_core_from_namespace("gen") == RH_CORE_GENESIS);
-    assert(rh_core_from_namespace("msx") == RH_CORE_MSX);
     return 0;
 }

@@ -17,6 +17,8 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
                          "${CMAKE_CURRENT_LIST_DIR}/../components/retro-go-gba/gbsp/main/main.c"
                          "${CMAKE_CURRENT_LIST_DIR}/../components/retrohandheld-extra/ngp/main/main.c"
                          "${CMAKE_CURRENT_LIST_DIR}/../components/retrohandheld-extra/oswan/main/main.c"
+                         "${RG_UPSTREAM_ROOT}/gwenesis/main/main.c"
+                         "${RG_UPSTREAM_ROOT}/fmsx/main/main.c"
                          "${RG_LAUNCHER_MAIN}/main.c" "${RG_LAUNCHER_MAIN}/applications.c"
                          "${RG_LAUNCHER_MAIN}/bookmarks.c" "${RG_LAUNCHER_MAIN}/browser.c"
                          "${RG_LAUNCHER_MAIN}/gui.c" "${RG_LAUNCHER_MAIN}/images.c"
@@ -25,12 +27,19 @@ if(EXISTS "${RG_COMPONENT_DIR}/CMakeLists.txt")
                                        "${CMAKE_CURRENT_LIST_DIR}/../components/retrohandheld-extra/components/race"
                                        "${CMAKE_CURRENT_LIST_DIR}/../components/retrohandheld-extra/components/oswan"
                                        "${CMAKE_CURRENT_LIST_DIR}/../components/retrohandheld-extra/components/oswan/cpu"
-                         REQUIRES driver esp_adc esp_timer spi_flash fatfs sdmmc retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator snes9x gbsp-libretro xjit retrohandheld-race retrohandheld-oswan)
+                                       "${RG_UPSTREAM_ROOT}/gwenesis/components/gwenesis"
+                                       "${RG_UPSTREAM_ROOT}/fmsx/components/fmsx"
+                                       "${RG_UPSTREAM_ROOT}/fmsx/components/fmsx/src/EMULib"
+                                       "${RG_UPSTREAM_ROOT}/fmsx/components/fmsx/src/fMSX"
+                                       "${RG_UPSTREAM_ROOT}/fmsx/components/fmsx/src/Z80"
+                         REQUIRES driver esp_adc esp_timer spi_flash fatfs sdmmc retro-go gnuboy nofrendo smsplus pce-go handy gw-emulator snes9x gbsp-libretro xjit retrohandheld-race retrohandheld-oswan gwenesis fmsx)
     # Compile the real upstream launcher, but keep app_main() under our guarded entry point.
     set_source_files_properties("${RG_LAUNCHER_MAIN}/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_retro_go_launcher_app_main")
     set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/../components/retro-go-gba/gbsp/main/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_gba_app_main")
     set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/../components/retrohandheld-extra/ngp/main/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_ngp_app_main")
     set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/../components/retrohandheld-extra/oswan/main/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_ws_app_main")
+    set_source_files_properties("${RG_UPSTREAM_ROOT}/gwenesis/main/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_genesis_app_main")
+    set_source_files_properties("${RG_UPSTREAM_ROOT}/fmsx/main/main.c" PROPERTIES COMPILE_DEFINITIONS "app_main=rh_msx_app_main")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE RETRO_GO=1 RG_TARGET_RETROHANDHELD=1)
 else()
     # Standalone scaffold CI compiles the portable driver locally without upstream.

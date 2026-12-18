@@ -13,6 +13,10 @@
 #define RG_SCREEN_VISIBLE_AREA {0,0,0,0}
 #define RG_SCREEN_SAFE_AREA {0,0,0,0}
 #define RG_SCREEN_MADCTL 0x28
+/* Games normally redraw most of the viewport each frame. Skip per-line
+ * checksum hashing on this SPI target to reduce CPU work in the render task;
+ * unchanged lines will be resent, so benchmark battery/thermal impact on-device. */
+#define RG_SCREEN_PARTIAL_UPDATES 0
 #define RG_STORAGE_ROOT "/sd"
 #define RG_STORAGE_SDSPI_HOST SPI3_HOST
 #define RG_STORAGE_SDSPI_SPEED SDMMC_FREQ_DEFAULT

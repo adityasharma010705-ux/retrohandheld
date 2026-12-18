@@ -12,9 +12,5 @@ rh_core_id_t rh_core_from_namespace(const char *name)
     if (!strcmp(name, "snes")) return RH_CORE_SNES;
     if (!strcmp(name, "lnx")) return RH_CORE_LYNX;
     if (!strcmp(name, "gba")) return RH_CORE_GBA;
-    if (!strcmp(name, "md")) return RH_CORE_MD;
-    if (!strcmp(name, "msx")) return RH_CORE_MSX;
-    if (!strcmp(name, "ngp") || !strcmp(name, "ngc")) return RH_CORE_NGP;
-    if (!strcmp(name, "ws") || !strcmp(name, "wsc")) return RH_CORE_WS;
     return RH_CORE_LAUNCHER;
 }

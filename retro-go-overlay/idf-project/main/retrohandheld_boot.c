@@ -6,6 +6,10 @@
  * rg_system_init() instance created here via rg_system_reinit(). */
 extern void rh_retro_go_launcher_app_main(void);
 extern void rh_gba_app_main(void);
+extern void rh_gwenesis_app_main(void);
+extern void rh_fmsx_app_main(void);
+extern void rh_ngp_app_main(void);
+extern void rh_oswan_app_main(void);
 
 void rh_retrohandheld_boot(void)
 {

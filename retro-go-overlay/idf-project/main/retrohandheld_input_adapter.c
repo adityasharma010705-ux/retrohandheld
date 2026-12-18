@@ -31,7 +31,6 @@ static int s_ready;
 static uint8_t s_last_levels1 = 0xFF;
 static uint8_t s_last_levels2 = 0xFF;
 static rh_controller_debounce_state_t s_button_debounce;
-static uint32_t s_previous_retro_keys;
 static int s_centers[4] = {
     RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
     RH_JOYSTICK_R_CENTER_X, RH_JOYSTICK_R_CENTER_Y
@@ -77,7 +76,7 @@ void rh_retrohandheld_input_init(void)
     s_ready = 0;
     s_last_levels1 = 0xFF;
     s_last_levels2 = 0xFF;
-    s_previous_retro_keys = 0;
+    rh_controller_debounce_init(&s_button_debounce);
     if (RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0 ||
         RG_GPIO_PCF8574_SDA >= GPIO_NUM_MAX ||
         RG_GPIO_PCF8574_SCL >= GPIO_NUM_MAX ||
@@ -151,7 +150,6 @@ void rh_retrohandheld_input_deinit(void)
     s_expander2_ready = 0;
     s_stick_switches_ready = 0;
     s_ready = 0;
-    s_previous_retro_keys = 0;
 #endif
 }
 
@@ -235,8 +233,8 @@ uint32_t rh_retrohandheld_input_read(void)
     /* 8 Hz rapid-fire: each turbo shoulder is on for half of a 125 ms cycle. */
     const int turbo_on = ((esp_timer_get_time() / 62500) & 1) == 0;
     const uint32_t keys = rh_retrohandheld_map_buttons_with_turbo(buttons, turbo_on);
-    /* Retro-Go launcher and emulator loops may re-enter an OPTION menu every
-       frame while a key is held. P7 is therefore a press-edge event, not a
-       continuously held key. MENU (Back/P6) retains its hold semantics. */
-    return rh_retrohandheld_option_press_edge(keys, &s_previous_retro_keys);
+    /* Keep OPTION level-triggered. rg_input.c applies its own multi-sample
+       debounce to this raw state; reducing P7 to a single scan pulse makes
+       that debounce discard the press, so Quick Menu never reaches Retro-Go. */
+    return keys;
 }

@@ -10,6 +10,7 @@ root = Path(sys.argv[1]).resolve()
 retro = Path(sys.argv[2]).resolve()
 
 for rel in ("ngp/main/main.c", "oswan/main/main.c"):
+
     path = root / rel
     if not path.is_file():
         raise SystemExit(f"Extra emulator frontend missing: {path}")
@@ -30,5 +31,28 @@ if text.count(anchor) != 1:
 if 'application("Neo Geo Pocket", "ngp"' not in text:
     extra = anchor + '\n    application("Neo Geo Pocket", "ngp", "ngp ngc zip", "retro-core", 0);\n    application("WonderSwan", "ws", "ws wsc zip", "retro-core", 0);'
     text = text.replace(anchor, extra, 1)
+# Genesis and fMSX already ship with the pinned Retro-Go source tree.
+for rel in ("gwenesis/main/main.c", "fmsx/main/main.c"):
+    path = retro / rel
+    if not path.is_file():
+        raise SystemExit(f"Built-in emulator frontend missing: {path}")
+    src = path.read_text(encoding="utf-8")
+    count = src.count("rg_system_init(")
+    if count != 1:
+        raise SystemExit(f"Expected one rg_system_init call in {rel}, found {count}")
+    path.write_text(src.replace("rg_system_init(", "rg_system_reinit(", 1), encoding="utf-8")
+
+# Move both existing optional upstream launcher entries into the unified app
+# partition; they must not refer to separate partition images in this build.
+for old, new in (
+    ('    application("Sega Mega Drive", "md", "md gen bin zip", "gwenesis", 0);',
+     '    application("Sega Mega Drive", "md", "md gen bin zip", "retro-core", 0);'),
+    ('    application("MSX", "msx", "rom mx1 mx2 dsk", "fmsx", 0);',
+     '    application("MSX", "msx", "rom mx1 mx2 dsk", "retro-core", 0);'),
+):
+    if text.count(old) != 1:
+        raise SystemExit(f"Expected exactly one launcher entry: {old}")
+    text = text.replace(old, new, 1)
+
 apps.write_text(text, encoding="utf-8")
-print("Adapted both extra frontends and registered NGP/WS launcher tabs.")
+print("Adapted NGP, WonderSwan, Genesis and MSX frontends for unified image.")

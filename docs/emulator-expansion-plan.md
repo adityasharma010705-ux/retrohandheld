@@ -27,8 +27,7 @@ This document records the request to include the broadest practical set of emula
 | ColecoVision | Launcher format routed through SMS core | Validate BIOS handling and game launch |
 | NEC PC Engine / TurboGrafx-16 | Integrated in current RetroHandheld image | Validate game launch and audio |
 | Atari Lynx | Integrated in current RetroHandheld image | Validate game launch and input |
-
-| Game Boy Advance (GBA) | Integrated from gpSP / gpSP-based frontend in current build | Performance and compatibility still need on-device testing; demanding titles may be slow | 
+| Game Boy Advance (GBA) | Integrated from gpSP / GBSP frontend in current build | Performance and compatibility still need on-device testing; demanding titles may be slow |
 
 ## Tier 2 — Additional low/medium-complexity candidates to investigate
 
@@ -68,8 +67,8 @@ These systems generally exceed the practical CPU, memory, graphics, or software-
 
 ## Build and validation sequence
 
-1. Preserve the current known-good hardware tests: SD initialize/read/write, display, touch.
-2. Finish the exact target GPIO map and hardware bring-up before enabling the complete firmware.
+1. Preserve known-good tests for SD initialize/read/write and display; touch is intentionally disabled in this build.
+2. Verify the target GPIO map and physical hardware bring-up before treating the image as playable.
 3. Build Tier 1 cores first; keep each optional app/core independently selectable where possible.
 4. Test one legally obtained homebrew or public-domain title per system first.
 5. Record per-game average/minimum frame rate, audio glitches, input latency, save-state behavior, and stability after 30 minutes.

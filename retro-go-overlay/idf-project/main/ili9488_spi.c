@@ -133,13 +133,13 @@ void rh_ili9488_rgb565_be_to_rgb666(const uint8_t *source, uint8_t *destination,
     for (size_t i = 0; i < count; ++i) {
         /* Retro-Go swaps each RGB565 word before passing its byte stream here. */
         const uint16_t pixel = (uint16_t)(((uint16_t)source[i * 2] << 8) | source[i * 2 + 1]);
-        const uint8_t red5 = (uint8_t)((pixel >> 11) & 0x1F);
-        const uint8_t green6 = (uint8_t)((pixel >> 5) & 0x3F);
-        const uint8_t blue5 = (uint8_t)(pixel & 0x1F);
-        const uint8_t red6 = (uint8_t)((red5 << 1) | (red5 >> 4));
-        const uint8_t blue6 = (uint8_t)((blue5 << 1) | (blue5 >> 4));
-        destination[i * 3] = (uint8_t)(red6 << 2);
-        destination[i * 3 + 1] = (uint8_t)(green6 << 2);
-        destination[i * 3 + 2] = (uint8_t)(blue6 << 2);
+        /* Expand RGB565 directly into the top six bits of each RGB666 byte.
+           This is bit-for-bit equivalent to 5->6-bit replication, with fewer
+           intermediate values in the per-pixel hot loop. */
+        destination[i * 3] = (uint8_t)(((pixel >> 8) & 0xF8) |
+                                       ((pixel >> 13) & 0x04));
+        destination[i * 3 + 1] = (uint8_t)((pixel >> 3) & 0xFC);
+        destination[i * 3 + 2] = (uint8_t)(((pixel << 3) & 0xF8) |
+                                           ((pixel >> 2) & 0x04));
     }
 }

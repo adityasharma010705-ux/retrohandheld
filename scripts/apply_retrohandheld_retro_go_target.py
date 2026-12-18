@@ -532,9 +532,9 @@ def main() -> None:
     # one-frame submission wrote zero bytes). Advance after storing each frame.
     replace_once(
         i2s_c,
-        '        if (i == count - 1 || ++pos == RG_COUNT(buffer))\\n',
-        '        ++pos;\\n'
-        '        if (i == count - 1 || pos == RG_COUNT(buffer))\\n',
+        '        if (i == count - 1 || ++pos == RG_COUNT(buffer))\n',
+        '        ++pos;\n'
+        '        if (i == count - 1 || pos == RG_COUNT(buffer))\n',
         "preserve the final stereo sample in each I2S DMA submission",
     )
 

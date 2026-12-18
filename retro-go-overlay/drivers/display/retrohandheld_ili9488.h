@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include "esp_attr.h"
+#include "esp_timer.h"
 #include "ili9488_spi_espidf.h"
 
 #ifndef RH_HARDWARE_WIRING_CONFIRMED
@@ -17,9 +18,22 @@ static rh_ili9488_spi_adapter_t rh_ili9488_adapter;
 static rh_ili9488_t rh_ili9488_display;
 static bool rh_ili9488_ready;
 
+/* Low-overhead transfer telemetry: separates DMA wait from submitted pixel
+ * volume so the next optimization is based on the real bottleneck. */
+static int64_t rh_display_stats_start_us;
+static uint64_t rh_display_sync_wait_us;
+static uint64_t rh_display_sync_calls;
+static uint64_t rh_display_pixels_submitted;
+static uint64_t rh_display_buffers_submitted;
+
 static void lcd_init(void)
 {
     rh_ili9488_ready = false;
+    rh_display_stats_start_us = esp_timer_get_time();
+    rh_display_sync_wait_us = 0;
+    rh_display_sync_calls = 0;
+    rh_display_pixels_submitted = 0;
+    rh_display_buffers_submitted = 0;
 
 #if RH_HARDWARE_WIRING_CONFIRMED
     const rh_ili9488_spi_config_t config = {
@@ -71,9 +85,36 @@ static void lcd_sync(void)
 {
     if (!rh_ili9488_ready)
         return;
+    const int64_t sync_start_us = esp_timer_get_time();
     const esp_err_t result = rh_ili9488_spi_sync(&rh_ili9488_adapter);
-    if (result != ESP_OK)
+    const int64_t sync_end_us = esp_timer_get_time();
+    if (result != ESP_OK) {
         RG_LOGE("ILI9488 DMA synchronization failed: %s", esp_err_to_name(result));
+        return;
+    }
+
+    rh_display_sync_wait_us += (uint64_t)(sync_end_us - sync_start_us);
+    ++rh_display_sync_calls;
+
+    /* Report once every five seconds, not once per frame. This does not alter
+     * SPI timing or synchronization; it exposes the DMA wait share and load. */
+    if (sync_end_us - rh_display_stats_start_us >= 5000000) {
+        const uint64_t elapsed_us = (uint64_t)(sync_end_us - rh_display_stats_start_us);
+        const uint64_t wait_permille = elapsed_us
+            ? (rh_display_sync_wait_us * 1000U) / elapsed_us : 0;
+        RG_LOGI("ILI9488 perf/5s: pixels=%llu buffers=%llu syncs=%llu dma_wait=%llums (%llu.%u%%)",
+                (unsigned long long)rh_display_pixels_submitted,
+                (unsigned long long)rh_display_buffers_submitted,
+                (unsigned long long)rh_display_sync_calls,
+                (unsigned long long)(rh_display_sync_wait_us / 1000U),
+                (unsigned long long)(wait_permille / 10U),
+                (unsigned)(wait_permille % 10U));
+        rh_display_stats_start_us = sync_end_us;
+        rh_display_sync_wait_us = 0;
+        rh_display_sync_calls = 0;
+        rh_display_pixels_submitted = 0;
+        rh_display_buffers_submitted = 0;
+    }
 }
 
 static void lcd_set_rotation(int rotation)
@@ -125,6 +166,8 @@ static inline void lcd_send_buffer(uint16_t *buffer, size_t length)
         RG_LOGE("ILI9488 pixel transfer failed: %d", result);
         return;
     }
+    rh_display_pixels_submitted += length;
+    ++rh_display_buffers_submitted;
     return;
 }
 

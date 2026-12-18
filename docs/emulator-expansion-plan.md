@@ -15,22 +15,24 @@ This document records the request to include the broadest practical set of emula
 
 | System | Status in this project | Notes |
 |---|---|---|
-| Nintendo Entertainment System (NES) | Existing core in project scaffold | Validate broad game compatibility and audio |
-| Game Boy (GB) | Existing core in project scaffold | Strong target |
-| Game Boy Color (GBC) | Existing core in project scaffold | Strong target |
-| Super Nintendo (SNES) | Existing core in project scaffold | Per-game performance testing; demanding games may slow down |
-| Game & Watch | Existing core in project scaffold | Lightweight |
-| Sega SG-1000 | Existing Retro-Go family | Validate port/build integration |
-| Sega Master System | Existing Retro-Go family | Validate port/build integration |
-| Sega Game Gear | Existing Retro-Go family | Validate port/build integration |
+| Nintendo Entertainment System (NES) | Integrated in current RetroHandheld image | Validate broad game compatibility and audio |
+| Game Boy (GB) | Integrated in current RetroHandheld image | Strong target |
+| Game Boy Color (GBC) | Integrated in current RetroHandheld image | Strong target |
+| Super Nintendo (SNES) | Integrated in current RetroHandheld image | Per-game performance testing; demanding games may slow down |
+| Game & Watch | Integrated in current RetroHandheld image | Lightweight |
+| Sega SG-1000 | Launcher format routed through SMS core | Validate game launch and input |
+| Sega Master System | Integrated through SMS core | Validate game launch and input |
+| Sega Game Gear | Integrated through SMS core | Validate game launch and input |
 | Sega Genesis / Mega Drive | Existing Retro-Go family | Performance varies; validate audio/video |
-| ColecoVision | Existing Retro-Go family | Validate port/build integration |
-| NEC PC Engine / TurboGrafx-16 | Existing Retro-Go family | Validate port/build integration |
-| Atari Lynx | Existing Retro-Go family | Validate port/build integration |
+| ColecoVision | Launcher format routed through SMS core | Validate BIOS handling and game launch |
+| NEC PC Engine / TurboGrafx-16 | Integrated in current RetroHandheld image | Validate game launch and audio |
+| Atari Lynx | Integrated in current RetroHandheld image | Validate game launch and input |
+
+| Game Boy Advance (GBA) | Integrated from gpSP / gpSP-based frontend in current build | Performance and compatibility still need on-device testing; demanding titles may be slow | 
 
 ## Tier 2 — Additional low/medium-complexity candidates to investigate
 
-These are candidates, not yet integrated or guaranteed to run well:
+These are candidates, not yet integrated or guaranteed to run well. The most promising newly identified source leads are WonderSwan/Color and Neo Geo Pocket/Color: an ESP32-S3-focused port exists and its author reported small memory requirements, but it still needs adapting to this project's Retro-Go app, display, input, audio, and storage interfaces.
 
 - Atari 2600
 - Atari 7800

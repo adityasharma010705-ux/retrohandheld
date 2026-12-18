@@ -30,6 +30,9 @@ static int s_ready;
    Treating a failed read as 0xFF would fabricate button releases. */
 static uint8_t s_last_levels1 = 0xFF;
 static uint8_t s_last_levels2 = 0xFF;
+/* A failed I2C read must not leave MENU/OPTION logically held forever. */
+static unsigned s_expander1_failures;
+static unsigned s_expander2_failures;
 static rh_controller_debounce_state_t s_button_debounce;
 static int s_centers[4] = {
     RH_JOYSTICK_L_CENTER_X, RH_JOYSTICK_L_CENTER_Y,
@@ -76,6 +79,8 @@ void rh_retrohandheld_input_init(void)
     s_ready = 0;
     s_last_levels1 = 0xFF;
     s_last_levels2 = 0xFF;
+    s_expander1_failures = 0;
+    s_expander2_failures = 0;
     rh_controller_debounce_init(&s_button_debounce);
     if (RG_GPIO_PCF8574_SDA < 0 || RG_GPIO_PCF8574_SCL < 0 ||
         RG_GPIO_PCF8574_SDA >= GPIO_NUM_MAX ||
@@ -168,10 +173,28 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     uint8_t levels1 = s_last_levels1, levels2 = s_last_levels2;
     const int expander1_ok = s_expander1_ready && rh_pcf8574_read(&s_expander1, &levels1) == 0;
     const int expander2_ok = s_expander2_ready && rh_pcf8574_read(&s_expander2, &levels2) == 0;
-    if (expander1_ok) s_last_levels1 = levels1;
-    else levels1 = s_last_levels1;
-    if (expander2_ok) s_last_levels2 = levels2;
-    else levels2 = s_last_levels2;
+    if (expander1_ok) {
+        if (s_expander1_failures >= 8)
+            ESP_LOGI(RH_INPUT_TAG, "PCF8574 #1 read recovered");
+        s_expander1_failures = 0;
+        s_last_levels1 = levels1;
+    } else {
+        if (s_expander1_failures < 8) ++s_expander1_failures;
+        if (s_expander1_failures == 8)
+            ESP_LOGW(RH_INPUT_TAG, "PCF8574 #1 read failed repeatedly; releasing its buttons");
+        levels1 = s_expander1_failures >= 8 ? 0xFF : s_last_levels1;
+    }
+    if (expander2_ok) {
+        if (s_expander2_failures >= 8)
+            ESP_LOGI(RH_INPUT_TAG, "PCF8574 #2 read recovered");
+        s_expander2_failures = 0;
+        s_last_levels2 = levels2;
+    } else {
+        if (s_expander2_failures < 8) ++s_expander2_failures;
+        if (s_expander2_failures == 8)
+            ESP_LOGW(RH_INPUT_TAG, "PCF8574 #2 read failed repeatedly; releasing its buttons");
+        levels2 = s_expander2_failures >= 8 ? 0xFF : s_last_levels2;
+    }
     uint32_t buttons = rh_pcf8574_samples_to_buttons(
         levels1, 1, levels2, 1);
     /* Touchscreen virtual controls are for the console UI, not the USB pad. */

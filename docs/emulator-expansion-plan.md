@@ -23,7 +23,7 @@ This document records the request to include the broadest practical set of emula
 | Sega SG-1000 | Launcher format routed through SMS core | Validate game launch and input |
 | Sega Master System | Integrated through SMS core | Validate game launch and input |
 | Sega Game Gear | Integrated through SMS core | Validate game launch and input |
-| Sega Genesis / Mega Drive | Not included in this image's current app list | Add only after the core is registered, compiled, and tested |
+| Sega Genesis / Mega Drive | Integration added; build validation pending | Gwenesis frontend and core added to unified target; no device validation yet |
 | ColecoVision | Launcher format routed through SMS core | Validate BIOS handling and game launch |
 | NEC PC Engine / TurboGrafx-16 | Integrated in current RetroHandheld image | Validate game launch and audio |
 | Atari Lynx | Integrated in current RetroHandheld image | Validate game launch and input |
@@ -78,4 +78,4 @@ These systems generally exceed the practical CPU, memory, graphics, or software-
 
 ## Current implementation status
 
-This file is a roadmap/specification only. It does not itself add emulator source code, change partition sizes, create binaries, or make the firmware flash-ready. The current CMake image explicitly compiles GBC, NES, SMS-family, Game & Watch, PC Engine, Lynx and GBA frontends. The current image does not compile Genesis, WonderSwan, Neo Geo Pocket, Atari 2600/7800, MSX or C64 cores.
+This file is a roadmap/specification only. It does not itself add emulator source code, change partition sizes, create binaries, or make the firmware flash-ready. The current CMake image originally compiled GBC, NES, SMS-family, Game & Watch, PC Engine, Lynx and GBA frontends. The current branch now contains unified-image source integration, launcher routing and ROM catalog entries for Genesis/Mega Drive, MSX, Neo Geo Pocket and WonderSwan. The extra-core workflow currently needs a successful end-to-end build before any of these additions can be called build-validated; none has been physically tested on the handheld. Atari 2600/7800 and C64 remain candidates, not integrated.

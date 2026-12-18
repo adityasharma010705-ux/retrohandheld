@@ -1,6 +1,6 @@
 # RetroHandheld complete candidate wiring map
 
-Status: GPIOs are assigned in the firmware target profile. The user reports the separate microSD module was tested successfully while powered from 5V through its onboard regulator. This confirms the user's SD-module test, not the complete console or every signal path. The firmware keeps `RH_HARDWARE_WIRING_CONFIRMED=0`; full console initialization remains disabled until the remaining assembled connections are checked.
+Status: GPIOs are assigned in the firmware target profile. The user reports the separate microSD module was tested successfully while powered from 5V through its onboard regulator. This confirms the user's SD-module test, not the complete console or every signal path. The current target profile sets `RH_HARDWARE_WIRING_CONFIRMED=1`, so the Retro-Go launcher/runtime path is compiled to initialize the configured display, SD, audio and input drivers. This flag is a build-time enable switch, not proof that the complete assembled console has been validated. Physical boot and each peripheral still require on-device verification.
 
 Target: ESP32-S3 N16R8 (16 MB flash / 8 MB PSRAM). Preserve GPIO19/20 for native USB. Do not use GPIO35-37 (octal PSRAM). GPIO39/40 are JTAG-capable; using them for SD SPI means external JTAG is unavailable. GPIO38's module/carrier routing must be confirmed.
 
@@ -70,4 +70,4 @@ The four extra buttons are Start, Select, Back and Quick Menu. Back and Quick Me
 
 ## Firmware activation gates
 
-The target config now records the GPIO candidates, but keeps hardware wiring confirmation false. Touch is identified as XPT2046 but remains runtime-disabled until its actual wiring and calibration are confirmed. No hardware flash is authorized by this document. A successful CI compile does not prove the display, touch, SD, buttons, joysticks, USB HID, amplifier, battery or speaker work on the assembled console.
+The target config records the GPIO assignments and enables the non-touch hardware runtime. XPT2046 touch remains runtime-disabled (`RG_GPIO_TOUCH_CS=-1`) because its MISO/CS wiring and calibration are not configured. USB HID remains intentionally disabled. A successful CI compile does not prove the display, SD, buttons, joysticks, amplifier, battery or speaker work on the assembled console; use a recoverable flash procedure and validate hardware after flashing. A successful CI compile does not prove the display, touch, SD, buttons, joysticks, USB HID, amplifier, battery or speaker work on the assembled console.

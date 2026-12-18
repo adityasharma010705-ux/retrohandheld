@@ -605,6 +605,50 @@ def main() -> None:
         "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 4.x)",
     )
 
+    # The launcher polls held key state and also synthesizes repeats. Trigger
+    # MENU/OPTION only on a newly pressed bit, so a held key cannot reopen the
+    # dialog when another button changes or key repeat fires. Also avoid
+    # flushing every launcher image cache when only volume/brightness changed.
+    replace_once(
+        launcher_main,
+        '        if (joystick & (RG_KEY_MENU|RG_KEY_OPTION))\\n'
+        '        {\\n'
+        '            if (joystick == RG_KEY_MENU)\\n'
+        '                rg_gui_about_menu();\\n'
+        '            else\\n'
+        '                rg_gui_options_menu();\\n'
+        '\\n'
+        '            gui_update_theme();\\n'
+        '            gui_save_config();\\n'
+        '            rg_settings_commit();\\n'
+        '            redraw_pending = true;\\n'
+        '        }\\n',
+        '        /* Handle menu keys only on their rising edge. */\\n'
+        '        const uint32_t menu_pressed =\\n'
+        '            (joystick & ~prev_joystick) & (RG_KEY_MENU | RG_KEY_OPTION);\\n'
+        '        if (menu_pressed)\\n'
+        '        {\\n'
+        '            char previous_theme[64] = {0};\\n'
+        '            const char *theme_before = rg_gui_get_theme_name();\\n'
+        '            if (theme_before)\\n'
+        '                snprintf(previous_theme, sizeof(previous_theme), "%s", theme_before);\\n'
+        '\\n'
+        '            if (menu_pressed & RG_KEY_MENU)\\n'
+        '                rg_gui_about_menu();\\n'
+        '            else\\n'
+        '                rg_gui_options_menu();\\n'
+        '\\n'
+        '            const char *theme_after = rg_gui_get_theme_name();\\n'
+        '            if (strcmp(previous_theme, theme_after ? theme_after : "") != 0)\\n'
+        '                gui_update_theme();\\n'
+        '\\n'
+        '            gui_save_config();\\n'
+        '            rg_settings_commit();\\n'
+        '            redraw_pending = true;\\n'
+        '        }\\n',
+        "trigger launcher menus on rising edges and refresh theme assets only after theme changes",
+    )
+
     # The pinned launcher currently commits the same settings several times:
     # rg_gui_options_menu() commits, gui_save_config() commits again, and the
     # launcher caller immediately commits a third time. On this SPI/SD target,

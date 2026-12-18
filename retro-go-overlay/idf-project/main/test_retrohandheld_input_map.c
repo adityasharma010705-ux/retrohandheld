@@ -43,5 +43,19 @@ int main(void)
            ((1u << 12) | (1u << 13)));
     assert(rh_retrohandheld_map_buttons(0) == 0);
     assert(rh_retrohandheld_map_buttons(RH_BUTTON_L3 | RH_BUTTON_R3) == 0);
+
+    /* OPTION must be a one-shot event until P7 is released. */
+    uint32_t previous = 0;
+    const uint32_t option = 1u << 7;
+    assert(rh_retrohandheld_option_press_edge(option, &previous) == option);
+    assert(rh_retrohandheld_option_press_edge(option, &previous) == 0);
+    assert(rh_retrohandheld_option_press_edge(option | (1u << 8), &previous) == (1u << 8));
+    assert(rh_retrohandheld_option_press_edge(0, &previous) == 0);
+    assert(rh_retrohandheld_option_press_edge(option, &previous) == option);
+
+    /* Other buttons remain level-triggered. */
+    previous = 0;
+    assert(rh_retrohandheld_option_press_edge(1u << 6, &previous) == (1u << 6));
+    assert(rh_retrohandheld_option_press_edge(1u << 6, &previous) == (1u << 6));
     return 0;
 }

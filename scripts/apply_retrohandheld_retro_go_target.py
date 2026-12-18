@@ -50,11 +50,13 @@ def main() -> None:
     storage_c = component / "rg_storage.c"
     handy_system_h = upstream / "retro-core" / "components" / "handy" / "system.h"
     launcher_main = upstream / "launcher" / "main" / "main.c"
+    launcher_gui = upstream / "launcher" / "main" / "gui.c"
+    retro_gui = component / "rg_gui.c"
     applications_c = upstream / "launcher" / "main" / "applications.c"
     snes9x_h = upstream / "retro-core" / "components" / "snes9x" / "src" / "snes9x.h"
     nes_state_c = upstream / "retro-core" / "components" / "nofrendo" / "nes" / "state.c"
     i2s_c = component / "drivers" / "audio" / "i2s.c"
-    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main, applications_c)):
+    if not all(path.is_file() for path in (config_h, display_c, component_cmake, input_c, system_c, handy_system_h, snes9x_h, launcher_main, launcher_gui, retro_gui, applications_c)):
         raise SystemExit("Pinned checkout is missing expected Retro-Go component files")
 
     if not nes_state_c.is_file():
@@ -601,6 +603,51 @@ def main() -> None:
         'set(COMPONENT_REQUIRES "spi_flash fatfs app_update esp_adc_cal json nvs_flash esp_wifi esp_http_client")',
         'set(COMPONENT_REQUIRES "spi_flash fatfs app_update esp_adc_cal json nvs_flash esp_wifi esp_http_client lovyangfx")',
         "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 4.x)",
+    )
+
+    # The pinned launcher currently commits the same settings several times:
+    # rg_gui_options_menu() commits, gui_save_config() commits again, and the
+    # launcher caller immediately commits a third time. On this SPI/SD target,
+    # consolidate persistence to one commit after the menu has fully returned.
+    replace_once(
+        retro_gui,
+        '    rg_gui_dialog(_("Options"), options, 0);\n'
+        '    rg_settings_commit();\n\n'
+        '    rg_audio_set_mute(false);\n'
+        '}\n',
+        '    rg_gui_dialog(_("Options"), options, 0);\n\n'
+        '    rg_audio_set_mute(false);\n'
+        '}\n',
+        "defer shared options-menu settings commit to its caller",
+    )
+
+    replace_once(
+        launcher_gui,
+        '    for (int i = 0; i < gui.tabs_count; i++)\n'
+        '        rg_settings_set_number(NS_APP, SETTING_HIDE_TAB(gui.tabs[i]->name), !gui.tabs[i]->enabled);\n'
+        '    rg_settings_commit();\n'
+        '}\n',
+        '    for (int i = 0; i < gui.tabs_count; i++)\n'
+        '        rg_settings_set_number(NS_APP, SETTING_HIDE_TAB(gui.tabs[i]->name), !gui.tabs[i]->enabled);\n'
+        '}\n',
+        "stage launcher settings without an intermediate SD-card commit",
+    )
+
+    replace_once(
+        retro_gui,
+        '        case 7000: rg_system_exit(); break;\n'
+        '    }\n\n'
+        '    rg_audio_set_mute(false);\n'
+        '}\n',
+        '        case 7000: rg_system_exit(); break;\n'
+        '    }\n\n'
+        '    /* Options/About can change settings. Commit once after the nested\n'
+        '     * dialogs have returned, not while a callback is still active. */\n'
+        '    if (sel == 5500 || sel == 6000)\n'
+        '        rg_settings_commit();\n\n'
+        '    rg_audio_set_mute(false);\n'
+        '}\n',
+        "commit in-game Options/About changes once after nested dialogs return",
     )
 
     print(f"Applied RetroHandheld target overlay to Retro-Go {actual_commit}")

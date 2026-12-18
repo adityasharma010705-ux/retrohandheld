@@ -16,6 +16,8 @@ typedef enum {
     RH_CORE_GBA,
     RH_CORE_NGP,
     RH_CORE_WONDERSWAN,
+    RH_CORE_GENESIS,
+    RH_CORE_MSX,
 } rh_core_id_t;
 
 /* Maps Retro-Go's persisted BootName namespace to a core in this image.

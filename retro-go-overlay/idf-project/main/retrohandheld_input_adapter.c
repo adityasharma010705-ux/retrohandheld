@@ -172,7 +172,7 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     }
 
     *pressed = rh_controller_debounce_update(
-        &s_button_debounce, buttons, RH_GAMEPAD_DEBOUNCE_PRESS);
+        &s_button_debounce, buttons, RG_GAMEPAD_DEBOUNCE_PRESS);
 
     /* ADC is optional for the digital controller. If it fails, report all
        physical buttons and neutral axes instead of dropping the whole pad. */

@@ -14,7 +14,9 @@ typedef enum {
     RH_ROM_SYSTEM_GW,
     RH_ROM_SYSTEM_COLECO,
     RH_ROM_SYSTEM_SNES,
-    RH_ROM_SYSTEM_GBA
+    RH_ROM_SYSTEM_GBA,
+    RH_ROM_SYSTEM_NGP,
+    RH_ROM_SYSTEM_WONDERSWAN
 } rh_rom_system_t;
 
 #define RH_ROM_NAME_MAX 128

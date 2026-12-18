@@ -33,6 +33,10 @@ int main(void)
     assert(rh_rom_classify_path("sonic.gg") == RH_ROM_SYSTEM_GG);
     assert(rh_rom_classify_path("game.lnx") == RH_ROM_SYSTEM_LYNX);
     assert(rh_rom_classify_path("game.pce") == RH_ROM_SYSTEM_PCE);
+    assert(rh_rom_classify_path("game.ngp") == RH_ROM_SYSTEM_NGP);
+    assert(rh_rom_classify_path("game.ngc") == RH_ROM_SYSTEM_NGP);
+    assert(rh_rom_classify_path("game.ws") == RH_ROM_SYSTEM_WONDERSWAN);
+    assert(rh_rom_classify_path("game.wsc") == RH_ROM_SYSTEM_WONDERSWAN);
     assert(rh_rom_classify_path("/roms/gb/Pokemon.zip") == RH_ROM_SYSTEM_GB);
     assert(rh_rom_classify_path("/roms/GBC/Zelda.zip") == RH_ROM_SYSTEM_GBC);
     assert(rh_rom_classify_path("/roms/nes/Contra.zip") == RH_ROM_SYSTEM_NES);
@@ -44,6 +48,8 @@ int main(void)
     assert(rh_rom_classify_path("/roms/nes/homebrew/Contra.zip") == RH_ROM_SYSTEM_NES);
     assert(rh_rom_classify_path("/roms/gb/favorites/Pokemon.rom") == RH_ROM_SYSTEM_GB);
     assert(rh_rom_classify_path("/roms/col/Box.rom") == RH_ROM_SYSTEM_COLECO);
+    assert(rh_rom_classify_path("/roms/ngp/SNK.ngc.zip") == RH_ROM_SYSTEM_NGP);
+    assert(rh_rom_classify_path("/roms/ws/ClockTower.wsc.zip") == RH_ROM_SYSTEM_WONDERSWAN);
     assert(rh_rom_classify_path("/roms/Pokemon.zip") == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_classify_path("game.zip") == RH_ROM_SYSTEM_UNKNOWN);
     assert(rh_rom_classify_path(NULL) == RH_ROM_SYSTEM_UNKNOWN);
@@ -62,6 +68,8 @@ int main(void)
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_NES), "nes") == 0);
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_SMS), "sms") == 0);
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_GG), "gg") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_NGP), "ngp") == 0);
+    assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_WONDERSWAN), "ws") == 0);
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_LYNX), "lnx") == 0);
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_PCE), "pce") == 0);
     assert(strcmp(rh_rom_system_app_name(RH_ROM_SYSTEM_GW), "gw") == 0);
@@ -69,6 +77,8 @@ int main(void)
     assert(rh_rom_system_app_name(RH_ROM_SYSTEM_UNKNOWN) == NULL);
     assert(strcmp(rh_rom_system_name(RH_ROM_SYSTEM_GW), "Game & Watch") == 0);
     assert(strcmp(rh_rom_system_name(RH_ROM_SYSTEM_COLECO), "ColecoVision") == 0);
+    assert(strcmp(rh_rom_system_name(RH_ROM_SYSTEM_NGP), "Neo Geo Pocket") == 0);
+    assert(strcmp(rh_rom_system_name(RH_ROM_SYSTEM_WONDERSWAN), "WonderSwan") == 0);
 
     char temp[] = "/tmp/rh-roms-XXXXXX";
     char *dir = mkdtemp(temp);

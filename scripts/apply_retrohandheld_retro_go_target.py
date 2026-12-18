@@ -802,13 +802,20 @@ def main() -> None:
 
     replace_once(
         snes_main,
+        '        uint32_t joystick = rg_input_read_gamepad();\n',
+        '        uint32_t joystick = rg_input_read_gamepad();\n'
+        '        static bool option_was_down = false;\n',
+        "track SNES OPTION key state outside the if/else chain",
+    )
+
+    replace_once(
+        snes_main,
         '        else if (joystick & RG_KEY_OPTION)\n'
         '        {\n'
         '            rg_gui_options_menu();\n'
         '        }\n'
         '\n'
         '        menuPressed = joystick & RG_KEY_MENU;\n',
-        '        static bool option_was_down = false;\n'
         '        else if ((joystick & RG_KEY_OPTION) && !option_was_down)\n'
         '        {\n'
         '            rg_gui_options_menu();\n'

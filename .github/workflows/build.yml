@@ -224,10 +224,6 @@ jobs:
           cp -a "$source/oswan/main" "$destination/oswan/"
           cp "$source/COPYING" "$destination/COPYING"
           cp "$source/components/race/license.txt" "$destination/components/race/license.txt"
-      - name: Fetch pinned LovyanGFX display library
-        run: |
-          git clone https://github.com/lovyan03/LovyanGFX.git retro-go-overlay/idf-project/components/lovyangfx
-          git -C retro-go-overlay/idf-project/components/lovyangfx checkout --detach 6b09d5c3bec906ad1b4b736ef5bb0060f097cdf9
       - name: Apply RetroHandheld custom target overlay
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
       - name: Adapt GBA frontend to unified Retro-Go image

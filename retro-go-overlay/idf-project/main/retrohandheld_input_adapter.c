@@ -4,8 +4,6 @@
 #include "joystick_mapper.h"
 #include "retrohandheld_input_map.h"
 #include "controller_debounce.h"
-#include "xpt2046_spi_espidf.h"
-#include "touch_controls.h"
 #include "pcf8574_button_map.h"
 #include "esp_rom_sys.h"
 #include "esp_timer.h"
@@ -28,14 +26,6 @@ static int s_expander2_ready;
 static int s_stick_switches_ready;
 static int s_adc_ready;
 static int s_ready;
-/* Attach XPT2046 lazily after the LCD has initialized the shared SPI2 bus. */
-static rh_xpt2046_espidf_t s_touch;
-static int s_touch_ready;
-static rh_xpt2046_calibration_t s_touch_calibration = {
-    RG_TOUCH_RAW_X_MIN, RG_TOUCH_RAW_X_MAX,
-    RG_TOUCH_RAW_Y_MIN, RG_TOUCH_RAW_Y_MAX,
-    RG_TOUCH_SWAP_XY, RG_TOUCH_INVERT_X, RG_TOUCH_INVERT_Y
-};
 /* Keep the last valid active-low expander samples across transient I2C errors.
    Treating a failed read as 0xFF would fabricate button releases. */
 static uint8_t s_last_levels1 = 0xFF;
@@ -164,10 +154,6 @@ void rh_retrohandheld_input_deinit(void)
     s_expander1_ready = 0;
     s_expander2_ready = 0;
     s_stick_switches_ready = 0;
-    if (s_touch_ready) {
-        (void)rh_xpt2046_espidf_detach(&s_touch);
-        s_touch_ready = 0;
-    }
     s_ready = 0;
 #endif
 }
@@ -212,24 +198,6 @@ int rh_retrohandheld_input_read_gamepad(uint32_t *pressed, int16_t axes_out[4])
     uint32_t buttons = rh_pcf8574_samples_to_buttons(
         levels1, 1, levels2, 1);
 
-    /* The display owns SPI2 initialization. The first input poll happens
-       after display startup, so attach touch here rather than during init. */
-    if (!s_touch_ready && RG_GPIO_TOUCH_CS >= 0 && RG_GPIO_LCD_MISO >= 0) {
-        if (rh_xpt2046_espidf_attach(&s_touch, RG_SCREEN_HOST,
-                                     RG_GPIO_TOUCH_CS, RG_TOUCH_CLOCK_HZ) == ESP_OK) {
-            s_touch_ready = 1;
-            ESP_LOGI(RH_INPUT_TAG, "XPT2046 touchscreen attached (CS=%d, MISO=%d)",
-                     RG_GPIO_TOUCH_CS, RG_GPIO_LCD_MISO);
-        }
-    }
-    if (s_touch_ready) {
-        rh_xpt2046_transport_t touch_transport = rh_xpt2046_espidf_transport(&s_touch);
-        rh_xpt2046_sample_t touch_sample;
-        if (rh_xpt2046_read_filtered(&touch_transport, &touch_sample, 3) == RH_XPT2046_OK) {
-            buttons |= rh_touch_controls_to_buttons(&touch_sample, &s_touch_calibration,
-                                                    RG_SCREEN_WIDTH, RG_SCREEN_HEIGHT);
-        }
-    }
     /* Touchscreen virtual controls are for the console UI, not the USB pad. */
     if (s_stick_switches_ready) {
         if (gpio_get_level((gpio_num_t)RG_GPIO_JOYSTICK_L_SW) == 0)

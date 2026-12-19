@@ -594,25 +594,6 @@ def main() -> None:
         "display driver source directory",
     )
 
-    replace_once(
-        component_cmake,
-        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client esp_driver_ledc driver")',
-        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client esp_driver_ledc driver lovyangfx")',
-        "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 5.3+)",
-    )
-    replace_once(
-        component_cmake,
-        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client")',
-        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update json nvs_flash esp_adc esp_timer esp_psram esp_wifi esp_http_client lovyangfx")',
-        "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 5.0-5.2)",
-    )
-    replace_once(
-        component_cmake,
-        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update esp_adc_cal json nvs_flash esp_wifi esp_http_client")',
-        'set(COMPONENT_REQUIRES "spi_flash fatfs app_update esp_adc_cal json nvs_flash esp_wifi esp_http_client lovyangfx")',
-        "LovyanGFX dependency for the Retro-Go display component (ESP-IDF 4.x)",
-    )
-
     # The launcher polls held key state and also synthesizes repeats. Trigger
     # MENU/OPTION only on a newly pressed bit, so a held key cannot reopen the
     # dialog when another button changes or key repeat fires. Also avoid

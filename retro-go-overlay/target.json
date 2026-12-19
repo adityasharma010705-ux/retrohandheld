@@ -15,14 +15,14 @@
   ],
   "touch": {
     "controller": "XPT2046",
-    "enabled": false,
+    "enabled": true,
     "calibration": "raw bounds require final on-device calibration",
-    "cs_gpio": null,
+    "cs_gpio": 7,
     "data_out_gpio": 13,
     "swap_xy": false,
     "invert_x": true,
     "invert_y": true,
-    "notes": "Touchscreen controls disabled in firmware; display remains enabled."
+    "notes": "XPT2046 shares SPI2 with ILI9488; touch controls enabled. T_DO must connect to GPIO13 and T_CS to GPIO7."
   },
   "input": {
     "analog_joysticks": 2,
@@ -91,12 +91,12 @@
     "display_spi": {
       "sck": 12,
       "mosi": 11,
-      "miso": null,
+      "miso": 13,
       "cs": 10,
       "dc": 9,
       "reset": 8,
-      "touch_cs": null,
-      "touch_do": null
+      "touch_cs": 7,
+      "touch_do": 13
     },
     "sd_spi": {
       "sck": 38,

@@ -34,7 +34,7 @@
 #define RH_DISPLAY_MAX_TRANSFER_BYTES 16384 /* maximum configured DMA transfer; 5,461 RGB666 pixels */
 
 /* ILI9488: display SDO/MISO intentionally disconnected. */
-#define RG_GPIO_LCD_MISO (-1) /* Touchscreen intentionally disabled; TFT SDO disconnected. */
+#define RG_GPIO_LCD_MISO 13 /* XPT2046 T_DO; TFT SDO itself remains disconnected. */
 #define RG_GPIO_LCD_MOSI 11
 #define RG_GPIO_LCD_CLK 12
 #define RG_GPIO_LCD_CS 10
@@ -42,8 +42,8 @@
 #define RG_GPIO_LCD_RST 8
 #define RH_TOUCH_TEST_ONLY 0
 #define RH_TOUCH_ONLY_TEST 0
-#define RG_GPIO_TOUCH_CS (-1) /* Touchscreen intentionally disabled. */
-#define RG_TOUCH_CLOCK_HZ 0 /* Touchscreen intentionally disabled. */
+#define RG_GPIO_TOUCH_CS 7 /* XPT2046 T_CS; shares SPI2 clock/MOSI/MISO with ILI9488. */
+#define RG_TOUCH_CLOCK_HZ 1000000 /* Conservative XPT2046 SPI clock. */
 #define RG_TOUCH_RAW_X_MIN 0
 #define RG_TOUCH_RAW_X_MAX 4095
 #define RG_TOUCH_RAW_Y_MIN 0

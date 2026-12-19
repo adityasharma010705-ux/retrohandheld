@@ -23,7 +23,7 @@ def main():
       "RH_HARDWARE_WIRING_CONFIRMED":"1","RH_DISPLAY_TEST_ONLY":"0",
       "RH_TOUCH_TEST_ONLY":"0","RH_TOUCH_ONLY_TEST":"0",
       "RG_GPIO_LCD_MOSI":"11","RG_GPIO_LCD_CLK":"12","RG_GPIO_LCD_CS":"10",
-      "RG_GPIO_LCD_DC":"9","RG_GPIO_LCD_RST":"8","RG_GPIO_LCD_MISO":"13","RG_GPIO_TOUCH_CS":"7",
+      "RG_GPIO_LCD_DC":"9","RG_GPIO_LCD_RST":"8","RG_GPIO_LCD_MISO":"(-1)","RG_GPIO_TOUCH_CS":"(-1)",
       "RG_GPIO_SDSPI_MISO":"39","RG_GPIO_SDSPI_MOSI":"40","RG_GPIO_SDSPI_CLK":"38","RG_GPIO_SDSPI_CS":"41",
       "RG_GPIO_PCF8574_SDA":"6","RG_GPIO_PCF8574_SCL":"21",
       "RG_GPIO_JOYSTICK_L_SW":"14","RG_GPIO_JOYSTICK_R_SW":"15",
@@ -43,8 +43,8 @@ def main():
         if macro(c,k)!=v: fail(f"{k} expected {v}, got {macro(c,k)}")
     if profile.get("hardware_flash_allowed") is not False: fail("automatic hardware flashing must remain disabled pending on-device validation")
     if profile.get("hardware_status") != "RUNTIME_ENABLED_BUILD_PENDING_DEVICE_VALIDATION": fail("runtime profile status mismatch")
-    if profile.get("touch",{}).get("enabled") is not True: fail("touch controls must be enabled")
-    if profile.get("touch",{}).get("cs_gpio") != 7 or profile.get("touch",{}).get("data_out_gpio") != 13: fail("XPT2046 SPI pins invalid")
+    if profile.get("touch",{}).get("enabled") is not False: fail("touch controls must remain disabled")
+    if profile.get("touch",{}).get("cs_gpio") is not None or profile.get("touch",{}).get("data_out_gpio") is not None: fail("touchscreen pins must remain disconnected")
     if profile.get("gpio",{}).get("usb_native")!={"d_minus":19,"d_plus":20,"reserved":True}: fail("native USB pins must stay reserved")
     expanders=profile.get("input",{}).get("expanders",[])
     if len(expanders)!=2 or expanders[0].get("address")!="0x20" or expanders[1].get("address")!="0x21": fail("dual expander map invalid")

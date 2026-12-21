@@ -876,8 +876,8 @@ def main() -> None:
     # it does not alter the audio driver, output routing, or PCM playback.
     replace_once(
         retro_gui,
-        '        {0, _("Volume"),        "-", RG_DIALOG_FLAG_NORMAL, &volume_update_cb},\\n',
-        '        /* Software volume menu disabled; MAX98357A audio output remains enabled. */\\n',
+        '        {0, _("Volume"),        "-", RG_DIALOG_FLAG_NORMAL, &volume_update_cb},\n',
+        '        /* Software volume menu disabled; MAX98357A audio output remains enabled. */\n',
         "remove the software volume control menu entry while preserving audio playback",
     )
 

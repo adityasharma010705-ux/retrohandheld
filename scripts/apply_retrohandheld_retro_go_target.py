@@ -871,6 +871,16 @@ def main() -> None:
         "commit in-game Options/About changes once after nested dialogs return",
     )
 
+    # Keep MAX98357A/I2S audio playback intact, but remove the user-facing
+    # volume setting from the options dialog. This only hides the menu entry;
+    # it does not alter the audio driver, output routing, or PCM playback.
+    replace_once(
+        retro_gui,
+        '        {0, _("Volume"),        "-", RG_DIALOG_FLAG_NORMAL, &volume_update_cb},\n',
+        '        /* Software volume menu disabled; MAX98357A audio output remains enabled. */\n',
+        "remove the software volume control menu entry while preserving audio playback",
+    )
+
     print(f"Applied RetroHandheld target overlay to Retro-Go {actual_commit}")
     print("Target: RG_TARGET_RETROHANDHELD; display: ILI9488 SPI 480x320")
     print("Runtime: selected RetroHandheld peripheral profile is enabled; physical bring-up remains unverified.")

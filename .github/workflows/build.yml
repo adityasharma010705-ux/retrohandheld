@@ -208,22 +208,6 @@ jobs:
       - name: Fetch GBA emulator source (gpSP + Xtensa JIT)
         run: |
           git clone --depth 1 https://github.com/pcgamer404/retro-go-pro.git retro-go-overlay/idf-project/components/retro-go-gba
-      - name: Fetch pinned Neo Geo Pocket and WonderSwan emulator sources (GPL-2.0)
-        run: |
-          source=/tmp/retrohandheld-extra-source
-          destination=retro-go-overlay/idf-project/components/retrohandheld-extra
-          git clone --filter=blob:none --no-checkout https://github.com/nod3011/retro-go-nano-s3.git "$source"
-          git -C "$source" sparse-checkout init --cone
-          git -C "$source" sparse-checkout set components/race components/oswan ngp/main oswan/main
-          git -C "$source" fetch --depth 1 origin 40142a44e9af6b156563c43b9a35e32b96ade5c2
-          git -C "$source" checkout --detach 40142a44e9af6b156563c43b9a35e32b96ade5c2
-          mkdir -p "$destination/components" "$destination/ngp" "$destination/oswan"
-          cp -a "$source/components/race" "$destination/components/"
-          cp -a "$source/components/oswan" "$destination/components/"
-          cp -a "$source/ngp/main" "$destination/ngp/"
-          cp -a "$source/oswan/main" "$destination/oswan/"
-          cp "$source/COPYING" "$destination/COPYING"
-          cp "$source/components/race/license.txt" "$destination/components/race/license.txt"
       - name: Fetch pinned LovyanGFX display library
         run: |
           git clone https://github.com/lovyan03/LovyanGFX.git retro-go-overlay/idf-project/components/lovyangfx
@@ -232,25 +216,6 @@ jobs:
         run: python scripts/apply_retrohandheld_retro_go_target.py retro-go-overlay/idf-project/components/retro-go-upstream
       - name: Adapt GBA frontend to unified Retro-Go image
         run: python scripts/apply_retrohandheld_gba.py retro-go-overlay/idf-project/components/retro-go-gba/gbsp retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Adapt additional emulator frontends to unified Retro-Go image
-        run: python scripts/apply_retrohandheld_extra_cores.py retro-go-overlay/idf-project/components/retrohandheld-extra retro-go-overlay/idf-project/components/retro-go-upstream
-      - name: Verify upstream Genesis and MSX source frontends
-        run: |
-          upstream=retro-go-overlay/idf-project/components/retro-go-upstream
-          test -s "$upstream/gwenesis/main/main.c"
-          test -s "$upstream/gwenesis/components/gwenesis/CMakeLists.txt"
-          test -s "$upstream/fmsx/main/main.c"
-          test -s "$upstream/fmsx/components/fmsx/CMakeLists.txt"
-          echo "Verified Genesis and fMSX frontends in pinned Retro-Go source."
-      - name: Verify pinned NGP and WonderSwan source and GPL license
-        run: |
-          extra=retro-go-overlay/idf-project/components/retrohandheld-extra
-          test "$(git -C /tmp/retrohandheld-extra-source rev-parse HEAD)" = "40142a44e9af6b156563c43b9a35e32b96ade5c2"
-          test -s "$extra/COPYING"
-          test -s "$extra/components/race/license.txt"
-          test -s "$extra/components/race/tlcs900h.c"
-          test -s "$extra/components/oswan/WS.c"
-          echo "Verified pinned NGP/WonderSwan source and license files."
       - name: Build compile-only RetroHandheld custom Retro-Go target
         working-directory: retro-go-overlay/idf-project
         run: |

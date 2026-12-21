@@ -19,10 +19,6 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-upstream/components/ret
         "${RG_UPSTREAM_ROOT}/retro-core/components/handy"
         "${RG_UPSTREAM_ROOT}/retro-core/components/gw-emulator"
         "${RG_UPSTREAM_ROOT}/retro-core/components/snes9x"
-        "${RG_UPSTREAM_ROOT}/gwenesis/components/gwenesis"
-        "${RG_UPSTREAM_ROOT}/fmsx/components/fmsx"
-        "${CMAKE_CURRENT_LIST_DIR}/components/retrohandheld-extra/components/race"
-        "${CMAKE_CURRENT_LIST_DIR}/components/retrohandheld-extra/components/oswan"
         "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-gba/gbsp/components/gbsp-libretro"
         "${CMAKE_CURRENT_LIST_DIR}/components/retro-go-gba/gbsp/components/xjit"
     )
